@@ -39,39 +39,13 @@
 
 ## 9. "First custom" on stock 15.0.664 (APatch) 🟡 REPORTED
 
-- **Version:** "First custom" — stock 15.0.664 + APatch root, no Chinese
-  apps, with localisation; plus a clean stock 664 variant without
-  root/Russian. **Post date:** Jun–Jul 2024 (dsafrrot).
-- **What it is:** First custom ROM on the latest stock 15.0.664.
-  Requirements: unlocked bootloader, USB debugging, Lenovo drivers.
-  Install: run `Flashall.bat` (USB 3 rear port fastest); after flashing
-  install RUSSIAN.ZIP, video driver, anti-bootloop module ("1 button"
-  mode), APatch code **xiaoxin2023**. Flashes **both A/B slots** (unlike
-  AllexBast's ~3 GB custom archive). **No OTA on this build** — new
-  versions are flashed manually the same way; its localisation patches
-  conflict with other localisation patches.
-- **Works (Reported):** flashed via fastboot over pseudo-global 306 with
-  stock recovery left intact; multiple users confirmed success (r_fortis,
-  PaulAK, Jun 2024); factory reset from the tablet menu reported safe
-  (predatorsk) but patches must be re-applied after reset. See also
-  `custom-roms.md` §8 — same build, same 🟡 label.
-- **Doesn't work (Reported) / conflict — APatch missing? (4PDA st=80,
-  #93–101, Jun 2024, unresolved):** flatchy and orelvn report after
-  flashing it there is no APatch app, no Russian language, everything
-  Chinese/English, and many Chinese apps still present. dsafrrot insists
-  APatch IS installed — it opens via a desktop button or a swipe-up
-  gesture — and tells them to read the installation instruction. Two users
-  vs the author; unresolved on that page. orelvn's question whether a
-  factory reset after installing the custom is safe was still unanswered
-  at #101.
-- **Other reports:** reboot at 15% battery / enabling power-saving mode,
-  tied to patched boot.img/Magisk (also seen with APatch custom); no face
-  unlock; header APatch links reported broken (Jul 2024).
-
-| Item | What it is | Link | Status | Date seen |
-|---|---|---|---|---|
-| First custom post | 4PDA header post #130749475 (dsafrrot) | [4PDA post #130749475](https://4pda.to/forum/index.php?showtopic=1086877&view=findpost&p=130749475) | 🟡 REPORTED — HEAD unreachable (connection failed, Dec 6); read in browser Dec 6 | Jun–Jul 2024 |
-| First custom Drive file | "First custom with root" Drive file (as linked in dsafrrot's post, 4PDA st=60, #72) | [Drive file 1f7sE3WU1o1DqzZ3ZcX8eM5nP9qR2sT4](https://drive.google.com/file/d/1f7sE3WU1o1DqzZ3ZcX8eM5nP9qR2sT4/view) | 🔴 BROKEN / DEAD — Drive returns **404**, Dec 6, 2026 | Jun 2024 |
+Covered in full in [`custom-roms.md` §8](custom-roms.md) — same build,
+same 🟡 label. Summary: stock 15.0.664 + APatch root, no Chinese apps,
+with localisation; flashes both A/B slots via `Flashall.bat`, APatch
+code `xiaoxin2023`, no OTA. The Drive file linked in the post now
+returns 404 (Dec 6, 2026). Unresolved conflict: two users report no
+APatch/no Russian after flashing; the author insists it is present but
+hidden.
 
 ## 10. 15.0.664_RUS_root_apatch_clean 🟡 REPORTED
 
@@ -106,15 +80,12 @@
 
 ## DSU GSIs from stock ZUI Developer options 🟡 REPORTED
 
-- **What it is:** Stock ZUI Developer options offer DSU (Dynamic System
-  Updates) GSIs — Android 15 AOSP with/without GApps, and Android 16 by
-  Feb 2025 (ShumAleks / changing, 4PDA st=1120, #1133–1136, Feb 6, 2025).
-  Two systems run simultaneously, switchable via the notification shade.
-- **Limitation (Reported):** at boot you cannot choose which system to
-  launch — it is essentially double-boot with no boot-time choice
-  ([cyber], #1137). GSI speakers: only 2 of 4 work (papa.top, #1132) —
-  see the speaker conflict in §1.
-- **Link:** No link — built into stock ZUI Developer options.
+Covered in full in [`gsi.md`](gsi.md) (install methods, DSU Sideloader).
+Summary: stock ZUI Developer options offer DSU GSIs — Android 15 AOSP
+with/without GApps, and Android 16 by Feb 2025. Two systems run
+simultaneously, switchable via the notification shade; you cannot
+choose which system launches at boot. GSI speakers: only 2 of 4 work
+by default (TFA fix exists — see `gsi.md` §8).
 
 ## What could NOT be verified
 

@@ -4,7 +4,12 @@ Only items with ✅ **WORKING** or 🟡 **REPORTED** evidence, drawn from
 `modules-and-fixes.md` and the catalog generally. Nothing unverified is
 listed here. If an item is not on this page, treat it as unproven.
 
-**Last verified: 2026-12-06**
+**Last verified: 2026-12-09**
+
+**Our own builds** (Lineage Improved v1, direct 6.12 recovery image,
+device-tree skeleton) are **not** listed here — they are audited/built
+but not yet device-tested, so they do not meet the WORKING/REPORTED
+bar. They live in [`ROADMAP.md`](ROADMAP.md).
 
 **Status ladder (exact definitions):** ✅ **WORKING** — the author tested it
 on their own TB371FC *and* at least one independent user confirmed the same
@@ -62,6 +67,8 @@ or more forum users say it works; not independently confirmed.
 | Stock ZUI 16.0.474 daily driver (unlocked, rooted/debloated) | Latest stock, smooth; L3 after unlock; touchscreen freezes reported | Multiple (XDA, 4PDA) | 2024–2026 | Dec 6, 2026 | 🟡 REPORTED |
 | Global firmware 1.5.3 (papa.top) | 4 speakers work on global firmware, per papa.top — speakers on ports generally are disputed, see `global-ports.md` §1 | papa.top (4PDA st=1120, #1130) | Feb 4, 2025 | Dec 6, 2026 | 🟡 REPORTED |
 | Treble GSI in DSU (Evolution X, LineageOS, crDroid, Infinity X, E/OS) | Boots and runs, mostly in DSU; 2 speakers by default (TFA fix exists); pen only via DSU-only command; camera unresolved; some bank apps refuse | Multiple (XDA, 4PDA) | 2024–2026 | Dec 6, 2026 | 🟡 REPORTED |
+| All refresh rates in DSU (60/120/144 Hz) | LineageOS 22.2 in DSU on Marko's tablet: **all three refresh rates work** — the vendor HWC reports every mode to the GSI, so a GSI only has to lift the framework cap. Keyboard and Wi-Fi also work in the same DSU. | Marko, Dec 7 DSU, confirmed Dec 9, 2026 | Dec 7, 2026 | Dec 9, 2026 | 🟡 REPORTED |
+| 17 partition backups (Dec 7, 2026) | boot_a, dtbo_a, recovery_a, persist, vbmeta, modem and 11 more partitions dumped and hash-verified; on Drive as `backup.zip` (44,419,345 bytes). No full EDL readback and no `super` / `system` / `vendor` backup yet. | Marko/Muse, Dec 7, 2026 | Dec 7, 2026 | Dec 9, 2026 | 🟡 REPORTED |
 
 ---
 *Excluded on purpose: ZUI 16.0.443 L1 fix (reports conflict, unresolved — ⚪ UNVERIFIED, see `stock-firmware.md` §2); PlayIntegrityFix v18.6 (link 404 — 🔴 DEAD),

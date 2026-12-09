@@ -10,7 +10,7 @@
 
 | Build | Notes | Status | Date seen |
 |---|---|---|---|
-| 15.0.306 ("pseudo-global") | Seller-installed modified CN ROM, unlocked; no OTA; Widevine L3; Netflix won't open / SD only; stylus works; UI poorly translated. Starting point for many upgrades. | 🟡 REPORTED | 2024 |
+| 15.0.306 ("pseudo-global") | Seller-installed modified CN ROM — covered in full in `global-ports-customs.md` §11. | 🟡 REPORTED | 2024 |
 | 15.0.309 | Mentioned in XDA p.50 version list; polipan stuck in fastboot/QFIL after flashing. | 🟡 REPORTED | Oct–Nov 2024 |
 | 15.0.442 | Only version one user could roll back to from 16.0.430. | 🟡 REPORTED | Sep 2024 |
 | 15.0.490 | Language issues; 490 → 405 needs unlock. `boot_b.tgz` for 490 (boot_a caused Wi-Fi issue after Magisk root). | 🟡 REPORTED | 2024 |

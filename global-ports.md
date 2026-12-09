@@ -141,53 +141,21 @@ or reports conflict. 🔴 BROKEN / DEAD = reported not working, or link dead.
 
 ## 5. ZUI 17.0.313 beta port (TB320FC) ⚪ UNVERIFIED
 
-- **Version:** ZUI 17.0.313 beta 2.1, ported global from TB320FC; rebuild by
-  aalexanderr on base ZUI 17.0.356 + 16.0.474 (4PDA st=1800, Oct–Dec 2026).
-  **Post date:** Oct–Dec 2026.
-- **What it is:** Android 15-based port; 4 speakers via
-  mixer_paths_qrd.xml, camera no longer blue, GCam recommended; stylus
-  `TB371FC-Stylus.zip` 4 KB UNTESTED.
-- **Conflict — does it boot?** *For:* glazunoff praised beta 2.1 (no
-  Chinese bloat, fast, no shortcomings yet); vaddy1: smoother, all
-  languages. *Against:* mk321 tried 4x and it would not boot;
-  androgen2007: very poor/laggy, removed after hours, stock 440→474 best.
-  **Reports conflict — do not treat as working.**
-- **Bugs (Reported):** Camera photo-mode white balance broken; wide-angle
-  absent (Legion has 3 modules); Widevine prop L1 but integrity does not
-  pass, streaming unverified; AP500U pen button works but pen does not
-  write/click (panel expects `persist.vendor.pen=1,1`, missing in Legion
-  build); 120 Hz smooth, 60 Hz jerky inherited from Legion; not all
-  magnetic keyboard function keys work; some games don't launch.
-  **Telegram storage bug (Alllbopak, 4PDA st=1520, #1529, Dec 2025,
-  quoting Bunnies Oct 29, 2025):** on ZUI 17.0.313 beta 2.1, Telegram
-  cannot save photos to gallery and cannot install APKs from itself, all
-  permissions granted, as if it does not see storage — unresolved.
-- **Link:** No direct URL in the saved sources (Drive folder ID
-  `1710oSyYrdGdAht0Rusx-2_s0kFFyEJ6n` cited in 4PDA st=1800; full URL not
-  in sources — do not guess). ⚪ UNVERIFIED — not checkable.
+Covered in full in [`custom-roms.md` §2](custom-roms.md) — same entry,
+same ⚪ label. Summary: Android 15-based port by Bunnies, rebuilt by
+aalexanderr; reports conflict on whether it boots at all (glazunoff
+praised it; mk321 tried 4× and it would not boot; androgen2007 removed
+it after hours). Camera white-balance broken, AP500U pen does not
+write/click, Telegram storage bug unresolved. **Do not treat as working.**
 
 ## 6. ZUX OS v1.1.478 🟡 REPORTED
 
-- **Version:** ZUX OS v1.1.478. **Post date:** Apr–Jun 2026 (XDA p.66;
-  4PDA st=1660/1680/1700).
-- **What it is:** Stock-like Android 15 port; install via TWRP (flash
-  twrp.img to both slots, format data, install zip, wipe Dalvik) or
-  Windows batch with USB debugging. Source: tem4230 Drive folder "rom"
-  (ID `1CEfFHh31BrgyZ5FWYlzFLfBIE9PeBawx`); provenance undocumented
-  (Russian website).
-- **Works (Reported):** Stable 2-day test; Pen 2 stylus works unmodified;
-  native AP500U + AP501U stylus; better than stock A15 (multi-window,
-  Wi-Fi/BT, stylus); "everything I need works".
-- **Doesn't work (Reported):** Only 2/4 speakers; loud 4-speaker mode
-  needs root; home-screen lag; UI refresh-rate switching broken (works in
-  apps/settings); BT headphones interfere with Wi-Fi; Dolby Atmos manual
-  EQ missing even after Play fix; lower battery than 474; USB debugging
-  toggle crashes Settings; Play sign-in dead for one user; one flash left
-  a tablet Wi-Fi-less then bootloader-only.
-
-| Item | What it is | Link | Status | Date seen |
-|---|---|---|---|---|
-| ZUX OS Drive | tem4230 Drive folder "rom" (no specific zip filename in sources) | [Drive folder](https://drive.google.com/drive/folders/1CEfFHh31BrgyZ5FWYlzFLfBIE9PeBawx) | 🟡 REPORTED — HEAD 200, Dec 6, 2026 | Apr–Jun 2026 |
+Covered in full in [`custom-roms.md` §1](custom-roms.md) — same entry,
+same 🟡 label. Summary: stock-like Android 15 port by tem4230; native
+AP500U/AP501U stylus, stable 2-day test; conflicting reports on
+speakers, lag and stability; USB-debugging toggle crashes Settings,
+Play sign-in dead for one user. **Treat every claim as one user's
+experience.**
 
 ---
 

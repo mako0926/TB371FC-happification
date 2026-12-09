@@ -182,8 +182,11 @@ or reports conflict. 🔴 BROKEN / DEAD = reported not working, or link dead.
   NOT work for one user; QFIL backup of a Global ROM failed due to a
   partition-table mismatch; whether the 440-EDL backup method applies on
   latest ZUI 16 — unanswered.
-- **Warnings:** **Marko has no pre-unlock EDL/persist backup.** The
-  Linux 6.12 port's rollback also depends on these backups — see
+- **Warnings:** **Marko has no pre-unlock EDL/persist backup.** His 17
+  partition dumps were made Dec 7, 2026 (boot, dtbo, recovery, persist,
+  vbmeta, modem… — on Drive as `backup.zip`, 44,419,345 bytes), but there
+  is still no full EDL readback and no `super` / `system` / `vendor`
+  backup. The Linux 6.12 port's rollback also depends on these backups — see
   [oproskyrin/TB371FC-6.12](https://github.com/oproskyrin/TB371FC-6.12)
   (link only; no files copied from `~/workspace/tb371fc-linux`). The
   author's method was an EDL readback (44 regions, 632 MB) using the stock

@@ -201,7 +201,7 @@ Truncated links are marked TRUNCATED, never repaired. No binaries hosted.
 | Battery icon fix | `unfu**ZUI` LSPosed module (root, Zygisk, LSPosed) — claim only | ⚪ UNVERIFIED | 2024 |
 | Charging limit | Linux port has 80/75% charge limit; on Android, AAC charge limit claimed via root | ⚪ UNVERIFIED | 2024 |
 | DSU dual-boot (AOSP 15/16) | Stock ZUI Developer options → DSU Sideloader downloads AOSP 15/16 with/without GApps; switch via notification shade. **Cannot choose system at boot** ([cyber], Feb 6, 2025). | 🟡 REPORTED | Feb 2025 |
-| Lenovo Software Fix (PC app) | Official Lenovo PC app — reports **device not supported** (engvar1981, Jan 29, 2025). Do not rely on it. | 🔴 BROKEN | Jan 2025 |
+| Lenovo Software Fix (PC app) | Official Lenovo PC app — covered in `recovery-tools.md` §7: reports **device not supported**. Do not rely on it. | 🔴 BROKEN | Jan 2025 |
 
 ## 9. Safety rules that apply to everything above
 

@@ -1,6 +1,108 @@
 # Changelog
 
-**Last verified: 2026-12-06**
+**Last verified: 2026-12-09**
+
+## 2026-12-09 — Catalog upgrade: kernel + device tree, v1 + Linux links, dead-link cleanup, ROADMAP.md
+
+### What changed
+
+- **New status totals (153 entries across 8 category files):** ✅ WORKING
+  8, 🟡 REPORTED 97, ⚪ UNVERIFIED 31, 🔴 BROKEN / DEAD 15,
+  🔧 OUR BUILD 2. Per file: stock-firmware 1/19/9/3/0 (32);
+  global-ports (+ customs) 0/14/4/2/0 (20); recovery-tools 2/16/3/2/0
+  (23); gsi 1/11/5/1/1 (19); custom-roms 0/3/4/1/0 (8); linux
+  3/2/1/2/1 (9); kernels 0/3/1/2/0 (6); modules-and-fixes 1/29/4/2/0
+  (36). Down from 154: three duplicate entries removed (see below).
+  New label 🔧 OUR BUILD for items built by us, verified on the bench,
+  not yet proven on the tablet.
+- **New file: `ROADMAP.md`.** Project status Dec 9, 2026 — what we have
+  (with downloads), what is possible, what is still unproven, the steps
+  being taken, placeholders for future releases (v1.1, device-specific
+  ROM v0.1, kernel + device-tree bundle, direct 6.12 recovery, Android
+  16), and dead ends not to revisit.
+- **New download links (our builds):** Lineage Improved v1 Drive folder,
+  TB371FC Linux Drive folder, and the kernel + device-tree bundle Drive
+  file (`TB371FC-kernel-and-device-tree-20261209.tar.xz`, 344,511,760
+  bytes, SHA-256 `9b348b69…0113c9`), in `README.md`, `gsi.md`, `linux.md`,
+  `kernels.md` (§8), `LINKS.md` (new "Our builds" section) and
+  `ROADMAP.md`. The bundle link was added once the upload finished
+  Dec 9 — no link was invented.
+
+### Deduplication (entries now live in one file, pointer in the other)
+
+- **ZuxOS** and **ZUI 17**: full entries stay in `custom-roms.md`
+  (§1, §2); `global-ports.md` §5–§6 are now short pointers.
+- **"First custom"**: full entry stays in `custom-roms.md` §8;
+  `global-ports-customs.md` §9 is now a short pointer.
+- **DSU GSIs from stock**: full coverage stays in `gsi.md`;
+  `global-ports-customs.md` DSU section is now a pointer.
+- **TFA 4-speaker fix**: full detail stays in `modules-and-fixes.md`
+  §1; `gsi.md` §8 is now a summary + pointer, with a note that the fix
+  is deliberately not in Lineage Improved v1 yet.
+- **`/proc/support_pen`**: full detail stays in `modules-and-fixes.md`
+  §2; `gsi.md` pen section is now a pointer.
+- **Modules on 474** (PlayIntegrityFix v18.6, ZuiTranslator,
+  `ZUI_MOD.zip`, `magisk_474.img.txt`): full entries stay in
+  `modules-and-fixes.md` (§5c, §6); removed from the `stock-firmware.md`
+  §1 table and the `custom-roms.md` link table (pointers left).
+- **Pseudo-global 306**: full entry stays in `global-ports-customs.md`
+  §11; `stock-firmware-extras.md` row is now a pointer.
+- **Lenovo Software Fix PC app**: full entry stays in
+  `recovery-tools.md` §7; `modules-and-fixes.md` §8 row is now a pointer.
+- No file was entirely obsolete — all 15 files hold unique content, so
+  the cleanup was at the entry level, not the file level.
+
+### Dead links removed from working tables
+
+- The 7 URLs that returned 404 on Dec 6 (PlayIntegrityFix v18.6 tag,
+  ponces/treble_app, coder-hhw/Treble-Static-Converter,
+  cloudsweets/TB371FC_KERNEL, siamese007 Global ROM backup, Lycurgus
+  664 Drive file, "First custom" Drive file) were removed from the
+  per-file link tables. The check result is kept once in `LINKS.md`
+  ("Dead links — checked and removed") so nobody re-adds them blind.
+  **Link totals:** 61 unique URLs in the working tables (33 live, 20
+  bot-guard, 6 unreachable, 1 Lenovo CDN 403, 1 unmarked).
+
+### New knowledge folded in (Dec 7–9, 2026)
+
+- **Panel correction:** the panel is **NT36532** (BOE and Tianma
+  variants), 2944×1840, 30/60/120/144 Hz. The catalog already used
+  NT36532 in `linux.md`; no "NT36523" occurred anywhere in the repo
+  (the error was only in working notes). Device codename is **paladin**
+  (kernel defconfigs); Lenovo OTA files use "spinel" — both noted in
+  `README.md`.
+- **smith-dog kernel v2.2** (`kernels.md` §1, rewritten): 4.19.325-perf++,
+  Lenovo GPL dump + p1–p371 patches, GPL-2.0, latest release v2.2
+  (Nov 2, 2026, build #789), 15 stars. Claims, open issues #1/#2/#4,
+  and the verdict — best candidate, acceptable ROM starting point, NOT
+  yet validated on the tablet. Repo URL now known and HEAD-checked 200;
+  cloned locally (1.4 GB).
+- **tem423 kernel** (`kernels.md` §2): **ARCHIVED Nov 29, 2026, author
+  disowns it, broken** — downgraded to 🔴 BROKEN / DEAD. Repo URL now
+  known (200, archived).
+- **ila-embsys** (`kernels.md` §3): clarified — the repo is now a
+  mainline desktop-Linux 6.12.30 tree (updated Dec 5, 2026), NOT an
+  Android kernel; the Android attempt still does not boot.
+- **Device-tree skeleton** (`kernels.md` §8, new): built Dec 9, 2026
+  (6 files, 775 lines) from the stock DTB/DTBO; hardware confirmed
+  (NT36532, Novatek touch, NXP CTN730 pen, KTZ8866A/B backlight, QCA6390,
+  SMB1398 + 10200 mAh, Goodix, FSA4480); DT's WSA881x speakers do NOT
+  match the real 4× TFA9894. Not buildable yet (vendor blobs, super
+  measurements, vendor DT, build machine missing). Shallow sync +
+  minimal manifest note (~40–60 GB source, still 30–60 GB output).
+- **Lineage Improved v1** (`gsi.md` §0, new): Android 15 GSI package,
+  audited READY (0 critical errors, two independent audits), DSU
+  validation is the gate, permanent flash NOT safe until it passes.
+- **Dec 7 DSU** (`gsi.md`, `WORKING.md`): LineageOS 22.2 in DSU —
+  keyboard/Wi-Fi work, **all refresh rates 60/120/144 Hz work**.
+- **Desktop Linux** (`linux.md` §1, §6): 17 partition backups done
+  (Dec 7, `backup.zip` on Drive); SD prep complete; **R226 recovery
+  path is dead** (no KEXEC); direct 6.12 recovery image built Dec 8
+  (verified, never booted, NOT flashed).
+- **Backup status** (`recovery-tools.md` §4, `README.md`): the "Marko
+  has no backups" line is now wrong for the 17 partitions — corrected;
+  a full EDL readback and `super`/`system`/`vendor` backup are still
+  missing.
 
 ## 2026-12-06 — Sweep completion update: 4PDA 92/92, OTA chain, kotC9 kernel, First custom corrected
 

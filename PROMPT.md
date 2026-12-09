@@ -35,11 +35,19 @@ unproven.
 - XDA thread 4642987 (71/71 pages read), XDA thread 4643112 (3/3),
   4PDA topic 1086877 (92/92 pages read Dec 6, 2026 — entries come only
   from pages actually read and saved).
+- Dec 7–9, 2026 project findings (kernel, device tree, v1, Linux,
+  DSU, backups) — recorded in `ROADMAP.md` and the Dec 9 `CHANGELOG.md`
+  entry. Cross-check new claims against those before adding them.
 - `~/workspace/tb371fc-linux` is a local clone of
   [oproskyrin/TB371FC-6.12](https://github.com/oproskyrin/TB371FC-6.12)
   — read text only. Never run, build, install or execute anything from
   it, never run git/shell commands inside it, never copy its files
   elsewhere. Link to the GitHub repo; do not copy files from it.
+- **Hardware facts (Dec 9, 2026, from the stock DTB/DTBO):** panel is
+  **NT36532** (BOE and Tianma variants), 2944×1840, 30/60/120/144 Hz —
+  never "NT36523". Device codename is **paladin** (kernel defconfigs);
+  Lenovo OTA files use "spinel". Speakers are 4× TFA9894 (QS variant,
+  GPIO 1171 = 1); the stock DT's WSA881x does not match the real amps.
 
 ## The verification ladder — exact definitions, use exactly one label per entry
 
@@ -54,6 +62,12 @@ unproven.
   and are unresolved. Say what is missing.
 - 🔴 **BROKEN / DEAD** — the method fails, the link is dead (404), or
   the work is abandoned with no working result. Say what failed and when.
+- 🔧 **OUR BUILD** — built by us (Marko/Muse), verified on the bench
+  (hashes, audits) — **not yet proven on the tablet** unless the entry
+  says device-tested. (Example: Lineage Improved v1 — audited READY,
+  DSU validation pending. Example: the direct 6.12 recovery image —
+  built and hash-verified, never booted.) Our builds do NOT go in
+  `WORKING.md` until they are device-tested; they live in `ROADMAP.md`.
 
 Downgrade unsupported claims. Never invent workability, versions, or
 URLs. A claim with one user's report is REPORTED, never WORKING. A claim
@@ -83,9 +97,21 @@ with no test is UNVERIFIED, never REPORTED. `WORKING.md` lists ONLY
 - Do not host, upload, or attach binaries of any kind: no firmware, ROM,
   GSI, boot image, vendor image, or module zip. Link to the original
   source only.
+- **Exception (Dec 9, 2026, by Marko's explicit request):** the project's
+  own builds may be **linked** from our Google Drive — Lineage Improved
+  v1, the TB371FC Linux build files, and (once uploaded) the kernel +
+  device-tree bundle. These are our files, not redistributed Lenovo
+  firmware. The links go in `README.md`, `ROADMAP.md`, `LINKS.md` (new
+  "Our builds" section) and the relevant category file. Never invent a
+  Drive link — if the upload has not finished, write a placeholder line
+  saying so.
 - Dead/truncated links are marked, not repaired. A dead link does not
   make the entry disappear — the entry stays, labelled 🔴 DEAD, so the
-  next person knows it was checked and found dead.
+  next person knows it was checked and found dead. Dec 9, 2026: the 7
+  URLs that returned 404 were removed from the working link tables and
+  are listed once in `LINKS.md` ("Dead links — checked and removed") —
+  keep that list, do not re-add a dead URL to a working table without
+  re-checking it first.
 
 ## Safety rules — never soften these
 
@@ -160,10 +186,15 @@ note it as superseded with its date.
   splitting it when splitting would break section references — never
   delete evidence to hit a size target.
 - Keep the file set: `README.md` (overview, safety, matrix),
+  `ROADMAP.md` (project status, what we have, steps, future releases),
   `stock-firmware.md`, `stock-firmware-extras.md`, `global-ports.md`,
   `global-ports-customs.md`, `gsi.md`, `custom-roms.md`, `linux.md`,
   `kernels.md`, `recovery-tools.md`, `modules-and-fixes.md`, `LINKS.md`,
   `WORKING.md`, `CHANGELOG.md`, `PROMPT.md` (this file).
+- **Deduplication rule (Dec 9, 2026):** an entry lives in full in ONE
+  file; other files that cover the same item carry a short pointer
+  (summary + link to the canonical section), not a second full copy.
+  Count each entry once in the `README.md` status table.
 - When the 4PDA sweep advances (all 92 pages read Dec 6, 2026; the only
   remaining gap is two spoiler sets that could not be expanded in the
   browser — st=1520 #1528 Repack/Official build links and #1536 TB320FC

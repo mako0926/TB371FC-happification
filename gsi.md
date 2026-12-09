@@ -1,9 +1,10 @@
 # Treble GSIs (Generic System Images)
 
-Last verified: 2026-12-06. Device: Lenovo Xiaoxin Pad Pro 12.7 2023
+Last verified: 2026-12-09. Device: Lenovo Xiaoxin Pad Pro 12.7 2023
 (TB371FC, Snapdragon 870, bootloader unlocked, Widevine L1 already lost).
-No device-specific LineageOS exists — GSIs are the agreed shape of the
-(paused) custom-OS project. Cross-checked against
+No device-specific LineageOS exists from the community — GSIs are the
+agreed shape of the custom-OS project, and our own GSI build (Lineage
+Improved v1, §0 below) is the current work. Cross-checked against
 `~/workspace/tb371fc-linux-analysis/RESOURCES.md` and `ANALYSIS.md`.
 
 **Status labels:** ✅ WORKING = author's own device test or multiple
@@ -41,14 +42,54 @@ run side by side, switchable via the notification shade — but you
 **cannot choose which system boots at startup** (ShumAleks / changing,
 4PDA st=1120, Feb 6, 2025; read Dec 6, 2026).
 
+**Dec 7, 2026, our DSU test:** LineageOS 22.2 (MisterZtr 20260105,
+VANILLA-EXT4) booted in DSU on Marko's tablet. Keyboard and Wi-Fi work.
+**All refresh rates 60/120/144 Hz work** — the vendor HWC reports all
+modes to the GSI, so the v1 RRO only has to lift the framework cap.
+Speakers are the most likely failure on the first v1 DSU. The DSU
+persisted across reboots — discard it explicitly to return to clean
+stock ZUI before the v1 DSU.
+
 ### Pen command — DSU-only 🟡 REPORTED
 
 `echo '1,1' > /proc/support_pen` (Termux, as root) enables the pen on a
 GSI **only in DSU mode** — the same GSI flashed via fastboot/TWRP and the
 command stops working (Leo, XDA p.62, Aug–Oct 2025). Pen button fails in
-note-taking apps. polipan's Magisk module `magisk-tb371fc-stylus.zip`
-(3.4 KB) makes it persist on stock 16.0.474 and Evolution X 10.7 via DSU.
-Read Dec 5–6, 2026.
+note-taking apps. Full detail, including polipan's Magisk module and the
+v1 stylus service: see `modules-and-fixes.md` §2.
+
+## 0. Lineage Improved v1 — our GSI build 🔧 OUR BUILD
+
+- **Version:** v1 (Dec 9, 2026). Base: MisterZtr **LineageOS 22.2 GSI**,
+  build 20260105, Android 15 QPR2, December 2025 security patch, arm64 AB,
+  GAPPS EXT4. The v1 package reuses the r3 system image byte-for-byte.
+- **What it is:** a minimalist LineageOS 22.2 GSI + a curated, tested
+  layer — no from-source merge, no AOSP build, no Chinese bloat, no
+  duplicate apps, no preinstalled manga reader. Play Services and Play
+  Store only (the `bgN` base integrates them; no extra GApps). One
+  Magisk module (`tb371fc-hw-1.1.zip`): a stylus service that writes
+  `1,1` to `/proc/support_pen` once after boot, and static refresh-rate
+  RROs (framework default 120 Hz, peak 144 Hz, both Settings switches
+  enabled). Debloat removed only Stk, SimAppDialog,
+  CellBroadcastLegacyApp, BasicDreams and EasterEgg. Image: 3,877,015,552
+  bytes, SHA-256 `641aedd5…5589ab5`; ROM zip SHA-256
+  `0b90786e…3ed1a`. 23 files + manifest; `./verify-manifest.sh` passes
+  23/23.
+- **Audited READY (Dec 9, 2026):** two independent audits (Muse + a
+  second agent) both returned **0 critical errors** — Drive MD5s 35/35
+  match, manifest 23/23, split rejoins match, ROM zip clean, fit-check
+  blocker fixed and stub-tested, hex partition sizes fixed. Only
+  cosmetic notes (a few "r5" labels in echo lines where v1 is meant).
+- **Status: DSU validation on the tablet is the gate.** Permanent flash
+  is NOT safe until DSU checks pass (boot, Play sign-in, app installs,
+  pen pressure/hover after reboot, 4 speakers, 60/120/144 Hz, gestures,
+  reader/notes apps, battery). Then one troubleshooting pass only.
+  Speakers are the most likely first-DSU failure. Play Integrity
+  STRONG/DEVICE is expected to fail — informational only, not the bar.
+- **Download:** [Drive folder — TB371FC Lineage Improved v1](https://drive.google.com/drive/folders/1j-0NsdzrspecqlydWa_vuwX6WrSvS1VM)
+  (35 files: docs/scripts/module/vbmeta/Magisk, image parts, `.img.xz`
+  parts, ROM-zip parts; shared by link, Dec 9, 2026).
+- **Date seen:** Dec 9, 2026.
 
 ## Known GSI limitations (most GSIs)
 
@@ -162,22 +203,18 @@ treats the GSI device as a phone. Fix: in
 `<ctl name="TFA Profile" value="voice_nonRotation" />`. Magisk module
 `TB371FC_TFA_Profile_Fix.zip` (9.84 KB) — **verified on GSI + ZuxOS,
 confirmed by Dimonneori** (4PDA st=1740, Jul–Sep 2026; read Dec 6, 2026).
-See `modules-and-fixes.md` for the module.
-
-**Deeper layer (4PDA st=1340/1360, Oct 2025):** the rotation handling
-behind the speaker mapping is ZUI's custom AudioService in
-`services.jar` (message 48, `gsensor_rotation=<value>`) +
-`audio.primary.kona.so` HAL + the Dolby stack — NOT Dolby alone. On
-stock, `TFA9894_CHAN_SELECTOR` changes with orientation; on GSI it
-stays at −1. Forcing the speaker-protection property killed all sound;
-empty-mounting the Dolby DMS library froze the tablet. The TFA Profile
-fix works around this without touching the rotation path — see
-`modules-and-fixes.md` §1 for the full detail.
 
 **Resolution:** both sides are true at their dates. Before Oct 2026,
 GSIs had 2 speakers; after the TFA Profile fix, all 4 work. Dolby Atmos
 still cannot simply be ported (per-device digital key; Magisk Dolby
 modules "does not work").
+
+Full detail — the module, the deeper root cause (ZUI's custom
+AudioService in `services.jar` + `audio.primary.kona.so` HAL + Dolby),
+and what does NOT work — is in `modules-and-fixes.md` §1. The speaker
+fix is deliberately **not** included in Lineage Improved v1 (§0 above):
+all four speakers have not yet been heard with it on Marko's tablet,
+so it stays out until the DSU validation proves it.
 
 ## 9. Other GSIs mentioned
 

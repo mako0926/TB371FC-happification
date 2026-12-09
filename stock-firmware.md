@@ -106,10 +106,10 @@ current build; do not skip steps.
 | 474 QPST Tool | `TB371_ZUI_16.0.474_Tool.7z`, SHA-256 `1a60d59d…` (truncated in sources) — last-resort restore, writes complete slot-A boot chain + `super`, not the current working slot B. Corroborated by lddnsk's Dec 7, 2025 "ZUI 16.0.474 QPST" announcement (4PDA st=1520, #1528): EDL recovery firmware, installs on any firmware; with a locked bootloader, downgrading to it after a newer firmware releases will be impossible. Repack + official-build download links sit inside unexpanded spoilers in that post — not extracted | Lenovo CDN via 4PDA header (no direct URL in sources — do not guess) | ⚪ UNVERIFIED | Dec 6, 2026 |
 | 474 re-upload | Temporary Yandex re-upload | [Yandex Disk](https://disk.yandex.ru/d/-5yHs6tu8zAJBg) (temporary, Nov 2025) | 🟡 REPORTED — HEAD 200, Dec 6, 2026 | Dec 6, 2026 |
 | Latest-ZUI post | Bunnies' "latest ZUI" download post | [4PDA post #135424484](https://4pda.to/forum/index.php?showtopic=1086877&view=findpost&p=135424484) | 🟡 REPORTED — HEAD blocked (Cloudflare 403 to curl); read in browser Dec 6 | Dec 6, 2026 |
-| `magisk_474.img.txt` | Magisk-patched boot for 474, 96 MB (Bunnies, st=1140) — lightly tested; `fastboot flash boot magisk_474.img.txt` or via TWRP | [4PDA attachment](https://4pda.to/forum/dl/post/32633903/magisk_474.img.txt) | ⚪ UNVERIFIED — HEAD unreachable (conn. failed, Dec 6); **patch your own boot instead** | Feb 25, 2025 |
-| PlayIntegrityFix v18.6 | Device-certification module; enable Zygisk, clear Market cache, wait ~1 min (Bunnies, st=1140) | [PlayIntegrityFix v18.6](https://github.com/chiteroman/PlayIntegrityFix/releases/tag/v18.6) | 🔴 BROKEN / DEAD — GitHub **404** for this tag (Dec 6, 2026) | Feb 25, 2025 |
-| ZUI_MOD.zip | Magisk module, 1.26 MB (Bunnies, st=1140) | [4PDA attachment](https://4pda.to/forum/dl/post/32818030/ZUI_MOD.zip) | ⚪ UNVERIFIED — HEAD blocked (Cloudflare 403 to curl) | Feb 25, 2025 |
-| ZuiTranslator | Russian-translation tool/module by leyrshroud | [ZuiTranslator on GitHub](https://github.com/leyrshroud/ZuiTranslator) | 🟡 REPORTED — HEAD 200, Dec 6, 2026 | Feb 25, 2025 |
+
+*Modules for 474 (PlayIntegrityFix v18.6 — DEAD, link 404; ZuiTranslator;
+`ZUI_MOD.zip`; `magisk_474.img.txt`) are covered in
+`modules-and-fixes.md` (§5c, §6) — not repeated here.*
 
 **⚠️ Patch-your-own-boot warning (papa.top, st=1140, #1148, Feb 17, 2025):**
 patch your OWN boot image from your OWN firmware on the tablet itself via

@@ -216,9 +216,11 @@ reports conflict. 🔴 BROKEN / DEAD = reported not working, or link dead.
 | Custom 16.474 / stock 474 QPST | lddnsk custom 16.474 and stock 474 QPST share post ID 140670302 | [4PDA post 140670302](https://4pda.to/forum/index.php?showtopic=1086877&view=findpost&p=140670302) | ⚪ guarded — 403 to curl; same ID cited for two items, verify | Dec 6, 2026 |
 | Bunnies Legion ZUI port | MEGA folder/file (verbatim from sources) | [mega.nz folder XKIGmY7L](https://mega.nz/folder/XKIGmY7L#Xp89aZNB_z3k2MrunKuvSQ/file/mT5XFIBY) | no response to HEAD (000); liveness not verified | Dec 6, 2026 |
 | "First custom" post | Stock 15.0.664 + APatch, p=130749475 | [4PDA post 130749475](https://4pda.to/forum/index.php?showtopic=1086877&view=findpost&p=130749475) | guarded — Cloudflare; content read via device browser | Dec 6, 2026 |
-| "First custom" Drive file | "First custom with root" Drive file (dsafrrot, 4PDA st=60, #72) | [Drive file 1f7sE3WU1o1DqzZ3ZcX8eM5nP9qR2sT4](https://drive.google.com/file/d/1f7sE3WU1o1DqzZ3ZcX8eM5nP9qR2sT4/view) | DEAD — 404 (Dec 6, 2026) | Jun 2024 |
-| ZuiTranslator | Russian-translation Magisk module by leyrshroud (cited 4PDA st=1140, Feb 2025) | [leyrshroud/ZuiTranslator](https://github.com/leyrshroud/ZuiTranslator) | live (200) | Dec 6, 2026 |
-| PlayIntegrityFix v18.6 | Device-certification module, cited 4PDA st=1140 (Feb 2025) | [PlayIntegrityFix v18.6](https://github.com/chiteroman/PlayIntegrityFix/releases/tag/v18.6) | DEAD — 404 (tag/release gone) | Dec 6, 2026 |
+| "First custom" Drive file | "First custom with root" Drive file (dsafrrot, 4PDA st=60, #72) | URL removed — Drive returns **404** (Dec 6, 2026); see `LINKS.md` ("Dead links") | 🔴 DEAD — 404 (Dec 6, 2026) | Jun 2024 |
+
+*ZuiTranslator and PlayIntegrityFix v18.6 are modules — covered in
+`modules-and-fixes.md` (§5c, §6). PlayIntegrityFix v18.6 is DEAD (the
+release tag returns 404); see `LINKS.md` ("Dead links").*
 
 **Not verified / not in sources:** no full URL for the second ZuxOS Drive
 file ID `1U4vXvEII2Jo4` (4PDA st=1640); no full URL for the aalexanderr
