@@ -1,6 +1,29 @@
 # Changelog
 
-**Last verified: 2026-12-09**
+**Last verified: 2026-12-17**
+
+## 2026-12-17 — Drive cleanup: three labeled folders, links updated
+
+### What changed
+
+- **Drive reorganized into three clearly labeled private folders**,
+  one per build, each with its archive(s) and a README:
+  - `TB371FC - Lineage Improved v1 (Android 15 GSI)` — ROM zip
+    (1,529,904,818 bytes) + docs archive + README.
+  - `TB371FC - Kernel and Device Tree (ROM)` — kernel + device-tree
+    bundle (`TB371FC-kernel-and-device-tree.tar.xz`, 344,511,760
+    bytes) + README.
+  - `TB371FC - Desktop Linux (6.12)` — one zstd archive
+    (`TB371FC-desktop-linux-6.12.tar.zst`, 3,011,035,061 bytes:
+    rootfs tarball + recovery image + payload + installer + docs)
+    + README.
+  - Partition backups preserved as `TB371FC-partition-backups.zip`
+    (44,419,345 bytes) at Drive root.
+- **Old Drive copies removed.** The previous Lineage v1 folder,
+  Linux folder, and loose kernel bundle were deleted by Marko;
+  the catalog links now point to the new folders. New folders are
+  private (not shared by link).
+- Local master copies on the build machine are untouched.
 
 ## 2026-12-09 — Catalog upgrade: kernel + device tree, v1 + Linux links, dead-link cleanup, ROADMAP.md
 

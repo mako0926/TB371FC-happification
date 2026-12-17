@@ -192,7 +192,7 @@ reports conflict. 🔴 BROKEN / DEAD = reported not working, or link dead.
 
 | Item | What it is | Link | Status | Date seen |
 |---|---|---|---|---|
-| TB371FC Linux (desktop) — our build files | Mainline Linux 6.12 + Arch + KDE build files (§1, §6) | [Drive folder](https://drive.google.com/drive/folders/1_YwGAKUH4haQr8N883DlhkbYV0-GWAAg) | ✅ live (200) — our files, shared by link | Dec 9, 2026 |
+| TB371FC Linux (desktop) — our build files | Mainline Linux 6.12 + Arch + KDE build, one zstd archive (§1, §6) | [Drive folder](https://drive.google.com/drive/folders/1G8lamiUn2LJIa5suqVD0fjwXILDVkN9k) | ✅ our files, private folder (cleaned up Dec 17, 2026) | Dec 17, 2026 |
 | oproskyrin/TB371FC-6.12 | Mainline Linux 6.12 + Arch + KDE repo (§1) | [oproskyrin/TB371FC-6.12](https://github.com/oproskyrin/TB371FC-6.12) | ✅ live (200) | Dec 6, 2026 |
 | TB371FC-6.12 README (EN) | Repo README, install + hardware matrix | [README.en.md](https://github.com/oproskyrin/TB371FC-6.12/blob/main/README.en.md) | ✅ live (200) | Dec 6, 2026 |
 | tb371fc-desktop devicetree | -Ila- complete DTS + overlay, branch tb371fc (§3) | [tb371fc-desktop/devicetree](https://github.com/tb371fc-desktop/devicetree/tree/tb371fc) | ✅ live (200) | Dec 6, 2026 |

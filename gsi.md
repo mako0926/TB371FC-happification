@@ -86,9 +86,9 @@ v1 stylus service: see `modules-and-fixes.md` §2.
   reader/notes apps, battery). Then one troubleshooting pass only.
   Speakers are the most likely first-DSU failure. Play Integrity
   STRONG/DEVICE is expected to fail — informational only, not the bar.
-- **Download:** [Drive folder — TB371FC Lineage Improved v1](https://drive.google.com/drive/folders/1j-0NsdzrspecqlydWa_vuwX6WrSvS1VM)
-  (35 files: docs/scripts/module/vbmeta/Magisk, image parts, `.img.xz`
-  parts, ROM-zip parts; shared by link, Dec 9, 2026).
+- **Download:** [Drive folder — TB371FC Lineage Improved v1](https://drive.google.com/drive/folders/1uYjba7AXIkF9D8PeKzQ-eydjf0XRo0wy)
+  (ROM zip + docs archive + README; private folder, cleaned up
+  Dec 17, 2026).
 - **Date seen:** Dec 9, 2026.
 
 ## Known GSI limitations (most GSIs)

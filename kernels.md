@@ -219,10 +219,10 @@ needs a device tree, vendor blobs, and a build machine.
   needs a 150–250 GB build machine.
 - **Download (kernel + device tree bundle):** the smith-dog kernel tree
   (4.19.325, 1.4 GB) + the device-tree skeleton (6 files) + README in
-  one compressed archive — `TB371FC-kernel-and-device-tree-20261209.tar.xz`,
+  one compressed archive — `TB371FC-kernel-and-device-tree.tar.xz`,
   344,511,760 bytes, SHA-256 `9b348b69…0113c9`:
-  [Drive file](https://drive.google.com/file/d/16Gay8D7zAAL7_RVBObf8Dvvp09vn_--v/view?usp=drivesdk)
-  (our file, shared by link, Dec 9, 2026).
+  [Drive folder](https://drive.google.com/drive/folders/1RU4f7m3YHTWLpy4d7v3oGTYj3DhifhVj)
+  (our files, private folder, cleaned up Dec 17, 2026).
 - **Build-machine note (Dec 9, 2026):** a shallow repo sync + minimal
   manifest can shrink a Lineage source tree to roughly 40–60 GB by
   pulling only the repos this device needs from LineageOS GitHub — but

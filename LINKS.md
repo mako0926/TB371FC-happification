@@ -12,9 +12,10 @@ Every download / source link in the catalog, as a named link in a table — the 
 
 | Item | What it is | Link | Status | Date seen |
 |---|---|---|---|---|
-| Lineage Improved v1 | Minimalist Android 15 GSI package, audited READY Dec 9, 2026 (35 files) | [Drive folder](https://drive.google.com/drive/folders/1j-0NsdzrspecqlydWa_vuwX6WrSvS1VM) | ✅ live (200) — our files, shared by link | Dec 9, 2026 |
-| TB371FC Linux (desktop) | Mainline Linux 6.12 + Arch + KDE build files | [Drive folder](https://drive.google.com/drive/folders/1_YwGAKUH4haQr8N883DlhkbYV0-GWAAg) | ✅ live (200) — our files, shared by link | Dec 9, 2026 |
-| Kernel + device-tree bundle | smith-dog kernel tree (4.19.325, 1.4 GB) + device-tree skeleton (6 files) + README, one compressed archive (`TB371FC-kernel-and-device-tree-20261209.tar.xz`, 344,511,760 bytes, SHA-256 `9b348b69…0113c9`) | [Drive file](https://drive.google.com/file/d/16Gay8D7zAAL7_RVBObf8Dvvp09vn_--v/view?usp=drivesdk) | ✅ live (200) — our file, shared by link | Dec 9, 2026 |
+| Lineage Improved v1 | Minimalist Android 15 GSI package, audited READY Dec 9, 2026 (ROM zip + docs archive + README) | [Drive folder](https://drive.google.com/drive/folders/1uYjba7AXIkF9D8PeKzQ-eydjf0XRo0wy) | ✅ our files, private folder (cleaned up Dec 17, 2026) | Dec 17, 2026 |
+| TB371FC Linux (desktop) | Mainline Linux 6.12 + Arch + KDE build (one zstd archive: rootfs + recovery image + payload + installer + docs) | [Drive folder](https://drive.google.com/drive/folders/1G8lamiUn2LJIa5suqVD0fjwXILDVkN9k) | ✅ our files, private folder (cleaned up Dec 17, 2026) | Dec 17, 2026 |
+| Kernel + device-tree bundle | smith-dog kernel tree (4.19.325, 1.4 GB) + device-tree skeleton (6 files) + README, one compressed archive (`TB371FC-kernel-and-device-tree.tar.xz`, 344,511,760 bytes, SHA-256 `9b348b69…0113c9`) | [Drive folder](https://drive.google.com/drive/folders/1RU4f7m3YHTWLpy4d7v3oGTYj3DhifhVj) | ✅ our files, private folder (cleaned up Dec 17, 2026) | Dec 17, 2026 |
+| Partition backups | 17 stock partition dumps (boot, dtbo, recovery, vbmeta, persist, etc.) | [Drive file](https://drive.google.com/file/d/1dbYYXkNJ_W2g2-NkV-SiS1FIMrI6YK85/view?usp=drivesdk) | ✅ our file, private | Dec 17, 2026 |
 
 ## custom-roms.md
 
@@ -57,7 +58,7 @@ Every download / source link in the catalog, as a named link in a table — the 
 | Item | What it is | Link | Status | Date seen |
 |---|---|---|---|---|
 | MisterZtr LineageOS GSI releases | LOS 22.2 GSI downloads (choose ONE: GAPPS-EROFS 1.2 GB, GAPPS-EXT4 1.0 GB, VANILLA-EXT4 0.8 GB) | [MisterZtr/LineageOS_gsi releases](https://github.com/MisterZtr/LineageOS_gsi/releases) | ✅ live (200) | Dec 6, 2026 |
-| Lineage Improved v1 (our build) | Minimalist Android 15 GSI package, audited READY Dec 9, 2026 (35 files) | [Drive folder](https://drive.google.com/drive/folders/1j-0NsdzrspecqlydWa_vuwX6WrSvS1VM) | ✅ live (200) — our files, shared by link | Dec 9, 2026 |
+| Lineage Improved v1 (our build) | Minimalist Android 15 GSI package, audited READY Dec 9, 2026 (ROM zip + docs archive + README) | [Drive folder](https://drive.google.com/drive/folders/1uYjba7AXIkF9D8PeKzQ-eydjf0XRo0wy) | ✅ our files, private folder (cleaned up Dec 17, 2026) | Dec 17, 2026 |
 | ProjectInfinity-X GSI releases | Infinity X GSI downloads | [Doze-off/ProjectInfinity-X_gsi releases](https://github.com/Doze-off/ProjectInfinity-X_gsi/releases) | ✅ live (200) | Dec 6, 2026 |
 | 4PDA GSI install instructions | GSI install post, p=128989121 (static builds, Face Unlock/L1 don't work, Treble app links) | [4PDA GSI instructions](https://4pda.to/forum/index.php?showtopic=1086877&view=findpost&p=128989121) | ⚪ guarded — 403 to curl (Cloudflare); content read via device browser | Dec 6, 2026 |
 | 4PDA st=1120 | DSU A15/A16 from Developer options; V L A D S. LineageOS; speakers dispute (papa.top) | [4PDA topic 1086877, st=1120](https://4pda.to/forum/index.php?showtopic=1086877&st=1120) | ⚪ guarded — Cloudflare-blocked to curl; read via device browser | Dec 6, 2026 |
@@ -76,7 +77,7 @@ Every download / source link in the catalog, as a named link in a table — the 
 
 | Item | What it is | Link | Status | Date seen |
 |---|---|---|---|---|
-| TB371FC Linux (desktop) — our build files | Mainline Linux 6.12 + Arch + KDE build files | [Drive folder](https://drive.google.com/drive/folders/1_YwGAKUH4haQr8N883DlhkbYV0-GWAAg) | ✅ live (200) — our files, shared by link | Dec 9, 2026 |
+| TB371FC Linux (desktop) — our build files | Mainline Linux 6.12 + Arch + KDE build (one zstd archive) | [Drive folder](https://drive.google.com/drive/folders/1G8lamiUn2LJIa5suqVD0fjwXILDVkN9k) | ✅ our files, private folder (cleaned up Dec 17, 2026) | Dec 17, 2026 |
 | oproskyrin/TB371FC-6.12 | Mainline Linux 6.12 + Arch + KDE repo (§1) | [oproskyrin/TB371FC-6.12](https://github.com/oproskyrin/TB371FC-6.12) | ✅ live (200) | Dec 6, 2026 |
 | TB371FC-6.12 README (EN) | Repo README, install + hardware matrix | [README.en.md](https://github.com/oproskyrin/TB371FC-6.12/blob/main/README.en.md) | ✅ live (200) | Dec 6, 2026 |
 | tb371fc-desktop devicetree | -Ila- complete DTS + overlay, branch tb371fc (§3) | [tb371fc-desktop/devicetree](https://github.com/tb371fc-desktop/devicetree/tree/tb371fc) | ✅ live (200) | Dec 6, 2026 |

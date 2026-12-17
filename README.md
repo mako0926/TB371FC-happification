@@ -109,9 +109,10 @@ no HW video decode, pen unconfirmed, dev paused 2026-11-05).
 
 | Build | What it is | Status | Download |
 |---|---|---|---|
-| Lineage Improved v1 | Minimalist Android 15 (LineageOS 22.2 GSI base) + stylus service, refresh-rate RRO, fit-check fix. Audited READY, 0 critical errors, Dec 9, 2026. | DSU validation is the gate — permanent flash NOT safe until DSU passes | [Drive folder](https://drive.google.com/drive/folders/1j-0NsdzrspecqlydWa_vuwX6WrSvS1VM) |
-| TB371FC Linux (desktop) | Mainline Linux 6.12 + Arch + KDE Plasma 6 from microSD. Working set device-tested; not a daily driver. | Built, device-tested (oproskyrin R191/R226) | [Drive folder](https://drive.google.com/drive/folders/1_YwGAKUH4haQr8N883DlhkbYV0-GWAAg) |
-| Kernel + device-tree bundle | smith-dog kernel tree (4.19.325, 1.4 GB) + device-tree skeleton (6 files) + README, one compressed archive (`TB371FC-kernel-and-device-tree-20261209.tar.xz`, 344,511,760 bytes, SHA-256 `9b348b69…0113c9`) — the kernel + device tree bundle for the ROM work | [Drive file](https://drive.google.com/file/d/16Gay8D7zAAL7_RVBObf8Dvvp09vn_--v/view?usp=drivesdk) |
+| Lineage Improved v1 | Minimalist Android 15 (LineageOS 22.2 GSI base) + stylus service, refresh-rate RRO, fit-check fix. Audited READY, 0 critical errors, Dec 9, 2026. | DSU validation is the gate — permanent flash NOT safe until DSU passes | [Drive folder](https://drive.google.com/drive/folders/1uYjba7AXIkF9D8PeKzQ-eydjf0XRo0wy) |
+| TB371FC Linux (desktop) | Mainline Linux 6.12 + Arch + KDE Plasma 6 from microSD. Working set device-tested; not a daily driver. | Built, device-tested (oproskyrin R191/R226) | [Drive folder](https://drive.google.com/drive/folders/1G8lamiUn2LJIa5suqVD0fjwXILDVkN9k) |
+| Kernel + device-tree bundle | smith-dog kernel tree (4.19.325, 1.4 GB) + device-tree skeleton (6 files) + README, one compressed archive (`TB371FC-kernel-and-device-tree.tar.xz`, 344,511,760 bytes, SHA-256 `9b348b69…0113c9`) — the kernel + device tree bundle for the ROM work | In Drive folder (cleaned up Dec 17, 2026) | [Drive folder](https://drive.google.com/drive/folders/1RU4f7m3YHTWLpy4d7v3oGTYj3DhifhVj) |
+| Partition backups | 17 stock partition dumps (boot, dtbo, recovery, vbmeta, persist, etc.), dumped and hash-verified Dec 7, 2026 | Done | [Drive file](https://drive.google.com/file/d/1dbYYXkNJ_W2g2-NkV-SiS1FIMrI6YK85/view?usp=drivesdk) |
 
 Full status, what's possible, and what's still missing:
 [`ROADMAP.md`](ROADMAP.md).
