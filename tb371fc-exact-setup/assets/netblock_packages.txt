@@ -1,0 +1,7 @@
+com.zui.launcher
+com.zui.desktoplauncher
+com.zui.camera
+bin.mt.plus.canary
+io.github.muntashirakon.AppManager
+com.franco.kernel
+vegabobo.dsusideloader
