@@ -90,6 +90,40 @@ jobs:
           sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 >/dev/null && sudo swapon /swapfile2 && echo "swap16G on"
           free -h; df -h / | tail -1
           ls device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp
+      - name: log vintf fragment src existence
+        working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
+        run: |
+          count=0
+          for src in \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/android.hardware.atrace@1.0-service.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/android.hardware.biometrics.fingerprint@2.1-service.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/android.hardware.boot@1.1.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/android.hardware.cas@1.2-service.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/android.hardware.graphics.mapper-impl-qti-display.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/android.hardware.health@2.1.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/android.hardware.lights-qti.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/android.hardware.neuralnetworks@1.3-service-qti.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/android.hardware.sensors@2.0-multihal.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/android.hardware.thermal@2.0-service.qti.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/android.hardware.usb@1.2-service.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/android.hardware.wifi.hostapd.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/android.hardware.wifi@1.0-service.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/c2_manifest_vendor.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/manifest.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/manifest_android.hardware.drm@1.3-service.clearkey.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/manifest_android.hardware.drm@1.3-service.widevine.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/motorola.hardware.input@1.1-service.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/power.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/vendor.dolby.hardware.dms.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/vendor.qti.hardware.display.allocator-service.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/vendor.qti.hardware.display.composer-service.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/vendor.qti.hardware.limits@1.0-service.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/vendor.qti.hardware.qxr-service.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/vendor.qti.hardware.servicetracker@1.2-service.xml \
+            vendor/lenovo/spinel/proprietary/vendor/etc/vintf/manifest/vendor.qti.hardware.vibrator.service.xml; do
+            if [ -e "$src" ]; then count=$((count+1)); else echo "missing vintf src: $src"; fi
+          done
+          echo "vintf fragment srcs existing: $count/26"
       - name: apply soong_build memstats patch
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
