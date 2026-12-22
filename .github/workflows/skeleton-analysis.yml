@@ -52,21 +52,22 @@ jobs:
           df -h / | tail -1
           AVAIL_KB=$(df --output=avail / | tail -1)
           echo "avail_kb $AVAIL_KB"
-          sudo fallocate -l 8G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 >/dev/null && sudo swapon /swapfile2 && echo "swap8G on"
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 >/dev/null && sudo swapon /swapfile2 && echo "swap16G on"
           free -h; df -h / | tail -1
           ls device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp
       - name: diagnostic analysis peak rss
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           set +e
-          ( while true; do echo "$(date +%s) $(df --output=avail / | tail -1) $(ps -o rss= -C soong_build 2>/dev/null | sort -nr | head -1)"; sleep 10; done > /tmp/df-rss.log 2>&1 & echo $! > /tmp/sampler.pid )
+          ( set +e; while true; do TS=$(date +%s 2>/dev/null || echo 0); AVAIL=$(df --output=avail / 2>/dev/null | tail -1); AVAIL=${AVAIL:-0}; PID=$(pgrep -x soong_build 2>/dev/null | head -1); RSS=0; VMSWAP=0; if [ -n "$PID" ] && [ -r "/proc/$PID/status" ]; then RSS=$(awk '/^VmRSS:/{print $2}' "/proc/$PID/status" 2>/dev/null); VMSWAP=$(awk '/^VmSwap:/{print $2}' "/proc/$PID/status" 2>/dev/null); RSS=${RSS:-0}; VMSWAP=${VMSWAP:-0}; fi; FREE=$(free -k 2>/dev/null | awk '/^Mem:/{m=$7} /^Swap:/{s=$4} END{print (m==""?0:m)" "(s==""?0:s)}'); FREE=${FREE:-"0 0"}; echo "$TS $AVAIL $RSS $VMSWAP $FREE" || true; sleep 10; done > /tmp/df-rss.log 2>&1 & echo $! > /tmp/sampler.pid ) || true
           source build/envsetup.sh
           lunch lineage_spinel-bp4a-userdebug; echo "lunch exit $?"
           SECONDS=0
           ALLOW_MISSING_DEPENDENCIES=true m -j4 nothing > /tmp/analysis.log 2>&1
           EC=$?; echo "analysis exit $EC seconds $SECONDS"
           kill $(cat /tmp/sampler.pid) 2>/dev/null || true
-          echo "peak soong rss KB:"; awk '{if($3>m)m=$3}END{print m}' /tmp/df-rss.log
+          echo "peak soong rss KB:"; awk '{if($3>m)m=$3}END{print m+0}' /tmp/df-rss.log
+          echo "peak soong VmSwap KB:"; awk '{if($4>m)m=$4}END{print m+0}' /tmp/df-rss.log
           echo "min avail KB:"; awk '{if(min==""||$2<min)min=$2}END{print min}' /tmp/df-rss.log
           tail -40 /tmp/analysis.log
           grep -iE 'undefined|missing|error' /tmp/analysis.log | head -80
