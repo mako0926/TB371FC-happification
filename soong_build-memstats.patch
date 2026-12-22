@@ -1,0 +1,45 @@
+--- a/cmd/soong_build/main.go
++++ b/cmd/soong_build/main.go
+@@ -22,6 +22,8 @@
+ 	"os"
+ 	"path/filepath"
+ 	"runtime"
++	"runtime/debug"
++	"runtime/metrics"
+ 	"strings"
+ 	"time"
+ 
+@@ -311,6 +313,33 @@
+ func main() {
+ 	flag.Parse()
+ 
++	// Diagnostic adaptive memory tuning for GitHub runner analysis (next run).
++	prevGCPercent := debug.SetGCPercent(25)
++	var memLimit int64 = 12 << 30
++	prevMemoryLimit := debug.SetMemoryLimit(memLimit)
++	fmt.Fprintf(os.Stderr, "MEMSTATS %s startup SetGCPercent=25 (prev %d) SetMemoryLimit=%d (prev %d)\n",
++		time.Now().UTC().Format(time.RFC3339), prevGCPercent, memLimit, prevMemoryLimit)
++	go func() {
++		samples := []metrics.Sample{{Name: "/gc/heap/live:bytes"}}
++		for {
++			time.Sleep(15 * time.Second)
++			metrics.Read(samples)
++			live := samples[0].Value.Uint64()
++			want := int64(float64(live) * 1.15)
++			if want > 18<<30 {
++				want = 18 << 30
++			}
++			if want > memLimit {
++				memLimit = want
++				debug.SetMemoryLimit(memLimit)
++			}
++			var ms runtime.MemStats
++			runtime.ReadMemStats(&ms)
++			fmt.Fprintf(os.Stderr, "MEMSTATS %s live=%d limit=%d HeapAlloc=%d HeapInuse=%d HeapSys=%d NumGC=%d\n",
++				time.Now().UTC().Format(time.RFC3339), live, memLimit, ms.HeapAlloc, ms.HeapInuse, ms.HeapSys, ms.NumGC)
++		}
++	}()
++
+ 	if cmdlineArgs.Memprofile == "" {
+ 		// Go enables memory profile collection automatically if any references
+ 		// are linked in to the binary.
