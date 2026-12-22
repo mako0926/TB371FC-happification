@@ -9,7 +9,7 @@ jobs:
       - name: free runner sdks and deps
         run: |
           echo "start $(date -u +%FT%TZ)"; df -h / | tail -1; free -h; nproc
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL 2>/dev/null || true
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost /opt/hostedtoolcache /usr/share/swift /usr/local/.ghcup /opt/microsoft /usr/share/miniconda 2>/dev/null || true
           echo "after sdk free"; df -h / | tail -1
           sudo apt-get update -qq && sudo apt-get install -y -qq bc bison flex gperf libssl-dev zip unzip rsync time > /tmp/apt.log 2>&1; tail -2 /tmp/apt.log
           sudo mkdir -p /home/hatch/workspace/tb371fc-split-build/lineage
@@ -33,6 +33,8 @@ jobs:
           ~/bin/repo sync -c -j8 --no-tags --no-clone-bundle --optimized-fetch --prune 2>&1 | tail -20
           echo "sync seconds $SECONDS exit $?"
           df -h / | tail -1; du -sh .repo 2>/dev/null || true
+          rm -rf .repo/project-objects .repo/projects
+          echo "after repo objects rm"; df -h / | tail -1
       - name: overlay placeholders swap
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
