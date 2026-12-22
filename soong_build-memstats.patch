@@ -9,7 +9,7 @@
  	"strings"
  	"time"
  
-@@ -311,6 +313,33 @@
+@@ -311,6 +313,41 @@
  func main() {
  	flag.Parse()
  
@@ -17,8 +17,12 @@
 +	prevGCPercent := debug.SetGCPercent(25)
 +	var memLimit int64 = 12 << 30
 +	prevMemoryLimit := debug.SetMemoryLimit(memLimit)
++	memstatsFile, _ := os.OpenFile("/tmp/memstats.log", os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
 +	fmt.Fprintf(os.Stderr, "MEMSTATS %s startup SetGCPercent=25 (prev %d) SetMemoryLimit=%d (prev %d)\n",
 +		time.Now().UTC().Format(time.RFC3339), prevGCPercent, memLimit, prevMemoryLimit)
++	if memstatsFile != nil {
++		fmt.Fprintf(memstatsFile, "MEMSTATS %s startup\n", time.Now().UTC().Format(time.RFC3339))
++	}
 +	go func() {
 +		samples := []runtimemetrics.Sample{{Name: "/gc/heap/live:bytes"}}
 +		for {
@@ -37,6 +41,10 @@
 +			runtime.ReadMemStats(&ms)
 +			fmt.Fprintf(os.Stderr, "MEMSTATS %s live=%d limit=%d HeapAlloc=%d HeapInuse=%d HeapSys=%d NumGC=%d\n",
 +				time.Now().UTC().Format(time.RFC3339), live, memLimit, ms.HeapAlloc, ms.HeapInuse, ms.HeapSys, ms.NumGC)
++			if memstatsFile != nil {
++				fmt.Fprintf(memstatsFile, "MEMSTATS %s live=%d limit=%d HeapAlloc=%d HeapInuse=%d HeapSys=%d NumGC=%d\n",
++					time.Now().UTC().Format(time.RFC3339), live, memLimit, ms.HeapAlloc, ms.HeapInuse, ms.HeapSys, ms.NumGC)
++			}
 +		}
 +	}()
 +
