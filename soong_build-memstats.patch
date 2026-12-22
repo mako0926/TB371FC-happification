@@ -5,7 +5,7 @@
  	"path/filepath"
  	"runtime"
 +	"runtime/debug"
-+	"runtime/metrics"
++	runtimemetrics "runtime/metrics"
  	"strings"
  	"time"
  
@@ -20,10 +20,10 @@
 +	fmt.Fprintf(os.Stderr, "MEMSTATS %s startup SetGCPercent=25 (prev %d) SetMemoryLimit=%d (prev %d)\n",
 +		time.Now().UTC().Format(time.RFC3339), prevGCPercent, memLimit, prevMemoryLimit)
 +	go func() {
-+		samples := []metrics.Sample{{Name: "/gc/heap/live:bytes"}}
++		samples := []runtimemetrics.Sample{{Name: "/gc/heap/live:bytes"}}
 +		for {
 +			time.Sleep(15 * time.Second)
-+			metrics.Read(samples)
++			runtimemetrics.Read(samples)
 +			live := samples[0].Value.Uint64()
 +			want := int64(float64(live) * 1.15)
 +			if want > 18<<30 {
