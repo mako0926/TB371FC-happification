@@ -125,6 +125,7 @@ jobs:
             echo "sampler pid $SPID oom_score_adj $(cat /proc/$SPID/oom_score_adj 2>/dev/null || echo unknown)" || true
             trap 'kill $(jobs -p) 2>/dev/null || true; exit 0' TERM INT || true
             exec > >(tee -a /tmp/sampler.log) 2>&1 || true
+            LOWMEM_STREAK=0
             while true; do
               echo "=== sampler $(date -u +%FT%TZ) ===" || true
               free -m || true
@@ -134,6 +135,8 @@ jobs:
                 grep -E '^(VmRSS|VmSwap):' "/proc/$PID/status" || true
                 echo 1000 | sudo tee "/proc/$PID/oom_score_adj" >/dev/null 2>&1 || true
                 echo "oom_score_adj $(cat /proc/$PID/oom_score_adj 2>/dev/null || echo unknown)" || true
+                renice -n 10 -p "$PID" >/dev/null 2>&1 || true
+                echo "soong_build nice $(awk '{print $19}' /proc/$PID/stat 2>/dev/null || echo unknown)" || true
               else
                 echo "soong_build not running" || true
               fi
@@ -149,9 +152,16 @@ jobs:
               echo "last MEMSTATS: $(grep -a 'MEMSTATS' /tmp/memstats.log 2>/dev/null | tail -1)" || true
               echo "last gctrace: $(grep -aE 'gc [0-9]+ @' /tmp/analysis.log 2>/dev/null | tail -1)" || true
               SWAPFREE_KB=$(awk '/^SwapFree:/{print $2}' /proc/meminfo 2>/dev/null) || true
-              echo "swapfree_kb $SWAPFREE_KB" || true
-              if [ -n "$PID" ] && [ -n "$SWAPFREE_KB" ] && [ "$SWAPFREE_KB" -lt 1048576 ]; then
-                echo "SWAP GUARD: free swap ${SWAPFREE_KB}kB under 1GiB, terminating soong_build $PID to preserve packaging" || true
+              MEMAVAIL_KB=$(awk '/^MemAvailable:/{print $2}' /proc/meminfo 2>/dev/null) || true
+              PRESSURE_FULL10=$(awk '/^full/{for(i=1;i<=NF;i++) if($i ~ /^avg10=/){sub("avg10=","",$i); print $i}}' /proc/pressure/memory 2>/dev/null) || true
+              echo "swapfree_kb $SWAPFREE_KB memavail_kb $MEMAVAIL_KB pressure_full_avg10 $PRESSURE_FULL10 lowmem_streak ${LOWMEM_STREAK:-0}" || true
+              if [ -n "$MEMAVAIL_KB" ] && [ "$MEMAVAIL_KB" -lt 524288 ]; then LOWMEM_STREAK=$(( ${LOWMEM_STREAK:-0} + 1 )); else LOWMEM_STREAK=0; fi
+              GUARD_REASON=""
+              if [ -n "$SWAPFREE_KB" ] && [ "$SWAPFREE_KB" -lt 4194304 ]; then GUARD_REASON="SwapFree ${SWAPFREE_KB}kB under 4GiB"; fi
+              if [ "${LOWMEM_STREAK:-0}" -ge 2 ]; then GUARD_REASON="MemAvailable ${MEMAVAIL_KB}kB under 512MiB twice"; fi
+              if [ -n "$PRESSURE_FULL10" ] && awk "BEGIN{exit !($PRESSURE_FULL10 > 40)}"; then GUARD_REASON="pressure full avg10 $PRESSURE_FULL10 over 40"; fi
+              if [ -n "$PID" ] && [ -n "$GUARD_REASON" ]; then
+                echo "SURVIVAL GUARD: $GUARD_REASON, terminating soong_build $PID to preserve runner/packaging" || true
                 kill -TERM "$PID" 2>/dev/null || true
                 sleep 10 || true
                 kill -KILL "$PID" 2>/dev/null || true
@@ -186,6 +196,7 @@ jobs:
           mkdir -p /tmp/logs || true
           cp /tmp/analysis.log /tmp/logs/ 2>/dev/null || true
           cp /tmp/sampler.log /tmp/logs/ 2>/dev/null || true
+          cp /tmp/memstats.log /tmp/logs/ 2>/dev/null || true
           cp out/soong/soong.log /tmp/logs/ 2>/dev/null || true
           cp /tmp/patch-files.txt /tmp/logs/ 2>/dev/null || true
           ls -lh /tmp/logs/ || true
