@@ -1,0 +1,74 @@
+name: skeleton-analysis
+on: workflow_dispatch
+jobs:
+  analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: deps and dirs
+        run: |
+          df -h / | tail -1; free -h | head -2; nproc
+          sudo apt-get update -qq && sudo apt-get install -y -qq bc bison flex gperf libssl-dev zip unzip rsync > /tmp/apt.log 2>&1; tail -2 /tmp/apt.log
+          sudo mkdir -p /home/hatch/workspace/tb371fc-split-build/lineage
+          sudo chown -R runner:runner /home/hatch
+          mkdir -p ~/bin && curl -s https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo && chmod a+x ~/bin/repo
+          git config --global user.email ci@example.com; git config --global user.name ci; git config --global color.ui false
+      - name: repo init slim
+        working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
+        run: |
+          ~/bin/repo init -u https://github.com/LineageOS/android.git -b lineage-23.2 --depth=1 --no-clone-bundle
+          mkdir -p .repo/local_manifests
+          tar xzf $GITHUB_WORKSPACE/overlay.tar.gz -C /tmp/overlay-extract --one-top-level 2>/dev/null || (mkdir -p /tmp/overlay-extract && tar xzf $GITHUB_WORKSPACE/overlay.tar.gz -C /tmp/overlay-extract)
+          cp /tmp/overlay-extract/spinel-slim.xml .repo/local_manifests/
+          df -h / | tail -1
+      - name: repo sync
+        working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
+        run: |
+          ~/bin/repo sync -c -j8 --no-tags --no-clone-bundle --optimized-fetch --prune 2>&1 | tail -20
+          echo "sync exit ${PIPESTATUS[0]}"
+          df -h / | tail -1
+      - name: overlay and placeholders
+        working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
+        run: |
+          tar xzf $GITHUB_WORKSPACE/overlay.tar.gz
+          python3 - <<'PY'
+          import os
+          n=0
+          for line in open('placeholders.tsv'):
+              size,path=line.rstrip('\n').split('\t')
+              os.makedirs(os.path.dirname(path),exist_ok=True)
+              with open(path,'wb') as f: f.truncate(int(size))
+              n+=1
+          print('placeholders',n)
+          PY
+          df -h / | tail -1; ls device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp
+      - name: diagnostic analysis
+        working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
+        run: |
+          set +e
+          source build/envsetup.sh
+          lunch lineage_spinel-bp4a-userdebug
+          echo "lunch exit $?"
+          ALLOW_MISSING_DEPENDENCIES=true m -j4 nothing > /tmp/analysis.log 2>&1
+          echo "analysis exit $?"
+          tail -40 /tmp/analysis.log
+          grep -iE 'undefined|missing|error' /tmp/analysis.log | head -50
+          df -h / | tail -1; free -h | head -2
+          ls -lh out/soong/ 2>/dev/null | head -20
+      - name: package results
+        if: always()
+        working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
+        run: |
+          mkdir -p /tmp/results
+          cp /tmp/analysis.log /tmp/results/ 2>/dev/null || true
+          cp out/soong/soong.log /tmp/results/ 2>/dev/null || true
+          for f in out/soong/build.lineage_spinel.ninja out/soong/build.lineage_spinel.ninja.glob_results out/soong/soong.lineage_spinel.variables out/soong/soong.lineage_spinel.extra.variables out/soong/dexpreopt-lineage_spinel.config; do
+            [ -f "$f" ] && gzip -c "$f" > /tmp/results/$(basename $f).gz && ls -lh /tmp/results/$(basename $f).gz
+          done
+          ls -lh /tmp/results/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: analysis-results
+          path: /tmp/results/
