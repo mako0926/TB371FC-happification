@@ -13,9 +13,9 @@
  func main() {
  	flag.Parse()
  
-+	// Diagnostic capped memory tuning (12 GiB, never raised) for GitHub runner analysis (next run).
++	// Diagnostic fixed memory tuning (19 GiB, never raised; run14 live heap peaked 16.7 GiB over a 12 GiB cap) for GitHub runner analysis (next run).
 +	prevGCPercent := debug.SetGCPercent(25)
-+	var memLimit int64 = 12 << 30
++	var memLimit int64 = 19 << 30
 +	prevMemoryLimit := debug.SetMemoryLimit(memLimit)
 +	memstatsFile, _ := os.OpenFile("/tmp/memstats.log", os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
 +	fmt.Fprintf(os.Stderr, "MEMSTATS %s startup SetGCPercent=25 (prev %d) SetMemoryLimit=%d (prev %d)\n",
@@ -29,7 +29,7 @@
 +			time.Sleep(15 * time.Second)
 +			runtimemetrics.Read(samples)
 +			live := samples[0].Value.Uint64()
-+			// Run14: limit capped at 12 GiB, never raised (runner RAM ~15.7GB).
++			// Run15: limit fixed at 19 GiB, never raised (above measured 16.7 GiB live peak; excess swaps).
 +			var ms runtime.MemStats
 +			runtime.ReadMemStats(&ms)
 +			fmt.Fprintf(os.Stderr, "MEMSTATS %s live=%d limit=%d HeapAlloc=%d HeapInuse=%d HeapSys=%d NumGC=%d\n",
