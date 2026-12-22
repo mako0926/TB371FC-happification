@@ -9,20 +9,32 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: stable
-      - name: preflight patch apply and gofmt
+      - name: preflight patch apply gofmt and compile soong_build
         run: |
           set -euo pipefail
-          git clone --depth 1 -b lineage-23.2 https://github.com/LineageOS/android_build_soong build-soong
-          git clone --depth 1 -b android-16.0.0_r4 https://android.googlesource.com/platform/build/blueprint build-blueprint
+          # Mimic the tree layout build/soong/go.work expects, so the patched
+          # soong_build can really compile (type-check), not just gofmt-parse.
+          mkdir -p pf/build pf/external
+          git clone --depth 1 -b lineage-23.2 https://github.com/LineageOS/android_build_soong pf/build/soong
+          git clone --depth 1 -b android-16.0.0_r4 https://android.googlesource.com/platform/build/blueprint pf/build/blueprint
+          for r in go-cmp golang-protobuf pogreb starlark-go; do
+            git clone --depth 1 -b android-16.0.0_r4 https://android.googlesource.com/platform/external/$r pf/external/$r
+          done
+          git clone --depth 1 --filter=blob:none --sparse -b lineage-23.2 https://github.com/LineageOS/android_build pf/build/make
+          git -C pf/build/make sparse-checkout set tools/dependency_mapper/proto
           # Old local thrash patch (1 GiB / GC1) must NOT be present underneath.
-          if grep -rnE 'SetMemoryLimit\(1 << 30\)|SetGCPercent\(1\)' build-soong/cmd/soong_build/main.go build-blueprint/bootstrap/command.go; then
+          if grep -rnE 'SetMemoryLimit\(1 << 30\)|SetGCPercent\(1\)' pf/build/soong/cmd/soong_build/main.go pf/build/blueprint/bootstrap/command.go; then
             echo "ERROR: old 1GiB/GC1 patch present" >&2; exit 1
           fi
           echo "old-patch check clean"
-          git -C build-soong apply --check "$GITHUB_WORKSPACE/soong_build-memstats.patch"
-          git -C build-soong apply "$GITHUB_WORKSPACE/soong_build-memstats.patch"
-          gofmt -e build-soong/cmd/soong_build/main.go > /dev/null
-          echo "preflight ok: patch applies, gofmt parses"
+          git -C pf/build/soong apply --check "$GITHUB_WORKSPACE/soong_build-memstats.patch"
+          git -C pf/build/soong apply "$GITHUB_WORKSPACE/soong_build-memstats.patch"
+          gofmt -e pf/build/soong/cmd/soong_build/main.go > /dev/null
+          echo "patch applies, gofmt parses; compiling patched soong_build"
+          cd pf/build/soong
+          GOPROXY=off go build -o /tmp/soong_build_preflight ./cmd/soong_build/
+          ls -lh /tmp/soong_build_preflight
+          echo "preflight ok: patch applies, gofmt parses, soong_build compiles"
   analysis:
     needs: preflight
     runs-on: ubuntu-latest
@@ -100,7 +112,7 @@ jobs:
             grep -nE 'SetMemoryLimit|SetGCPercent' build/soong/cmd/soong_build/main.go
           } | tee -a /tmp/patch-files.txt
       - name: diagnostic analysis peak rss
-        timeout-minutes: 60
+        timeout-minutes: 150
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           set +e
@@ -108,8 +120,9 @@ jobs:
           export BUILD_HOSTNAME=htch-runtime
           : > /tmp/sampler.log || true
           ( set +e
-            echo -1000 | sudo tee "/proc/$BASHPID/oom_score_adj" >/dev/null 2>&1 || true
-            echo "sampler oom_score_adj $(cat /proc/$BASHPID/oom_score_adj 2>/dev/null || echo unknown)" || true
+            SPID=$BASHPID
+            echo -1000 | sudo tee "/proc/$SPID/oom_score_adj" >/dev/null 2>&1 || true
+            echo "sampler pid $SPID oom_score_adj $(cat /proc/$SPID/oom_score_adj 2>/dev/null || echo unknown)" || true
             trap 'kill $(jobs -p) 2>/dev/null || true; exit 0' TERM INT || true
             exec > >(tee -a /tmp/sampler.log) 2>&1 || true
             while true; do
