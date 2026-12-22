@@ -52,9 +52,7 @@ jobs:
           df -h / | tail -1
           AVAIL_KB=$(df --output=avail / | tail -1)
           echo "avail_kb $AVAIL_KB"
-          if [ "$AVAIL_KB" -gt 20971520 ]; then
-            sudo fallocate -l 8G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 >/dev/null && sudo swapon /swapfile2 && echo "swap8G on" || echo "swap failed"
-          else echo "swap skipped disk"; fi
+          sudo fallocate -l 8G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 >/dev/null && sudo swapon /swapfile2 && echo "swap8G on"
           free -h; df -h / | tail -1
           ls device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp
       - name: diagnostic analysis peak rss
