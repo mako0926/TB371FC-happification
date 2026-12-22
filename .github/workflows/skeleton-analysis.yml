@@ -146,8 +146,8 @@ jobs:
                   echo "oom_score_adj readback pid $RPID $(cat /proc/$RPID/oom_score_adj 2>/dev/null || echo unknown)" || true
                 done
               done
-              echo "last MEMSTATS: $(grep '^MEMSTATS' /tmp/analysis.log 2>/dev/null | tail -1)" || true
-              echo "last gctrace: $(grep -E '^gc [0-9]+ @' /tmp/analysis.log 2>/dev/null | tail -1)" || true
+              echo "last MEMSTATS: $(grep -a 'MEMSTATS' /tmp/memstats.log 2>/dev/null | tail -1)" || true
+              echo "last gctrace: $(grep -aE 'gc [0-9]+ @' /tmp/analysis.log 2>/dev/null | tail -1)" || true
               SWAPFREE_KB=$(awk '/^SwapFree:/{print $2}' /proc/meminfo 2>/dev/null) || true
               echo "swapfree_kb $SWAPFREE_KB" || true
               if [ -n "$PID" ] && [ -n "$SWAPFREE_KB" ] && [ "$SWAPFREE_KB" -lt 1048576 ]; then
