@@ -6,10 +6,12 @@ jobs:
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-      - name: deps and dirs
+      - name: free runner sdks and deps
         run: |
-          df -h / | tail -1; free -h | head -2; nproc
-          sudo apt-get update -qq && sudo apt-get install -y -qq bc bison flex gperf libssl-dev zip unzip rsync > /tmp/apt.log 2>&1; tail -2 /tmp/apt.log
+          echo "start $(date -u +%FT%TZ)"; df -h / | tail -1; free -h; nproc
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL 2>/dev/null || true
+          echo "after sdk free"; df -h / | tail -1
+          sudo apt-get update -qq && sudo apt-get install -y -qq bc bison flex gperf libssl-dev zip unzip rsync time > /tmp/apt.log 2>&1; tail -2 /tmp/apt.log
           sudo mkdir -p /home/hatch/workspace/tb371fc-split-build/lineage
           sudo chown -R runner:runner /home/hatch
           mkdir -p ~/bin && curl -s https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo && chmod a+x ~/bin/repo
@@ -18,17 +20,20 @@ jobs:
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           ~/bin/repo init -u https://github.com/LineageOS/android.git -b lineage-23.2 --depth=1 --no-clone-bundle
-          mkdir -p .repo/local_manifests
-          tar xzf $GITHUB_WORKSPACE/overlay.tar.gz -C /tmp/overlay-extract --one-top-level 2>/dev/null || (mkdir -p /tmp/overlay-extract && tar xzf $GITHUB_WORKSPACE/overlay.tar.gz -C /tmp/overlay-extract)
+          mkdir -p .repo/local_manifests /tmp/overlay-extract
+          tar xzf $GITHUB_WORKSPACE/overlay.tar.gz -C /tmp/overlay-extract
           cp /tmp/overlay-extract/spinel-slim.xml .repo/local_manifests/
           df -h / | tail -1
-      - name: repo sync
+      - name: repo sync timed
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
+          echo "sync start $(date -u +%FT%TZ)"; df -h / | tail -1
+          SECONDS=0
+          set -o pipefail
           ~/bin/repo sync -c -j8 --no-tags --no-clone-bundle --optimized-fetch --prune 2>&1 | tail -20
-          echo "sync exit ${PIPESTATUS[0]}"
-          df -h / | tail -1
-      - name: overlay and placeholders
+          echo "sync seconds $SECONDS exit $?"
+          df -h / | tail -1; du -sh .repo 2>/dev/null || true
+      - name: overlay placeholders swap
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           tar xzf $GITHUB_WORKSPACE/overlay.tar.gz
@@ -42,31 +47,40 @@ jobs:
               n+=1
           print('placeholders',n)
           PY
-          df -h / | tail -1; ls device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp
-      - name: diagnostic analysis
+          df -h / | tail -1
+          AVAIL_KB=$(df --output=avail / | tail -1)
+          echo "avail_kb $AVAIL_KB"
+          if [ "$AVAIL_KB" -gt 20971520 ]; then
+            sudo fallocate -l 8G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 >/dev/null && sudo swapon /swapfile2 && echo "swap8G on" || echo "swap failed"
+          else echo "swap skipped disk"; fi
+          free -h; df -h / | tail -1
+          ls device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp
+      - name: diagnostic analysis peak rss
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           set +e
+          ( while true; do echo "$(date +%s) $(df --output=avail / | tail -1) $(ps -o rss= -C soong_build 2>/dev/null | sort -nr | head -1)"; sleep 10; done > /tmp/df-rss.log 2>&1 & echo $! > /tmp/sampler.pid )
           source build/envsetup.sh
-          lunch lineage_spinel-bp4a-userdebug
-          echo "lunch exit $?"
+          lunch lineage_spinel-bp4a-userdebug; echo "lunch exit $?"
+          SECONDS=0
           ALLOW_MISSING_DEPENDENCIES=true m -j4 nothing > /tmp/analysis.log 2>&1
-          echo "analysis exit $?"
+          EC=$?; echo "analysis exit $EC seconds $SECONDS"
+          kill $(cat /tmp/sampler.pid) 2>/dev/null || true
+          echo "peak soong rss KB:"; awk '{if($3>m)m=$3}END{print m}' /tmp/df-rss.log
+          echo "min avail KB:"; awk '{if(min==""||$2<min)min=$2}END{print min}' /tmp/df-rss.log
           tail -40 /tmp/analysis.log
-          grep -iE 'undefined|missing|error' /tmp/analysis.log | head -50
-          df -h / | tail -1; free -h | head -2
-          ls -lh out/soong/ 2>/dev/null | head -20
+          grep -iE 'undefined|missing|error' /tmp/analysis.log | head -80
+          df -h / | tail -1; free -h; ls -lh out/soong/ 2>/dev/null | head -30
+          exit $EC
       - name: package results
         if: always()
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           mkdir -p /tmp/results
-          cp /tmp/analysis.log /tmp/results/ 2>/dev/null || true
+          cp /tmp/analysis.log /tmp/df-rss.log /tmp/results/ 2>/dev/null || true
           cp out/soong/soong.log /tmp/results/ 2>/dev/null || true
-          for f in out/soong/build.lineage_spinel.ninja out/soong/build.lineage_spinel.ninja.glob_results out/soong/soong.lineage_spinel.variables out/soong/soong.lineage_spinel.extra.variables out/soong/dexpreopt-lineage_spinel.config; do
-            [ -f "$f" ] && gzip -c "$f" > /tmp/results/$(basename $f).gz && ls -lh /tmp/results/$(basename $f).gz
-          done
-          ls -lh /tmp/results/
+          tar czf /tmp/results/out-soong-top.tar.gz -C out/soong $(find out/soong -maxdepth 1 -type f -printf '%f\n') 2>/dev/null || true
+          ls -lh /tmp/results/; df -h / | tail -1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
