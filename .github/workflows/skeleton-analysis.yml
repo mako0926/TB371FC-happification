@@ -11,7 +11,7 @@ jobs:
           echo "start $(date -u +%FT%TZ)"; df -h / | tail -1; free -h; nproc
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost /opt/hostedtoolcache /usr/share/swift /usr/local/.ghcup /opt/microsoft /usr/share/miniconda 2>/dev/null || true
           echo "after sdk free"; df -h / | tail -1
-          sudo apt-get update -qq && sudo apt-get install -y -qq bc bison flex gperf libssl-dev zip unzip rsync time > /tmp/apt.log 2>&1; tail -2 /tmp/apt.log
+          sudo apt-get update -qq && sudo apt-get install -y -qq bc bison flex gperf libssl-dev zip unzip rsync time age > /tmp/apt.log 2>&1; tail -2 /tmp/apt.log
           sudo mkdir -p /home/hatch/workspace/tb371fc-split-build/lineage
           sudo chown -R runner:runner /home/hatch
           mkdir -p ~/bin && curl -s https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo && chmod a+x ~/bin/repo
@@ -59,30 +59,90 @@ jobs:
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           set +e
-          ( set +e; while true; do TS=$(date +%s 2>/dev/null || echo 0); AVAIL=$(df --output=avail / 2>/dev/null | tail -1); AVAIL=${AVAIL:-0}; PID=$(pgrep -x soong_build 2>/dev/null | head -1); RSS=0; VMSWAP=0; if [ -n "$PID" ] && [ -r "/proc/$PID/status" ]; then RSS=$(awk '/^VmRSS:/{print $2}' "/proc/$PID/status" 2>/dev/null); VMSWAP=$(awk '/^VmSwap:/{print $2}' "/proc/$PID/status" 2>/dev/null); RSS=${RSS:-0}; VMSWAP=${VMSWAP:-0}; fi; FREE=$(free -k 2>/dev/null | awk '/^Mem:/{m=$7} /^Swap:/{s=$4} END{print (m==""?0:m)" "(s==""?0:s)}'); FREE=${FREE:-"0 0"}; echo "$TS $AVAIL $RSS $VMSWAP $FREE" || true; sleep 10; done > /tmp/df-rss.log 2>&1 & echo $! > /tmp/sampler.pid ) || true
+          export BUILD_USERNAME=root
+          export BUILD_HOSTNAME=htch-runtime
+          : > /tmp/sampler.log || true
+          ( set +e
+            trap 'kill $(jobs -p) 2>/dev/null || true; exit 0' TERM INT || true
+            exec > >(tee -a /tmp/sampler.log) 2>&1 || true
+            while true; do
+              echo "=== sampler $(date -u +%FT%TZ) ===" || true
+              free -m || true
+              PID=$(pgrep -x soong_build 2>/dev/null | head -1) || true
+              if [ -n "$PID" ] && [ -r "/proc/$PID/status" ]; then
+                echo "soong_build pid $PID" || true
+                grep -E '^(VmRSS|VmSwap):' "/proc/$PID/status" || true
+                echo 1000 | sudo tee "/proc/$PID/oom_score_adj" >/dev/null 2>&1 || true
+                echo "oom_score_adj $(cat /proc/$PID/oom_score_adj 2>/dev/null || echo unknown)" || true
+              else
+                echo "soong_build not running" || true
+              fi
+              echo "pressure:" || true
+              cat /proc/pressure/memory 2>/dev/null || true
+              echo "loadavg: $(cat /proc/loadavg 2>/dev/null)" || true
+              df -h / | tail -1 || true
+              echo "dmesg oom lines: $(sudo dmesg 2>/dev/null | grep -ciE 'oom-kill|out of memory')" || true
+              sleep 15 & wait $! || true
+            done
+          ) &
+          SAMPLER_PID=$!
           source build/envsetup.sh
           lunch lineage_spinel-bp4a-userdebug; echo "lunch exit $?"
           SECONDS=0
           ALLOW_MISSING_DEPENDENCIES=true m -j4 nothing > /tmp/analysis.log 2>&1
-          EC=$?; echo "analysis exit $EC seconds $SECONDS"
-          kill $(cat /tmp/sampler.pid) 2>/dev/null || true
-          echo "peak soong rss KB:"; awk '{if($3>m)m=$3}END{print m+0}' /tmp/df-rss.log
-          echo "peak soong VmSwap KB:"; awk '{if($4>m)m=$4}END{print m+0}' /tmp/df-rss.log
-          echo "min avail KB:"; awk '{if(min==""||$2<min)min=$2}END{print min}' /tmp/df-rss.log
-          tail -40 /tmp/analysis.log
-          grep -iE 'undefined|missing|error' /tmp/analysis.log | head -80
-          df -h / | tail -1; free -h; ls -lh out/soong/ 2>/dev/null | head -30
+          EC=$?
+          echo "analysis exit $EC seconds $SECONDS" || true
+          kill $SAMPLER_PID 2>/dev/null || true
+          tail -40 /tmp/analysis.log || true
+          grep -iE 'undefined|missing|error' /tmp/analysis.log | head -80 || true
+          df -h / | tail -1 || true
+          free -h || true
+          ls -lh out/soong/ 2>/dev/null | head -30 || true
           exit $EC
-      - name: package results
+      - name: package logs
         if: always()
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
-          mkdir -p /tmp/results
-          cp /tmp/analysis.log /tmp/df-rss.log /tmp/results/ 2>/dev/null || true
-          cp out/soong/soong.log /tmp/results/ 2>/dev/null || true
-          tar czf /tmp/results/out-soong-top.tar.gz -C out/soong $(find out/soong -maxdepth 1 -type f -printf '%f\n') 2>/dev/null || true
-          ls -lh /tmp/results/; df -h / | tail -1
-      - uses: actions/upload-artifact@v4
+          set +e
+          mkdir -p /tmp/logs || true
+          cp /tmp/analysis.log /tmp/logs/ 2>/dev/null || true
+          cp /tmp/sampler.log /tmp/logs/ 2>/dev/null || true
+          cp out/soong/soong.log /tmp/logs/ 2>/dev/null || true
+          ls -lh /tmp/logs/ || true
+          df -h / | tail -1 || true
+          true
+      - name: upload logs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs
+          path: /tmp/logs/
+      - name: package state
+        if: always()
+        working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
+        run: |
+          set +e
+          mkdir -p /tmp/results || true
+          # Recursive state, timestamps preserved by tar, encrypted before upload.
+          # No environment values printed. Host binaries excluded.
+          tar czf /tmp/out-state.tar.gz --exclude='out/soong/.temp' --exclude='out/soong/.ninja_fifo' \
+            out/soong out/.module_paths \
+            $(ls out/*.ninja out/.ninja_log out/.ninja_deps 2>/dev/null) 2>/dev/null || true
+          echo "state archive size before encryption:" || true
+          ls -lh /tmp/out-state.tar.gz 2>/dev/null || true
+          du -h /tmp/out-state.tar.gz 2>/dev/null || true
+          echo "free disk before encryption/upload:" || true
+          df -h / | tail -1 || true
+          age -r age1jms8mdc0u4msfk377vqhf4chfey558g3dvq2nr9vx704xdashauqs6dprg \
+              -o /tmp/results/out-state.tar.gz.age /tmp/out-state.tar.gz || true
+          rm -f /tmp/out-state.tar.gz || true
+          ls -lh /tmp/results/ || true
+          du -sh out/soong out/.module_paths 2>/dev/null || true
+          ls -lh out/*.ninja 2>/dev/null || true
+          df -h / | tail -1 || true
+          true
+      - name: upload state
+        uses: actions/upload-artifact@v4
         if: always()
         with:
           name: analysis-results
