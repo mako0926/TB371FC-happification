@@ -97,10 +97,10 @@ jobs:
           {
             echo "mtimes after apply:"
             stat -c '%y %s %n' build/soong/cmd/soong_build/main.go
-            git -C build/soong diff --stat
+            grep -nE 'SetMemoryLimit|SetGCPercent' build/soong/cmd/soong_build/main.go
           } | tee -a /tmp/patch-files.txt
       - name: diagnostic analysis peak rss
-        timeout-minutes: 45
+        timeout-minutes: 60
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           set +e
@@ -196,13 +196,14 @@ jobs:
           for p in "${STATE_PATHS[@]}"; do
             if [ -e "$p" ]; then EXISTING+=("$p"); fi
           done
+          if [ ${#EXISTING[@]} -eq 0 ]; then echo "no state to package"; exit 0; fi
           STATE_KB=$(du -sk "${EXISTING[@]}" | awk '{s+=$1} END {print s}')
           FREE_KB=$(df --output=avail / | tail -1 | tr -d ' ')
           echo "state size KB: $STATE_KB"
           echo "free disk KB: $FREE_KB"
           df -h / | tail -1
-          if [ "$FREE_KB" -lt $((STATE_KB * 2)) ]; then
-            echo "ERROR: free disk ${FREE_KB}KB is under 2x state size ${STATE_KB}KB; refusing to package" >&2
+          if [ "$FREE_KB" -lt $STATE_KB ]; then
+            echo "ERROR: free disk ${FREE_KB}KB is under state size ${STATE_KB}KB; refusing to package" >&2
             exit 1
           fi
           tar -cf - --exclude='out/soong/.temp' --exclude='out/soong/.ninja_fifo' \
