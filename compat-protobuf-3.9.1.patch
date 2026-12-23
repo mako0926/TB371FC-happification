@@ -1,0 +1,56 @@
+--- a/hardware/lineage/compat/Android.bp
++++ b/hardware/lineage/compat/Android.bp
+@@ -676,50 +676,9 @@
+     vendor: true,
+ }
+ 
+-cc_prebuilt_library_shared {
+-    name: "libprotobuf-cpp-full-3.9.1-vendorcompat",
+-    stem: "libprotobuf-cpp-full-3.9.1",
+-    ignore_max_page_size: true,
+-    vendor: true,
+-    strip: {
+-        none: true,
+-    },
+-    shared_libs: [
+-        "libc++",
+-        "liblog",
+-        "libz",
+-    ],
+-    target: {
+-        android_arm64: {
+-            srcs: ["libprotobuf/arm64/libprotobuf-cpp-full-3.9.1.so"],
+-        },
+-        android_arm: {
+-            srcs: ["libprotobuf/arm/libprotobuf-cpp-full-3.9.1.so"],
+-        },
+-    },
+-}
+-
+-cc_prebuilt_library_shared {
+-    name: "libprotobuf-cpp-lite-3.9.1-vendorcompat",
+-    stem: "libprotobuf-cpp-lite-3.9.1",
+-    ignore_max_page_size: true,
+-    vendor: true,
+-    strip: {
+-        none: true,
+-    },
+-    shared_libs: [
+-        "libc++",
+-        "liblog",
+-    ],
+-    target: {
+-        android_arm64: {
+-            srcs: ["libprotobuf/arm64/libprotobuf-cpp-lite-3.9.1.so"],
+-        },
+-        android_arm: {
+-            srcs: ["libprotobuf/arm/libprotobuf-cpp-lite-3.9.1.so"],
+-        },
+-    },
+-}
++// spinel: stock vendor blobs libprotobuf-cpp-{full,lite}-3.9.1 install
++// these paths; compat copies differ from stock and duplicate the
++// install target (run #19 Kati failure). Removed for this device.
+ 
+ cc_prebuilt_library_shared {
+     name: "libprotobuf-cpp-full-21.7",
