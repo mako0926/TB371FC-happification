@@ -109,6 +109,23 @@ jobs:
           fi
           echo "hostapd/wpa source modules absent"
           sha256sum external/wpa_supplicant_8/hostapd/Android.bp external/wpa_supplicant_8/wpa_supplicant/Android.bp external/wpa_supplicant_8/wpa_supplicant/aidl/vendor/Android.bp external/wpa_supplicant_8/apex/Android.bp
+      - name: apply run24 robolectric clearcut stub patch
+        working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
+        run: |
+          set -euo pipefail
+          PATCH="$GITHUB_WORKSPACE/run24-robolectric-clearcut-stub.patch"
+          if [ ! -s "$PATCH" ]; then
+            echo "ERROR: run24 robolectric stub patch missing or empty: $PATCH" >&2; exit 1
+          fi
+          sha256sum "$PATCH" external/robolectric/Android.bp
+          git apply --check "$PATCH" || { echo "ERROR: run24 robolectric stub patch does not apply cleanly" >&2; exit 1; }
+          git apply "$PATCH"
+          COUNT=$(grep -c 'name: "ClearcutJunitListener"' external/robolectric/Android.bp || true)
+          echo "ClearcutJunitListener stub definitions: $COUNT (expect 1)"
+          if [ "$COUNT" != "1" ]; then
+            echo "ERROR: ClearcutJunitListener stub not present exactly once" >&2; exit 1
+          fi
+          sha256sum external/robolectric/Android.bp
       - name: apply run22 stock-wins patches
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
@@ -240,12 +257,12 @@ jobs:
           echo "run22 overlay additions verified"
 
           # run23 symlink source-wins overlay gate: 73 stock modules/roots
-          # deleted, 13 stock symlinks remain, 73 source roots in device.mk.
+          # deleted, 12 stock symlinks remain, 73 source roots in device.mk.
           STOCK_LEFT=$(grep -c 'spinel_symlink' vendor/lenovo/spinel/Android.bp || true)
           ROOTS_LEFT=$(grep -c 'spinel_symlink' vendor/lenovo/spinel/spinel-vendor.mk || true)
-          echo "stock spinel_symlink mentions: bp=$STOCK_LEFT mk=$ROOTS_LEFT (expect 13/13)"
-          if [ "$STOCK_LEFT" != "13" ] || [ "$ROOTS_LEFT" != "13" ]; then
-            echo "ERROR: run23 stock symlink deletion incomplete" >&2; exit 1
+          echo "stock spinel_symlink mentions: bp=$STOCK_LEFT mk=$ROOTS_LEFT (expect 12/12)"
+          if [ "$STOCK_LEFT" != "12" ] || [ "$ROOTS_LEFT" != "12" ]; then
+            echo "ERROR: run24 stock symlink deletion incomplete" >&2; exit 1
           fi
           FAIL=0
           for SRC_NAME in \
@@ -329,7 +346,7 @@ jobs:
           if [ "$FAIL" -ne 0 ]; then
             echo "ERROR: run23 overlay verification failed" >&2; exit 1
           fi
-          echo "run23 overlay additions verified (73 source roots, 13 stock symlinks remain)"
+          echo "run23 overlay additions verified (73 source roots, 12 stock symlinks remain)"
       - name: log vintf fragment src existence
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
@@ -510,7 +527,7 @@ jobs:
           fi
           echo "run22 platform-tools install-rule gate passed (13/13 exactly one)"
 
-      - name: run23 symlink install-rule gate
+      - name: run24 symlink install-rule gate
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           set -euo pipefail
@@ -606,10 +623,19 @@ jobs:
               echo "ERROR: $DEST has $COUNT install rules, expected exactly 1" >&2; FAIL=1
             fi
           done
-          if [ "$FAIL" -ne 0 ]; then
-            echo "ERROR: run23 symlink install-rule gate failed" >&2; exit 1
+          # vendor/odm: exactly one installer overall = Make compat
+          # symlink (Makefile:4051); installs file must contain ZERO
+          # rules for it (stock spinel_symlink_vendor_odm deleted).
+          # Kati completing proves the Make rule exists.
+          ODM_COUNT=$(grep -cE "^out/target/product/[^/]+/vendor/odm:" "$INSTALLS" || true)
+          echo "install rules for vendor/odm in installs file: $ODM_COUNT (expect 0; Make provides the one rule)"
+          if [ "$ODM_COUNT" != "0" ]; then
+            echo "ERROR: vendor/odm still has $ODM_COUNT installs rule(s), expected 0" >&2; FAIL=1
           fi
-          echo "run23 symlink install-rule gate passed (74/74 exactly one)"
+          if [ "$FAIL" -ne 0 ]; then
+            echo "ERROR: run24 symlink install-rule gate failed" >&2; exit 1
+          fi
+          echo "run24 symlink install-rule gate passed (74/74 exactly one + vendor/odm zero in installs)"
       - name: dump vendor ninja targets
         if: always()
         continue-on-error: true
