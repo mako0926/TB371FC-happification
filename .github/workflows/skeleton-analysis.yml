@@ -224,7 +224,7 @@ jobs:
           ls -lh out/soong/ 2>/dev/null | head -30 || true
           exit $EC
       - name: dump vendor ninja targets
-        if: success()
+        if: always()
         continue-on-error: true
         timeout-minutes: 30
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
@@ -243,9 +243,19 @@ jobs:
           fi
           : > "$VENDOR_OUT"; : > "$INST_OUT"
           { echo "ninja=$NINJA"; "$NINJA" --version; echo "combined=$COMBINED"; ls -lh "$COMBINED"; } > "$STATUS" 2>&1
-          echo "spinel_prebuilt_hidl_interfaces count: $(grep -c spinel_prebuilt_hidl_interfaces "$COMBINED" 2>/dev/null)" >> "$STATUS"
-          echo "hidl_metadata first 5:" >> "$STATUS"
-          grep -m 5 hidl_metadata "$COMBINED" >> "$STATUS" 2>/dev/null
+          echo "note: if analysis failed, dump results are PARTIAL; HIDL count from soong ninja shows rules generated, not registration working" >> "$STATUS"
+          if [ -f "$COMBINED" ]; then
+            echo "spinel_prebuilt_hidl_interfaces count (combined): $(grep -c spinel_prebuilt_hidl_interfaces "$COMBINED" 2>/dev/null)" >> "$STATUS"
+            echo "hidl_metadata first 5 (combined):" >> "$STATUS"
+            grep -m 5 hidl_metadata "$COMBINED" >> "$STATUS" 2>/dev/null
+          else
+            echo "PARTIAL: no combined ninja; skipping ninja targets dump" >> "$STATUS"
+            SOONG_NINJA=out/soong/build.lineage_spinel.ninja
+            echo "spinel_prebuilt_hidl_interfaces count (soong ninja fallback): $(grep -c spinel_prebuilt_hidl_interfaces "$SOONG_NINJA" 2>/dev/null)" >> "$STATUS"
+            echo "hidl_metadata first 5 (soong ninja fallback):" >> "$STATUS"
+            grep -m 5 hidl_metadata "$SOONG_NINJA" >> "$STATUS" 2>/dev/null
+            cat "$STATUS"; true; exit 0
+          fi
           SECONDS=0
           "$NINJA" -f "$COMBINED" -t targets all 2>>"$STATUS" \
             | awk -v v="$VENDOR_OUT" -v i="$INST_OUT" '
