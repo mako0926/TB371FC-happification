@@ -52,6 +52,22 @@ jobs:
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
+      - name: environment fingerprint
+        run: |
+          set +e
+          echo "=== env fingerprint $(date -u +%FT%TZ) ===" | tee /tmp/env-fingerprint.txt
+          {
+            uname -a
+            echo "kernel: $(uname -r)"
+            grep -m1 'model name' /proc/cpuinfo
+            echo "nproc: $(nproc)"
+            grep -E '^(MemTotal|SwapTotal):' /proc/meminfo
+            echo "root device: $(findmnt -no SOURCE /)"
+            echo "mnt device: $(findmnt -no SOURCE /mnt 2>/dev/null || echo none)"
+            lsblk -o NAME,TYPE,SIZE,ROTA,MODEL 2>/dev/null
+            swapon --show
+            df -h / /mnt 2>/dev/null
+          } | tee -a /tmp/env-fingerprint.txt
       - name: free runner sdks and deps
         run: |
           echo "start $(date -u +%FT%TZ)"; df -h / | tail -1; free -h; nproc
@@ -692,6 +708,7 @@ jobs:
           cp /tmp/memstats.log /tmp/logs/ 2>/dev/null || true
           cp out/soong/soong.log /tmp/logs/ 2>/dev/null || true
           cp /tmp/patch-files.txt /tmp/logs/ 2>/dev/null || true
+          cp /tmp/env-fingerprint.txt /tmp/logs/ 2>/dev/null || true
           ls -lh /tmp/logs/ || true
           df -h / | tail -1 || true
           true
