@@ -12,6 +12,17 @@ jobs:
       - name: preflight patch apply gofmt and compile soong_build
         run: |
           set -euo pipefail
+          # run22: memstats stale-staging trap gate (checks-e). Repo copy at
+          # run21 was fixed 19 GiB; local staging patch is 12->18 GiB adaptive
+          # and must never be uploaded over it. Fail in preflight, not analysis.
+          sha256sum "$GITHUB_WORKSPACE/soong_build-memstats.patch"
+          if ! grep -q 'var memLimit int64 = 19 << 30' "$GITHUB_WORKSPACE/soong_build-memstats.patch"; then
+            echo "ERROR: soong_build-memstats.patch is not the fixed 19 GiB form (stale adaptive staging copy?)" >&2; exit 1
+          fi
+          if grep -qE '12 << 30|want = 18 << 30' "$GITHUB_WORKSPACE/soong_build-memstats.patch"; then
+            echo "ERROR: soong_build-memstats.patch contains adaptive 12/18 GiB form" >&2; exit 1
+          fi
+          echo "memstats patch is fixed 19 GiB form"
           # Mimic the tree layout build/soong/go.work expects, so the patched
           # soong_build can really compile (type-check), not just gofmt-parse.
           mkdir -p pf/build pf/external
@@ -98,9 +109,69 @@ jobs:
           fi
           echo "hostapd/wpa source modules absent"
           sha256sum external/wpa_supplicant_8/hostapd/Android.bp external/wpa_supplicant_8/wpa_supplicant/Android.bp external/wpa_supplicant_8/wpa_supplicant/aidl/vendor/Android.bp external/wpa_supplicant_8/apex/Android.bp
+      - name: apply run22 stock-wins patches
+        working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
+        run: |
+          set -euo pipefail
+          # run22 gated batch (stock-side-wins, confirmed collisions only).
+          # Patch filenames are EXPLICIT, following compat/hostapd precedent:
+          # reconcile this list with the patch files actually uploaded for
+          # run22 before dispatch; a missing file fails here, never silently.
+          # No continue-on-error: any failure stops the job before analysis.
+          MANIFEST="$GITHUB_WORKSPACE/run22-gated-modules.tsv"
+          if [ ! -s "$MANIFEST" ]; then
+            echo "ERROR: run22-gated-modules.tsv missing or empty" >&2; exit 1
+          fi
+          sha256sum "$MANIFEST"
+          for PATCH_NAME in run22-display-source-deletions.patch run22-collisions-workflow.patch; do
+            PATCH="$GITHUB_WORKSPACE/$PATCH_NAME"
+            if [ ! -s "$PATCH" ]; then
+              echo "ERROR: run22 patch missing or empty: $PATCH" >&2; exit 1
+            fi
+            echo "run22 patch: $PATCH"
+            sha256sum "$PATCH"
+            grep -E '^(---|\+\+\+) ' "$PATCH" || true
+            # Overlay-owned paths must not be patched here: overlay extract
+            # runs after this step and would silently overwrite the patch.
+            if grep -qE '^\+\+\+ b/(device/lenovo/|vendor/lenovo/|build/blueprint/context\.go)' "$PATCH"; then
+              echo "ERROR: $PATCH_NAME touches overlay-owned path; move that edit to overlay-work" >&2; exit 1
+            fi
+            git apply --check "$PATCH" || { echo "ERROR: $PATCH_NAME does not apply cleanly" >&2; exit 1; }
+            git apply "$PATCH"
+            echo "applied $PATCH_NAME"
+          done
+          # Manifest gate. Columns (TAB-separated):
+          #   name  defining_file  source_expect(absent|present)
+          #   replacement_file(-|path)  package_refs(absent|allowed)
+          # absent  = source module deleted/gated by the patches above.
+          # present = source kept for prefer:true pairing with root prebuilt.
+          # Checks are scoped to the defining file ONLY: the same name may
+          # legitimately exist as a root prebuilt in vendor/lenovo/Android.bp
+          # (overlay, verified in the post-overlay step), so a tree-wide
+          # grep would false-fail.
+          FAIL=0
+          while IFS="$(printf '\t')" read -r MOD DEF EXPECT REPL PKG; do
+            case "$MOD" in ''|'#'*) continue;; esac
+            if [ ! -f "$DEF" ]; then
+              echo "ERROR: defining file missing for $MOD: $DEF" >&2; FAIL=1; continue
+            fi
+            if grep -qF "name: \"$MOD\"" "$DEF"; then FOUND=present; else FOUND=absent; fi
+            if [ "$FOUND" != "$EXPECT" ]; then
+              echo "ERROR: $MOD in $DEF is $FOUND, manifest expects $EXPECT" >&2; FAIL=1
+            else
+              echo "ok: $MOD $FOUND in $DEF"
+            fi
+            sha256sum "$DEF"
+          done < "$MANIFEST"
+          if [ "$FAIL" -ne 0 ]; then
+            echo "ERROR: run22 manifest gate failed (see above)" >&2; exit 1
+          fi
+          echo "run22 patches applied, manifest gate passed"
       - name: overlay placeholders swap
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
+          set -euo pipefail
+          sha256sum $GITHUB_WORKSPACE/overlay.tar.gz
           tar xzf $GITHUB_WORKSPACE/overlay.tar.gz
           python3 - <<'PY'
           import os
@@ -117,7 +188,56 @@ jobs:
           echo "avail_kb $AVAIL_KB"
           sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 >/dev/null && sudo swapon /swapfile2 && echo "swap16G on"
           free -h; df -h / | tail -1
-          ls device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp
+          ls device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp vendor/lenovo/Android.bp
+          sha256sum device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp vendor/lenovo/spinel/spinel-vendor.mk vendor/lenovo/Android.bp
+      - name: verify run22 overlay additions
+        working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
+        run: |
+          set -euo pipefail
+          # vendor/lenovo/Android.bp is the root/global module home: plain
+          # file via overlay, NO soong_namespace (module-home-global report).
+          # A soong_namespace here would silently change resolution/pairing.
+          if [ ! -s vendor/lenovo/Android.bp ]; then
+            echo "ERROR: vendor/lenovo/Android.bp missing or empty after overlay" >&2; exit 1
+          fi
+          if grep -qE '^soong_namespace[[:space:]]*{' vendor/lenovo/Android.bp; then
+            echo "ERROR: vendor/lenovo/Android.bp must not declare soong_namespace (root home)" >&2; exit 1
+          fi
+          sha256sum vendor/lenovo/Android.bp
+          grep -E 'name: "' vendor/lenovo/Android.bp || true
+          # Replacement + package-reference gate from the same manifest.
+          # package_refs=absent: name must not remain in the qcom product
+          # .mk files below (entry neutralised by patch or never present).
+          # package_refs=allowed: entry kept, resolves to root prebuilt /
+          # stock root of the same name; hits are logged as evidence only.
+          MANIFEST="$GITHUB_WORKSPACE/run22-gated-modules.tsv"
+          PKG_FILES="hardware/qcom-caf/sm8250/display/config/display-product.mk vendor/qcom/opensource/power/power-vendor-product.mk vendor/qcom/opensource/vibrator/vibrator-vendor-product.mk"
+          FAIL=0
+          while IFS="$(printf '\t')" read -r MOD DEF EXPECT REPL PKG; do
+            case "$MOD" in ''|'#'*) continue;; esac
+            if [ "$REPL" != "-" ]; then
+              if [ ! -f "$REPL" ]; then
+                echo "ERROR: replacement file missing for $MOD: $REPL" >&2; FAIL=1
+              elif ! grep -qF "name: \"$MOD\"" "$REPL"; then
+                echo "ERROR: replacement module $MOD not found in $REPL" >&2; FAIL=1
+              else
+                echo "ok: replacement $MOD present in $REPL"
+              fi
+            fi
+            for PF in $PKG_FILES; do
+              if grep -qw "$MOD" "$PF" 2>/dev/null; then
+                if [ "$PKG" = "absent" ]; then
+                  echo "ERROR: $MOD still referenced in $PF but manifest package_refs=absent" >&2; FAIL=1
+                else
+                  echo "note: $MOD referenced in $PF (package_refs=allowed)"
+                fi
+              fi
+            done
+          done < "$MANIFEST"
+          if [ "$FAIL" -ne 0 ]; then
+            echo "ERROR: run22 overlay verification failed (see above)" >&2; exit 1
+          fi
+          echo "run22 overlay additions verified"
       - name: log vintf fragment src existence
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
@@ -157,6 +277,10 @@ jobs:
         run: |
           set -euo pipefail
           PATCH="$GITHUB_WORKSPACE/soong_build-memstats.patch"
+          sha256sum "$PATCH"
+          if ! grep -q 'var memLimit int64 = 19 << 30' "$PATCH"; then
+            echo "ERROR: soong_build-memstats.patch is not the fixed 19 GiB form" >&2; exit 1
+          fi
           if grep -rnE 'SetMemoryLimit\(1 << 30\)|SetGCPercent\(1\)' build/soong/cmd/soong_build/main.go build/blueprint/bootstrap/command.go; then
             echo "ERROR: old 1GiB/GC1 patch present in synced tree" >&2; exit 1
           fi
@@ -251,6 +375,48 @@ jobs:
           free -h || true
           ls -lh out/soong/ 2>/dev/null | head -30 || true
           exit $EC
+      - name: run22 platform-tools install-rule gate
+        working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
+        run: |
+          set -euo pipefail
+          # Post-analysis gate (platform tools source-wins): stock copies
+          # were deleted, so each destination below must have exactly one
+          # install rule in the Soong installs file. 0 = source module
+          # gated/unexported and binary would not ship; >1 = duplicate
+          # installer (Kati should already have failed, checked anyway).
+          # Runs only after a successful analysis step; a failed analysis
+          # leaves this unproven (PARTIAL), never silently passed.
+          INSTALLS=out/soong/installs-lineage_spinel.mk
+          if [ ! -s "$INSTALLS" ]; then
+            echo "ERROR: $INSTALLS missing or empty; platform-tools gate cannot pass" >&2; exit 1
+          fi
+          sha256sum "$INSTALLS"
+          FAIL=0
+          for DEST in \
+            vendor/bin/cplay \
+            vendor/bin/wpa_cli \
+            vendor/bin/checkpoint_gc \
+            vendor/bin/applypatch \
+            vendor/bin/vndservice \
+            vendor/bin/vndservicemanager \
+            vendor/bin/boringssl_self_test32 \
+            vendor/bin/boringssl_self_test64 \
+            vendor/etc/init/boringssl_self_test.rc \
+            vendor/etc/boringssl_self_test.zygote64.rc \
+            vendor/etc/boringssl_self_test.zygote64_32.rc \
+            vendor/etc/init/vndservicemanager.rc \
+            vendor/etc/init/vendor_flash_recovery.rc; do
+            ESC=$(printf '%s' "$DEST" | sed 's/\./\\./g')
+            COUNT=$(grep -cE "^out/target/product/[^/]+/$ESC:" "$INSTALLS" || true)
+            echo "install rules for $DEST: $COUNT"
+            if [ "$COUNT" != "1" ]; then
+              echo "ERROR: $DEST has $COUNT install rules, expected exactly 1" >&2; FAIL=1
+            fi
+          done
+          if [ "$FAIL" -ne 0 ]; then
+            echo "ERROR: run22 platform-tools install-rule gate failed" >&2; exit 1
+          fi
+          echo "run22 platform-tools install-rule gate passed (13/13 exactly one)"
       - name: dump vendor ninja targets
         if: always()
         continue-on-error: true
