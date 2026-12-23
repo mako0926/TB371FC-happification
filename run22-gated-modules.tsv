@@ -1,0 +1,55 @@
+# run22-gated-modules.tsv — generated 2026-12-23 pre-dispatch check 1 (PARTIAL, static only)
+# Columns (TAB): name  defining_file  source_expect(absent|present)  replacement_file(-|path)  package_refs(absent|allowed)
+# Source: deleted/disabled module lists derived from run22-display-source-deletions.patch +
+# run22-collisions-workflow.patch applied to scratch copies, cross-checked vs A/B reports
+# (A: 16+4 display deleted; B: cas+lazy deleted, 21 enabled:false additions (8 platform tools source-wins, removed 2026-12-23)).
+# deleted=absent, disabled(enabled:false)=present per README. replacement=vendor/lenovo/Android.bp
+# iff same name declared in draft vendor-lenovo-Android.bp. package_refs=allowed iff name still
+# grep -qw hits one of the 3 gate PKG_FILES post-patch (incl. comment-only hits: power/vibrator;
+# incl. un-inherited display-product.mk refs with no replacement module: composer/allocator/
+# composer-32bit.xml/composer-low-ram.xml — see predispatch-1 report, gate semantics caveat).
+# NOT represented (no source module to gate): libthermalclient (new root prebuilt only),
+# android.hardware.hardware_keystore.xml (content repointed in place, module kept enabled).
+vendor.qti.hardware.display.composer-service	hardware/qcom-caf/sm8250/display/composer/Android.bp	absent	-	allowed
+vendor.qti.hardware.display.composer-service.rc	hardware/qcom-caf/sm8250/display/composer/Android.bp	absent	-	absent
+vendor.qti.hardware.display.composer-service.xml	hardware/qcom-caf/sm8250/display/composer/Android.bp	absent	-	absent
+vendor.qti.hardware.display.composer-service-32bit.xml	hardware/qcom-caf/sm8250/display/composer/Android.bp	absent	-	allowed
+vendor.qti.hardware.display.composer-service-low-ram.xml	hardware/qcom-caf/sm8250/display/composer/Android.bp	absent	-	allowed
+libgpu_tonemapper	hardware/qcom-caf/sm8250/display/gpu_tonemapper/Android.bp	absent	vendor/lenovo/Android.bp	allowed
+libgrallocutils	hardware/qcom-caf/sm8250/display/gralloc/Android.bp	absent	vendor/lenovo/Android.bp	absent
+libgralloccore	hardware/qcom-caf/sm8250/display/gralloc/Android.bp	absent	vendor/lenovo/Android.bp	absent
+android.hardware.graphics.mapper@3.0-impl-qti-display	hardware/qcom-caf/sm8250/display/gralloc/Android.bp	absent	vendor/lenovo/Android.bp	allowed
+android.hardware.graphics.mapper@4.0-impl-qti-display	hardware/qcom-caf/sm8250/display/gralloc/Android.bp	absent	vendor/lenovo/Android.bp	allowed
+vendor.qti.hardware.display.allocator-service	hardware/qcom-caf/sm8250/display/gralloc/Android.bp	absent	-	allowed
+libhistogram	hardware/qcom-caf/sm8250/display/libhistogram/Android.bp	absent	vendor/lenovo/Android.bp	absent
+libqdutils	hardware/qcom-caf/sm8250/display/libqdutils/Android.bp	absent	vendor/lenovo/Android.bp	absent
+libqservice	hardware/qcom-caf/sm8250/display/libqservice/Android.bp	absent	vendor/lenovo/Android.bp	absent
+libsdmcore	hardware/qcom-caf/sm8250/display/sdm/libs/core/Android.bp	absent	vendor/lenovo/Android.bp	allowed
+libsdmutils	hardware/qcom-caf/sm8250/display/sdm/libs/utils/Android.bp	absent	vendor/lenovo/Android.bp	allowed
+libc2dcolorconvert	hardware/qcom-caf/sm8250/media/libc2dcolorconvert/Android.bp	absent	vendor/lenovo/Android.bp	absent
+libgralloc.qti	vendor/qcom/opensource/display/gralloc/Android.bp	absent	vendor/lenovo/Android.bp	absent
+libqdMetaData	vendor/qcom/opensource/display/libqdmetadata/Android.bp	absent	vendor/lenovo/Android.bp	allowed
+libdisplayconfig.qti	vendor/qcom/opensource/display/services/config/src/Android.bp	absent	vendor/lenovo/Android.bp	absent
+android.hardware.cas@1.2-service	hardware/interfaces/cas/1.2/default/Android.bp	absent	vendor/lenovo/Android.bp	absent
+android.hardware.cas@1.2-service-lazy	hardware/interfaces/cas/1.2/default/Android.bp	absent	-	absent
+android.hardware.media.omx@1.0-service	frameworks/av/services/mediacodec/Android.bp	present	-	absent
+android.hardware.atrace@1.0-service	hardware/interfaces/atrace/1.0/default/Android.bp	present	-	absent
+android.hardware.audio.service	hardware/interfaces/audio/common/all-versions/default/service/Android.bp	present	-	absent
+android.hardware.audio@2.0-service	hardware/interfaces/audio/common/all-versions/default/service/Android.bp	present	-	absent
+android.hardware.biometrics.fingerprint@2.1-service	hardware/interfaces/biometrics/fingerprint/2.1/default/Android.bp	present	-	absent
+android.hardware.boot@1.1-service	hardware/interfaces/boot/1.1/default/Android.bp	present	-	absent
+android.hardware.camera.provider@2.4-service_64	hardware/interfaces/camera/provider/2.4/default/Android.bp	present	-	absent
+android.hardware.camera.provider@2.4-service-lazy_64	hardware/interfaces/camera/provider/2.4/default/Android.bp	present	-	absent
+android.hardware.health@2.1-service	hardware/interfaces/health/2.1/default/Android.bp	present	-	absent
+android.hardware.memtrack@1.0-service	hardware/interfaces/memtrack/1.0/default/Android.bp	present	-	absent
+android.hardware.sensors@2.0-service.multihal	hardware/interfaces/sensors/2.0/multihal/Android.bp	present	-	absent
+nqnfcinfo	hardware/qcom-caf/common/nqnfcinfo/Android.bp	present	-	absent
+init.qti.display_boot.rc	hardware/qcom-caf/sm8250/display/init/Android.bp	present	-	absent
+init.qti.display_boot.sh	hardware/qcom-caf/sm8250/display/init/Android.bp	present	-	absent
+init.qti.media.rc	hardware/qcom-caf/sm8250/media/media-prop/Android.bp	present	-	absent
+init.qti.media.sh	hardware/qcom-caf/sm8250/media/media-prop/Android.bp	present	-	absent
+wpa_supplicant.conf	hardware/qcom-caf/wlan/qcwcn/config/Android.bp	present	-	absent
+ipacm	vendor/qcom/opensource/data-ipa-cfg-mgr-legacy-um/ipacm/Android.bp	present	-	absent
+IPACM_cfg.xml	vendor/qcom/opensource/data-ipa-cfg-mgr-legacy-um/ipacm/Android.bp	present	-	absent
+android.hardware.power-service-qti	vendor/qcom/opensource/power/Android.bp	present	-	allowed
+vendor.qti.hardware.vibrator.service	vendor/qcom/opensource/vibrator/aidl/Android.bp	present	-	allowed
