@@ -84,6 +84,20 @@ jobs:
           fi
           echo "compat 3.9.1 vendorcompat modules absent"
           sha256sum hardware/lineage/compat/Android.bp
+      - name: apply hostapd wpa stock patch
+        working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
+        run: |
+          set -euo pipefail
+          PATCH="$GITHUB_WORKSPACE/hostapd-wpa-stock.patch"
+          echo "hostapd/wpa patch: $PATCH"
+          sha256sum "$PATCH" external/wpa_supplicant_8/hostapd/Android.bp external/wpa_supplicant_8/wpa_supplicant/Android.bp
+          git apply --check "$PATCH" || { echo "ERROR: hostapd/wpa stock patch does not apply cleanly" >&2; exit 1; }
+          git apply "$PATCH"
+          if grep -rnE 'name: "(hostapd|hostapd_cli|wpa_supplicant|android\.hardware\.wifi\.(hostapd|supplicant)\.xml)"' external/wpa_supplicant_8/hostapd/Android.bp external/wpa_supplicant_8/wpa_supplicant/Android.bp external/wpa_supplicant_8/wpa_supplicant/aidl/vendor/Android.bp; then
+            echo "ERROR: removed hostapd/wpa module remains" >&2; exit 1
+          fi
+          echo "hostapd/wpa source modules absent"
+          sha256sum external/wpa_supplicant_8/hostapd/Android.bp external/wpa_supplicant_8/wpa_supplicant/Android.bp external/wpa_supplicant_8/wpa_supplicant/aidl/vendor/Android.bp external/wpa_supplicant_8/apex/Android.bp
       - name: overlay placeholders swap
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
@@ -264,10 +278,9 @@ jobs:
             grep -m 5 hidl_metadata "$COMBINED" >> "$STATUS" 2>/dev/null
           else
             echo "PARTIAL: no combined ninja; skipping ninja targets dump" >> "$STATUS"
-            SOONG_NINJA=out/soong/build.lineage_spinel.ninja
-            echo "vendor.lenovo.hardware.display@1.0::IDisplay count (soong ninja fallback): $(grep -c -F 'vendor.lenovo.hardware.display@1.0::IDisplay' "$SOONG_NINJA" 2>/dev/null || true)" >> "$STATUS"
+            echo "vendor.lenovo.hardware.display@1.0::IDisplay count (soong ninja fallback, all split files): $(grep -h -F 'vendor.lenovo.hardware.display@1.0::IDisplay' out/soong/build.lineage_spinel*.ninja 2>/dev/null | wc -l)" >> "$STATUS"
             echo "hidl_metadata first 5 (soong ninja fallback):" >> "$STATUS"
-            grep -m 5 hidl_metadata "$SOONG_NINJA" >> "$STATUS" 2>/dev/null
+            grep -h -m 5 hidl_metadata out/soong/build.lineage_spinel*.ninja >> "$STATUS" 2>/dev/null
             cat "$STATUS"; true; exit 0
           fi
           SECONDS=0
