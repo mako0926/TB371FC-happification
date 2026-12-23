@@ -1,0 +1,367 @@
+diff --git a/build/make/target/product/base_vendor.mk b/build/make/target/product/base_vendor.mk
+index fe48a30..d74247b 100644
+--- a/build/make/target/product/base_vendor.mk
++++ b/build/make/target/product/base_vendor.mk
+@@ -86,13 +86,7 @@ PRODUCT_PACKAGES += filterPowerSupplyEvents.o
+ PRODUCT_PACKAGES_SHIPPING_API_LEVEL_34 += \
+      android.hidl.memory@1.0-impl.vendor \
+ 
+-# OMX not supported for 64bit_only builds
+-# Only supported when SHIPPING_API_LEVEL is less than or equal to 33
+-ifneq ($(TARGET_SUPPORTS_OMX_SERVICE),false)
+-    PRODUCT_PACKAGES_SHIPPING_API_LEVEL_33 += \
+-        android.hardware.media.omx@1.0-service \
+-
+-endif
++# TB371FC #22: android.hardware.media.omx@1.0-service source disabled; stock blob copy wins.
+ 
+ # Base modules when shipping api level is less than or equal to 33
+ ifneq ($(TARGET_REQUIRES_HIDL_CAS_HAL),false)
+diff --git a/frameworks/av/services/mediacodec/Android.bp b/frameworks/av/services/mediacodec/Android.bp
+index 4b69409..019d028 100644
+--- a/frameworks/av/services/mediacodec/Android.bp
++++ b/frameworks/av/services/mediacodec/Android.bp
+@@ -75,6 +75,7 @@ prebuilt_etc {
+ 
+ cc_binary {
+     name: "android.hardware.media.omx@1.0-service",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+     relative_install_path: "hw",
+     vendor: true,
+ 
+diff --git a/hardware/interfaces/atrace/1.0/default/Android.bp b/hardware/interfaces/atrace/1.0/default/Android.bp
+index 766ef36..8f06591 100644
+--- a/hardware/interfaces/atrace/1.0/default/Android.bp
++++ b/hardware/interfaces/atrace/1.0/default/Android.bp
+@@ -24,6 +24,7 @@ package {
+ 
+ cc_binary {
+     name: "android.hardware.atrace@1.0-service",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+     defaults: ["hidl_defaults"],
+     relative_install_path: "hw",
+     vendor: true,
+diff --git a/hardware/interfaces/audio/common/all-versions/default/service/Android.bp b/hardware/interfaces/audio/common/all-versions/default/service/Android.bp
+index e2e0a93..24a2873 100644
+--- a/hardware/interfaces/audio/common/all-versions/default/service/Android.bp
++++ b/hardware/interfaces/audio/common/all-versions/default/service/Android.bp
+@@ -37,6 +37,7 @@ android_hardware_audio_config_default {
+ 
+ cc_binary {
+     name: "android.hardware.audio.service",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+ 
+     init_rc: ["android.hardware.audio.service.rc"],
+     relative_install_path: "hw",
+@@ -68,5 +69,6 @@ cc_binary {
+ // Legacy service name, use android.hardware.audio.service instead
+ phony {
+     name: "android.hardware.audio@2.0-service",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+     required: ["android.hardware.audio.service"],
+ }
+diff --git a/hardware/interfaces/biometrics/fingerprint/2.1/default/Android.bp b/hardware/interfaces/biometrics/fingerprint/2.1/default/Android.bp
+index 4d5cc8d..3197c14 100644
+--- a/hardware/interfaces/biometrics/fingerprint/2.1/default/Android.bp
++++ b/hardware/interfaces/biometrics/fingerprint/2.1/default/Android.bp
+@@ -9,6 +9,7 @@ package {
+ 
+ cc_binary {
+     name: "android.hardware.biometrics.fingerprint@2.1-service",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+     defaults: ["hidl_defaults"],
+     init_rc: ["android.hardware.biometrics.fingerprint@2.1-service.rc"],
+     vintf_fragments: ["android.hardware.biometrics.fingerprint@2.1-service.xml"],
+diff --git a/hardware/interfaces/boot/1.1/default/Android.bp b/hardware/interfaces/boot/1.1/default/Android.bp
+index e7a8d6e..dfcd973 100644
+--- a/hardware/interfaces/boot/1.1/default/Android.bp
++++ b/hardware/interfaces/boot/1.1/default/Android.bp
+@@ -36,6 +36,7 @@ cc_library_shared {
+ 
+ cc_binary {
+     name: "android.hardware.boot@1.1-service",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+     defaults: ["hidl_defaults"],
+     relative_install_path: "hw",
+     vendor: true,
+diff --git a/hardware/interfaces/camera/provider/2.4/default/Android.bp b/hardware/interfaces/camera/provider/2.4/default/Android.bp
+index c56b54d..0c9b4ca 100644
+--- a/hardware/interfaces/camera/provider/2.4/default/Android.bp
++++ b/hardware/interfaces/camera/provider/2.4/default/Android.bp
+@@ -187,6 +187,7 @@ cc_binary {
+ 
+ cc_binary {
+     name: "android.hardware.camera.provider@2.4-service_64",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+     defaults: ["camera_service_defaults"],
+     compile_multilib: "64",
+     init_rc: ["android.hardware.camera.provider@2.4-service_64.rc"],
+@@ -203,6 +204,7 @@ cc_binary {
+ 
+ cc_binary {
+     name: "android.hardware.camera.provider@2.4-service-lazy_64",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+     overrides: ["android.hardware.camera.provider@2.4-service_64"],
+     defaults: ["camera_service_defaults"],
+     compile_multilib: "64",
+diff --git a/hardware/interfaces/cas/1.2/default/Android.bp b/hardware/interfaces/cas/1.2/default/Android.bp
+index 5bc8bad..6b47817 100644
+--- a/hardware/interfaces/cas/1.2/default/Android.bp
++++ b/hardware/interfaces/cas/1.2/default/Android.bp
+@@ -41,19 +41,7 @@ cc_defaults {
+     ],
+ }
+ 
+-cc_binary {
+-    name: "android.hardware.cas@1.2-service",
+-    vintf_fragments: ["android.hardware.cas@1.2-service.xml"],
+-    defaults: ["cas_service_defaults@1.2"],
+-    init_rc: ["android.hardware.cas@1.2-service.rc"],
+-    overrides: ["com.android.hardware.cas"],
+-}
+-
+-cc_binary {
+-    name: "android.hardware.cas@1.2-service-lazy",
+-    vintf_fragments: ["android.hardware.cas@1.2-service-lazy.xml"],
+-    overrides: ["android.hardware.cas@1.2-service"],
+-    defaults: ["cas_service_defaults@1.2"],
+-    init_rc: ["android.hardware.cas@1.2-service-lazy.rc"],
+-    cflags: ["-DLAZY_SERVICE"],
+-}
++// TB371FC #22: android.hardware.cas@1.2-service (+ -lazy) source definitions
++// deleted. Stock blob installs under the same name from
++// vendor/lenovo/Android.bp (root-global cc_prebuilt_binary, cas snippet);
++// stock VINTF fragment is spinel-vintf-android.hardware.cas@1.2-service.xml.
+diff --git a/hardware/interfaces/health/2.1/default/Android.bp b/hardware/interfaces/health/2.1/default/Android.bp
+index 00d89e2..344959d 100644
+--- a/hardware/interfaces/health/2.1/default/Android.bp
++++ b/hardware/interfaces/health/2.1/default/Android.bp
+@@ -72,6 +72,7 @@ cc_library_shared {
+ // so there is no need to implement your own.
+ cc_binary {
+     name: "android.hardware.health@2.1-service",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+     vendor: true,
+     defaults: ["android.hardware.health@2.1-impl-defaults"],
+     init_rc: ["android.hardware.health@2.1-service.rc"],
+diff --git a/hardware/interfaces/memtrack/1.0/default/Android.bp b/hardware/interfaces/memtrack/1.0/default/Android.bp
+index addffe3..172cda5 100644
+--- a/hardware/interfaces/memtrack/1.0/default/Android.bp
++++ b/hardware/interfaces/memtrack/1.0/default/Android.bp
+@@ -44,6 +44,7 @@ cc_binary {
+     defaults: ["hidl_defaults"],
+     proprietary: true,
+     name: "android.hardware.memtrack@1.0-service",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+     init_rc: ["android.hardware.memtrack@1.0-service.rc"],
+     srcs: ["service.cpp"],
+ 
+diff --git a/hardware/interfaces/security/keymint/aidl/default/android.hardware.hardware_keystore.xml b/hardware/interfaces/security/keymint/aidl/default/android.hardware.hardware_keystore.xml
+index 1ab2133..1766374 100644
+--- a/hardware/interfaces/security/keymint/aidl/default/android.hardware.hardware_keystore.xml
++++ b/hardware/interfaces/security/keymint/aidl/default/android.hardware.hardware_keystore.xml
+@@ -1,5 +1,11 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Copyright 2021 The Android Open Source Project
++<!-- Copyright (c) 2021 Qualcomm Technologies, Inc.
++     All Rights Reserved.
++     Confidential and Proprietary - Qualcomm Technologies, Inc.
++
++     Not a contribution.
++
++     Copyright 2021 The Android Open Source Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+      you may not use this file except in compliance with the License.
+@@ -14,5 +20,5 @@
+      limitations under the License.
+ -->
+ <permissions>
+-  <feature name="android.hardware.hardware_keystore" version="400" />
++  <feature name="android.hardware.hardware_keystore" version="41" />
+ </permissions>
+diff --git a/hardware/interfaces/sensors/2.0/multihal/Android.bp b/hardware/interfaces/sensors/2.0/multihal/Android.bp
+index ae5c342..05269af 100644
+--- a/hardware/interfaces/sensors/2.0/multihal/Android.bp
++++ b/hardware/interfaces/sensors/2.0/multihal/Android.bp
+@@ -24,6 +24,7 @@ package {
+ 
+ cc_binary {
+     name: "android.hardware.sensors@2.0-service.multihal",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+     defaults: [
+         "hidl_defaults",
+     ],
+diff --git a/hardware/qcom-caf/common/nqnfcinfo/Android.bp b/hardware/qcom-caf/common/nqnfcinfo/Android.bp
+index 6cc1c9d..8d0264d 100644
+--- a/hardware/qcom-caf/common/nqnfcinfo/Android.bp
++++ b/hardware/qcom-caf/common/nqnfcinfo/Android.bp
+@@ -1,5 +1,6 @@
+ cc_binary {
+     name: "nqnfcinfo",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+     vendor: true,
+ 
+     cflags: [
+diff --git a/hardware/qcom-caf/sm8250/display/config/display-product.mk b/hardware/qcom-caf/sm8250/display/config/display-product.mk
+index 70fe564..36e50c2 100644
+--- a/hardware/qcom-caf/sm8250/display/config/display-product.mk
++++ b/hardware/qcom-caf/sm8250/display/config/display-product.mk
+@@ -15,8 +15,6 @@ PRODUCT_PACKAGES += \
+     vendor.qti.hardware.display.mapper@2.0.vendor \
+     vendor.qti.hardware.display.mapper@3.0.vendor \
+     vendor.qti.hardware.display.mapper@4.0.vendor \
+-    init.qti.display_boot.sh \
+-    init.qti.display_boot.rc \
+     modetest
+ 
+ ifneq ($(TARGET_HAS_LOW_RAM),true)
+diff --git a/hardware/qcom-caf/sm8250/display/init/Android.bp b/hardware/qcom-caf/sm8250/display/init/Android.bp
+index 560a347..01cd67c 100644
+--- a/hardware/qcom-caf/sm8250/display/init/Android.bp
++++ b/hardware/qcom-caf/sm8250/display/init/Android.bp
+@@ -1,5 +1,6 @@
+ prebuilt_etc {
+     name: "init.qti.display_boot.rc",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+     src: "init.qti.display_boot.rc",
+     sub_dir: "init",
+     vendor: true,
+@@ -7,6 +8,7 @@ prebuilt_etc {
+ 
+ sh_binary {
+     name: "init.qti.display_boot.sh",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+     src: "init.qti.display_boot.sh",
+     vendor: true,
+ }
+diff --git a/hardware/qcom-caf/sm8250/media/media-prop/Android.bp b/hardware/qcom-caf/sm8250/media/media-prop/Android.bp
+index f15e66c..d2345ce 100644
+--- a/hardware/qcom-caf/sm8250/media/media-prop/Android.bp
++++ b/hardware/qcom-caf/sm8250/media/media-prop/Android.bp
+@@ -1,5 +1,6 @@
+ prebuilt_etc {
+     name: "init.qti.media.rc",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+     src: "init.qti.media.rc",
+     sub_dir: "init",
+     vendor: true,
+@@ -7,6 +8,7 @@ prebuilt_etc {
+ 
+ sh_binary {
+     name: "init.qti.media.sh",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+     src: "init.qti.media.sh",
+     vendor: true,
+ }
+diff --git a/hardware/qcom-caf/sm8250/media/product.mk b/hardware/qcom-caf/sm8250/media/product.mk
+index e764fe4..8323a70 100644
+--- a/hardware/qcom-caf/sm8250/media/product.mk
++++ b/hardware/qcom-caf/sm8250/media/product.mk
+@@ -17,7 +17,7 @@ MM_VIDEO += libc2dcolorconvert
+ MM_VIDEO += libOmxVdec
+ MM_VIDEO += libOmxVenc
+ MM_VIDEO += libstagefrighthw
+-MM_VIDEO += init.qti.media.sh
++# TB371FC #22: init.qti.media.sh source disabled; stock blob copy wins.
+ 
+ PRODUCT_PACKAGES += $(MM_VIDEO)
+ 
+diff --git a/hardware/qcom-caf/wlan/qcwcn/config/Android.bp b/hardware/qcom-caf/wlan/qcwcn/config/Android.bp
+index a0f4eb5..3fc3624 100644
+--- a/hardware/qcom-caf/wlan/qcwcn/config/Android.bp
++++ b/hardware/qcom-caf/wlan/qcwcn/config/Android.bp
+@@ -14,6 +14,7 @@
+ 
+ prebuilt_etc {
+     name: "wpa_supplicant.conf",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+     src: ":wpa_supplicant_conf_gen",
+     sub_dir: "wifi",
+     vendor: true,
+diff --git a/vendor/qcom/opensource/data-ipa-cfg-mgr-legacy-um/ipacm/Android.bp b/vendor/qcom/opensource/data-ipa-cfg-mgr-legacy-um/ipacm/Android.bp
+index e7ee661..22033c2 100644
+--- a/vendor/qcom/opensource/data-ipa-cfg-mgr-legacy-um/ipacm/Android.bp
++++ b/vendor/qcom/opensource/data-ipa-cfg-mgr-legacy-um/ipacm/Android.bp
+@@ -1,6 +1,7 @@
+ 
+ cc_binary {
+     name: "ipacm",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+ 
+     local_include_dirs: ["src"] + ["inc"],
+ 	header_libs: ["qti_kernel_headers"],
+@@ -63,6 +64,7 @@ cc_binary {
+ 
+ prebuilt_etc {
+     name: "IPACM_cfg.xml",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+ 
+     vendor: true,
+     owner: "ipacm",
+diff --git a/vendor/qcom/opensource/data-ipa-cfg-mgr-legacy-um/ipacm_vendor_product.mk b/vendor/qcom/opensource/data-ipa-cfg-mgr-legacy-um/ipacm_vendor_product.mk
+index 969d537..96b50b3 100644
+--- a/vendor/qcom/opensource/data-ipa-cfg-mgr-legacy-um/ipacm_vendor_product.mk
++++ b/vendor/qcom/opensource/data-ipa-cfg-mgr-legacy-um/ipacm_vendor_product.mk
+@@ -2,9 +2,7 @@ TARGET_DISABLE_IPACM := false
+ 
+ ifneq ($(TARGET_BOARD_SUFFIX),_au)
+ #IPACM_DATA
+-IPACM_DATA += IPACM_cfg.xml
+-IPACM_DATA += ipacm
+-IPACM_DATA += ipacm.rc
++# TB371FC #22: ipacm/IPACM_cfg.xml source disabled; stock blob copies win.
+ endif
+ 
+ ifeq ($(TARGET_USES_QMAA),true)
+diff --git a/vendor/qcom/opensource/power/Android.bp b/vendor/qcom/opensource/power/Android.bp
+index 60c2908..4924404 100644
+--- a/vendor/qcom/opensource/power/Android.bp
++++ b/vendor/qcom/opensource/power/Android.bp
+@@ -6,6 +6,7 @@ cc_library_headers {
+ 
+ cc_binary {
+     name: "android.hardware.power-service-qti",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+     defaults: [
+         "android.hardware.power-ndk_shared",
+     ],
+diff --git a/vendor/qcom/opensource/power/power-vendor-product.mk b/vendor/qcom/opensource/power/power-vendor-product.mk
+index dba1773..2e7e2dc 100644
+--- a/vendor/qcom/opensource/power/power-vendor-product.mk
++++ b/vendor/qcom/opensource/power/power-vendor-product.mk
+@@ -1,5 +1,5 @@
+ #Power product definitions
+-PRODUCT_PACKAGES += android.hardware.power-service-qti
++# TB371FC #22: android.hardware.power-service-qti source disabled; stock android.hardware.power-service blob wins.
+ 
+ #Powerhint File
+ ifeq ($(TARGET_BOARD_PLATFORM),msm8937)
+diff --git a/vendor/qcom/opensource/vibrator/aidl/Android.bp b/vendor/qcom/opensource/vibrator/aidl/Android.bp
+index e05ee96..e097a89 100644
+--- a/vendor/qcom/opensource/vibrator/aidl/Android.bp
++++ b/vendor/qcom/opensource/vibrator/aidl/Android.bp
+@@ -31,6 +31,7 @@ cc_library_shared {
+ 
+ cc_binary {
+     name: "vendor.qti.hardware.vibrator.service",
++    enabled: false, // TB371FC #22: stock blob wins, see spinel-vendor.mk copy
+     vendor: true,
+     relative_install_path: "hw",
+     init_rc: ["vendor.qti.hardware.vibrator.service.rc"],
+diff --git a/vendor/qcom/opensource/vibrator/vibrator-vendor-product.mk b/vendor/qcom/opensource/vibrator/vibrator-vendor-product.mk
+index ddd1728..213a3a3 100644
+--- a/vendor/qcom/opensource/vibrator/vibrator-vendor-product.mk
++++ b/vendor/qcom/opensource/vibrator/vibrator-vendor-product.mk
+@@ -8,10 +8,7 @@ endif #TARGET_USES_QMAA_OVERRIDE_VIBRATOR
+ endif #TARGET_USES_QMAA
+ 
+ ifneq ($(TARGET_DISABLE_VIBRATOR),true)
+-QTI_VIBRATOR_HAL_SERVICE := \
+-      vendor.qti.hardware.vibrator.service
+-
+-PRODUCT_PACKAGES += $(QTI_VIBRATOR_HAL_SERVICE)
++# TB371FC #22: vendor.qti.hardware.vibrator.service source disabled; stock blob wins.
+ 
+ PRODUCT_COPY_FILES += \
+       vendor/qcom/opensource/vibrator/excluded-input-devices.xml:vendor/etc/excluded-input-devices.xml
