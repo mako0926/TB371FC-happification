@@ -1,0 +1,76 @@
+# runner-env-probe: environment variance probe. NO sync, NO analysis.
+# Independent of skeleton-analysis / skeleton-strict-probe. Dispatch only;
+# never push-triggered. Purpose: correlate runner variance (#23 pressure 26
+# vs #24 guard kill >50 on near-identical graphs) with swap placement,
+# disk throughput, CPU, kernel. Also test whether zram is even loadable
+# before anyone designs around it. Nothing here changes the main workflow.
+name: runner-env-probe
+on: workflow_dispatch
+jobs:
+  env-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: environment fingerprint
+        run: |
+          set +e
+          echo "=== fingerprint $(date -u +%FT%TZ) ==="
+          uname -a
+          echo "kernel: $(uname -r)"
+          grep -m1 'model name' /proc/cpuinfo
+          echo "nproc: $(nproc)"
+          grep -E '^(MemTotal|SwapTotal):' /proc/meminfo
+          echo "root device: $(findmnt -no SOURCE /)"
+          echo "mnt device: $(findmnt -no SOURCE /mnt 2>/dev/null || echo none)"
+          lsblk -o NAME,TYPE,SIZE,ROTA,MODEL 2>/dev/null
+          df -h / /mnt 2>/dev/null
+      - name: swap state as delivered
+        run: |
+          set +e
+          echo "=== swap as delivered (before any workflow swapfile) ==="
+          swapon --show
+          cat /proc/swaps
+          free -h
+          # Where does the delivered swap live, and on which device?
+          for f in $(awk 'NR>1{print $1}' /proc/swaps); do
+            echo "swap entry: $f"
+            df -h "$(dirname "$f")" 2>/dev/null | tail -1
+            findmnt -no SOURCE,TARGET "$(dirname "$f")" 2>/dev/null
+          done
+          echo "note: main workflow adds 16G /swapfile2 on / (root fs)"
+      - name: dd throughput root and mnt
+        run: |
+          set +e
+          # 1 GiB sequential write+read, fdatasync, direct IO where allowed.
+          # Small enough to be cheap, large enough to leave cache noise.
+          for d in / /mnt; do
+            echo "=== dd $d ==="
+            if [ ! -w "$d" ]; then echo "$d not writable, skipping"; continue; fi
+            sudo dd if=/dev/zero of="$d/.envprobe.bin" bs=1M count=1024 \
+              conv=fdatasync oflag=direct status=progress 2>&1 | tail -2
+            sudo dd if="$d/.envprobe.bin" of=/dev/null bs=1M \
+              iflag=direct status=progress 2>&1 | tail -2
+            sudo rm -f "$d/.envprobe.bin"
+            df -h "$d" | tail -1
+          done
+      - name: zram loadable check (no activation)
+        run: |
+          set +e
+          echo "=== zram ==="
+          lsmod | grep -i zram || echo "zram not loaded initially"
+          sudo modprobe zram; echo "modprobe zram exit $?"
+          lsmod | grep -i zram || echo "zram still not in lsmod"
+          ls -l /dev/zram* 2>/dev/null || echo "no /dev/zram* devices"
+          ls /sys/block/ | grep zram || echo "no zram in /sys/block"
+          # Deliberately NOT mkswap/swapon: this probe only answers
+          # 'is zram available on this kernel/runner'. Activation design
+          # (size, priority vs disk swap, algorithm) is a separate decision.
+      - name: summary
+        if: always()
+        run: |
+          set +e
+          echo "=== env-probe summary ==="
+          echo "kernel $(uname -r) cpu $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2-)"
+          grep -E '^(MemTotal|SwapTotal):' /proc/meminfo
+          swapon --show
+          ls /dev/zram* 2>/dev/null || echo "zram: unavailable"
