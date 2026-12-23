@@ -223,6 +223,42 @@ jobs:
           free -h || true
           ls -lh out/soong/ 2>/dev/null | head -30 || true
           exit $EC
+      - name: dump vendor ninja targets
+        if: success()
+        continue-on-error: true
+        timeout-minutes: 30
+        working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
+        run: |
+          set +e
+          mkdir -p /tmp/logs
+          VENDOR_OUT=/tmp/logs/vendor-ninja-targets.diagnostic.txt
+          INST_OUT=/tmp/logs/installed-files-ninja-targets.diagnostic.txt
+          STATUS=/tmp/logs/vendor-ninja-targets.diagnostic.status.txt
+          NINJA=prebuilts/build-tools/linux-x86/bin/ninja
+          SUFFIX=$(cat out/last_kati_suffix 2>/dev/null)
+          COMBINED="out/combined${SUFFIX}.ninja"
+          if [ ! -f "$COMBINED" ]; then
+            set -- out/combined*.ninja
+            if [ $# -eq 1 ] && [ -f "$1" ]; then COMBINED=$1; fi
+          fi
+          : > "$VENDOR_OUT"; : > "$INST_OUT"
+          { echo "ninja=$NINJA"; "$NINJA" --version; echo "combined=$COMBINED"; ls -lh "$COMBINED"; } > "$STATUS" 2>&1
+          echo "spinel_prebuilt_hidl_interfaces count: $(grep -c spinel_prebuilt_hidl_interfaces "$COMBINED" 2>/dev/null)" >> "$STATUS"
+          echo "hidl_metadata first 5:" >> "$STATUS"
+          grep -m 5 hidl_metadata "$COMBINED" >> "$STATUS" 2>/dev/null
+          SECONDS=0
+          "$NINJA" -f "$COMBINED" -t targets all 2>>"$STATUS" \
+            | awk -v v="$VENDOR_OUT" -v i="$INST_OUT" '
+                /^out\/target\/product\/[^\/]+\/vendor\// { print > v }
+                /^out\/target\/product\/[^\/]+\/installed-files[^:]*:/ { print > i }
+              '
+          echo "pipeline_status ${PIPESTATUS[*]} seconds $SECONDS" >> "$STATUS"
+          sort -u -o "$VENDOR_OUT" "$VENDOR_OUT"
+          sort -u -o "$INST_OUT" "$INST_OUT"
+          wc -l "$VENDOR_OUT" "$INST_OUT" >> "$STATUS"
+          ls -lh "$VENDOR_OUT" "$INST_OUT" >> "$STATUS"
+          cat "$STATUS"
+          true
       - name: package logs
         if: always()
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
