@@ -1,0 +1,21 @@
+--- a/external/robolectric/Android.bp
++++ b/external/robolectric/Android.bp
+@@ -195,6 +195,18 @@
+     ],
+ }
+ 
++// Stub: ClearcutJunitListener is defined in a project not synced in the
++// slim tree; diagnostic ALLOW_MISSING_DEPENDENCIES hid it, strict mode
++// fails on it. Empty host library (precedent: robolectric_android-all-stub
++// above) so ClearcutJunitListenerAar and android_robolectric_test runtime
++// deps resolve. Test-only; installs nothing.
++java_library {
++    name: "ClearcutJunitListener",
++    host_supported: true,
++    device_supported: false,
++    visibility: [":__subpackages__"],
++}
++
+ java_host_for_device {
+     name: "ClearcutJunitListenerAar",
+     libs: ["ClearcutJunitListener"],
