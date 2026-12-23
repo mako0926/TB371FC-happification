@@ -238,6 +238,98 @@ jobs:
             echo "ERROR: run22 overlay verification failed (see above)" >&2; exit 1
           fi
           echo "run22 overlay additions verified"
+
+          # run23 symlink source-wins overlay gate: 73 stock modules/roots
+          # deleted, 13 stock symlinks remain, 73 source roots in device.mk.
+          STOCK_LEFT=$(grep -c 'spinel_symlink' vendor/lenovo/spinel/Android.bp || true)
+          ROOTS_LEFT=$(grep -c 'spinel_symlink' vendor/lenovo/spinel/spinel-vendor.mk || true)
+          echo "stock spinel_symlink mentions: bp=$STOCK_LEFT mk=$ROOTS_LEFT (expect 13/13)"
+          if [ "$STOCK_LEFT" != "13" ] || [ "$ROOTS_LEFT" != "13" ]; then
+            echo "ERROR: run23 stock symlink deletion incomplete" >&2; exit 1
+          fi
+          FAIL=0
+          for SRC_NAME in \
+            CneApp.libvndfwk_detect_jni.qti_symlink \
+            rfs_apq_gnss_hlos_symlink \
+            rfs_apq_gnss_ramdumps_symlink \
+            rfs_apq_gnss_readonly_firmware_symlink \
+            rfs_apq_gnss_readonly_vendor_firmware_symlink \
+            rfs_apq_gnss_readwrite_symlink \
+            rfs_apq_gnss_shared_symlink \
+            rfs_mdm_adsp_hlos_symlink \
+            rfs_mdm_adsp_ramdumps_symlink \
+            rfs_mdm_adsp_readonly_firmware_symlink \
+            rfs_mdm_adsp_readonly_vendor_firmware_symlink \
+            rfs_mdm_adsp_readwrite_symlink \
+            rfs_mdm_adsp_shared_symlink \
+            rfs_mdm_cdsp_hlos_symlink \
+            rfs_mdm_cdsp_ramdumps_symlink \
+            rfs_mdm_cdsp_readonly_firmware_symlink \
+            rfs_mdm_cdsp_readonly_vendor_firmware_symlink \
+            rfs_mdm_cdsp_readwrite_symlink \
+            rfs_mdm_cdsp_shared_symlink \
+            rfs_mdm_mpss_hlos_symlink \
+            rfs_mdm_mpss_ramdumps_symlink \
+            rfs_mdm_mpss_readonly_firmware_symlink \
+            rfs_mdm_mpss_readonly_vendor_firmware_symlink \
+            rfs_mdm_mpss_readwrite_symlink \
+            rfs_mdm_mpss_shared_symlink \
+            rfs_mdm_slpi_hlos_symlink \
+            rfs_mdm_slpi_ramdumps_symlink \
+            rfs_mdm_slpi_readonly_firmware_symlink \
+            rfs_mdm_slpi_readonly_vendor_firmware_symlink \
+            rfs_mdm_slpi_readwrite_symlink \
+            rfs_mdm_slpi_shared_symlink \
+            rfs_mdm_tn_hlos_symlink \
+            rfs_mdm_tn_ramdumps_symlink \
+            rfs_mdm_tn_readonly_firmware_symlink \
+            rfs_mdm_tn_readonly_vendor_firmware_symlink \
+            rfs_mdm_tn_readwrite_symlink \
+            rfs_mdm_tn_shared_symlink \
+            rfs_mdm_wpss_hlos_symlink \
+            rfs_mdm_wpss_ramdumps_symlink \
+            rfs_mdm_wpss_readonly_firmware_symlink \
+            rfs_mdm_wpss_readonly_vendor_firmware_symlink \
+            rfs_mdm_wpss_readwrite_symlink \
+            rfs_mdm_wpss_shared_symlink \
+            rfs_msm_adsp_hlos_symlink \
+            rfs_msm_adsp_ramdumps_symlink \
+            rfs_msm_adsp_readonly_firmware_symlink \
+            rfs_msm_adsp_readonly_vendor_firmware_symlink \
+            rfs_msm_adsp_readwrite_symlink \
+            rfs_msm_adsp_shared_symlink \
+            rfs_msm_cdsp_hlos_symlink \
+            rfs_msm_cdsp_ramdumps_symlink \
+            rfs_msm_cdsp_readonly_firmware_symlink \
+            rfs_msm_cdsp_readonly_vendor_firmware_symlink \
+            rfs_msm_cdsp_readwrite_symlink \
+            rfs_msm_cdsp_shared_symlink \
+            rfs_msm_mpss_hlos_symlink \
+            rfs_msm_mpss_ramdumps_symlink \
+            rfs_msm_mpss_readonly_firmware_symlink \
+            rfs_msm_mpss_readonly_vendor_firmware_symlink \
+            rfs_msm_mpss_readwrite_symlink \
+            rfs_msm_mpss_shared_symlink \
+            rfs_msm_slpi_hlos_symlink \
+            rfs_msm_slpi_ramdumps_symlink \
+            rfs_msm_slpi_readonly_firmware_symlink \
+            rfs_msm_slpi_readonly_vendor_firmware_symlink \
+            rfs_msm_slpi_readwrite_symlink \
+            rfs_msm_slpi_shared_symlink \
+            rfs_msm_wpss_hlos_symlink \
+            rfs_msm_wpss_ramdumps_symlink \
+            rfs_msm_wpss_readonly_firmware_symlink \
+            rfs_msm_wpss_readonly_vendor_firmware_symlink \
+            rfs_msm_wpss_readwrite_symlink \
+            rfs_msm_wpss_shared_symlink; do
+            if ! grep -qw "$SRC_NAME" device/lenovo/spinel/device.mk; then
+              echo "ERROR: run23 source root missing in device.mk: $SRC_NAME" >&2; FAIL=1
+            fi
+          done
+          if [ "$FAIL" -ne 0 ]; then
+            echo "ERROR: run23 overlay verification failed" >&2; exit 1
+          fi
+          echo "run23 overlay additions verified (73 source roots, 13 stock symlinks remain)"
       - name: log vintf fragment src existence
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
@@ -417,6 +509,107 @@ jobs:
             echo "ERROR: run22 platform-tools install-rule gate failed" >&2; exit 1
           fi
           echo "run22 platform-tools install-rule gate passed (13/13 exactly one)"
+
+      - name: run23 symlink install-rule gate
+        working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
+        run: |
+          set -euo pipefail
+          # Post-analysis gate (symlink source-wins): each of the 73
+          # destinations plus CneApp's required lib must have exactly one
+          # install rule. 0 = source root unresolved/unpackaged (RFS paths
+          # would vanish); >1 = duplicate installer remains. Runs only
+          # after successful analysis; failed analysis = unproven PARTIAL.
+          INSTALLS=out/soong/installs-lineage_spinel.mk
+          if [ ! -s "$INSTALLS" ]; then
+            echo "ERROR: $INSTALLS missing or empty; run23 gate cannot pass" >&2; exit 1
+          fi
+          FAIL=0
+          for DEST in \
+            vendor/app/CneApp/lib/arm64/libvndfwk_detect_jni.qti.so \
+            vendor/rfs/apq/gnss/hlos \
+            vendor/rfs/apq/gnss/ramdumps \
+            vendor/rfs/apq/gnss/readonly/firmware \
+            vendor/rfs/apq/gnss/readonly/vendor/firmware \
+            vendor/rfs/apq/gnss/readwrite \
+            vendor/rfs/apq/gnss/shared \
+            vendor/rfs/mdm/adsp/hlos \
+            vendor/rfs/mdm/adsp/ramdumps \
+            vendor/rfs/mdm/adsp/readonly/firmware \
+            vendor/rfs/mdm/adsp/readonly/vendor/firmware \
+            vendor/rfs/mdm/adsp/readwrite \
+            vendor/rfs/mdm/adsp/shared \
+            vendor/rfs/mdm/cdsp/hlos \
+            vendor/rfs/mdm/cdsp/ramdumps \
+            vendor/rfs/mdm/cdsp/readonly/firmware \
+            vendor/rfs/mdm/cdsp/readonly/vendor/firmware \
+            vendor/rfs/mdm/cdsp/readwrite \
+            vendor/rfs/mdm/cdsp/shared \
+            vendor/rfs/mdm/mpss/hlos \
+            vendor/rfs/mdm/mpss/ramdumps \
+            vendor/rfs/mdm/mpss/readonly/firmware \
+            vendor/rfs/mdm/mpss/readonly/vendor/firmware \
+            vendor/rfs/mdm/mpss/readwrite \
+            vendor/rfs/mdm/mpss/shared \
+            vendor/rfs/mdm/slpi/hlos \
+            vendor/rfs/mdm/slpi/ramdumps \
+            vendor/rfs/mdm/slpi/readonly/firmware \
+            vendor/rfs/mdm/slpi/readonly/vendor/firmware \
+            vendor/rfs/mdm/slpi/readwrite \
+            vendor/rfs/mdm/slpi/shared \
+            vendor/rfs/mdm/tn/hlos \
+            vendor/rfs/mdm/tn/ramdumps \
+            vendor/rfs/mdm/tn/readonly/firmware \
+            vendor/rfs/mdm/tn/readonly/vendor/firmware \
+            vendor/rfs/mdm/tn/readwrite \
+            vendor/rfs/mdm/tn/shared \
+            vendor/rfs/mdm/wpss/hlos \
+            vendor/rfs/mdm/wpss/ramdumps \
+            vendor/rfs/mdm/wpss/readonly/firmware \
+            vendor/rfs/mdm/wpss/readonly/vendor/firmware \
+            vendor/rfs/mdm/wpss/readwrite \
+            vendor/rfs/mdm/wpss/shared \
+            vendor/rfs/msm/adsp/hlos \
+            vendor/rfs/msm/adsp/ramdumps \
+            vendor/rfs/msm/adsp/readonly/firmware \
+            vendor/rfs/msm/adsp/readonly/vendor/firmware \
+            vendor/rfs/msm/adsp/readwrite \
+            vendor/rfs/msm/adsp/shared \
+            vendor/rfs/msm/cdsp/hlos \
+            vendor/rfs/msm/cdsp/ramdumps \
+            vendor/rfs/msm/cdsp/readonly/firmware \
+            vendor/rfs/msm/cdsp/readonly/vendor/firmware \
+            vendor/rfs/msm/cdsp/readwrite \
+            vendor/rfs/msm/cdsp/shared \
+            vendor/rfs/msm/mpss/hlos \
+            vendor/rfs/msm/mpss/ramdumps \
+            vendor/rfs/msm/mpss/readonly/firmware \
+            vendor/rfs/msm/mpss/readonly/vendor/firmware \
+            vendor/rfs/msm/mpss/readwrite \
+            vendor/rfs/msm/mpss/shared \
+            vendor/rfs/msm/slpi/hlos \
+            vendor/rfs/msm/slpi/ramdumps \
+            vendor/rfs/msm/slpi/readonly/firmware \
+            vendor/rfs/msm/slpi/readonly/vendor/firmware \
+            vendor/rfs/msm/slpi/readwrite \
+            vendor/rfs/msm/slpi/shared \
+            vendor/rfs/msm/wpss/hlos \
+            vendor/rfs/msm/wpss/ramdumps \
+            vendor/rfs/msm/wpss/readonly/firmware \
+            vendor/rfs/msm/wpss/readonly/vendor/firmware \
+            vendor/rfs/msm/wpss/readwrite \
+            vendor/rfs/msm/wpss/shared \
+            vendor/lib64/libvndfwk_detect_jni.qti.so; do
+            ESC=$(printf '%s' "$DEST" | sed 's/\./\\./g')
+            COUNT=$(grep -cE "^out/target/product/[^/]+/$ESC:" "$INSTALLS" || true)
+            echo "install rules for $DEST: $COUNT"
+            if [ "$COUNT" != "1" ]; then
+              echo "ERROR: $DEST has $COUNT install rules, expected exactly 1" >&2; FAIL=1
+            fi
+          done
+          if [ "$FAIL" -ne 0 ]; then
+            echo "ERROR: run23 symlink install-rule gate failed" >&2; exit 1
+          fi
+          echo "run23 symlink install-rule gate passed (74/74 exactly one)"
       - name: dump vendor ninja targets
         if: always()
         continue-on-error: true
