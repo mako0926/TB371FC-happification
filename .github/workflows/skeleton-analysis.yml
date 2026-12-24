@@ -1,11 +1,37 @@
 name: skeleton-analysis
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      arm:
+        description: "Experiment arm: A=21GiB/GC25, B=19GiB/GC10, C=control 19GiB/GC25"
+        type: choice
+        options: [A, B, C]
+        required: true
+      run_label:
+        description: "Run label for artifact names, e.g. a1 a2 a3 b1 b2 b3 c1 c2 c3"
+        type: string
+        required: true
 jobs:
   preflight:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: apply arm transformation to memstats patch
+        env:
+          ARM: ${{ inputs.arm }}
+          RUN_LABEL: ${{ inputs.run_label }}
+        run: |
+          set -euo pipefail
+          echo "ARM=$ARM RUN_LABEL=$RUN_LABEL head_sha=$GITHUB_SHA"
+          case "$ARM" in
+            A) sed -i 's/var memLimit int64 = 19 << 30/var memLimit int64 = 21 << 30/; s/Diagnostic fixed memory tuning (19 GiB/Diagnostic fixed memory tuning (21 GiB/' "$GITHUB_WORKSPACE/soong_build-memstats.patch" ;;
+            B) sed -i 's/debug.SetGCPercent(25)/debug.SetGCPercent(10)/; s/SetGCPercent=25/SetGCPercent=10/' "$GITHUB_WORKSPACE/soong_build-memstats.patch" ;;
+            C) echo "arm C control: patch unchanged (19 GiB/GC25)" ;;
+            *) echo "ERROR: unknown arm $ARM" >&2; exit 1 ;;
+          esac
+          sha256sum "$GITHUB_WORKSPACE/soong_build-memstats.patch"
+          grep -nE 'SetGCPercent|memLimit int64' "$GITHUB_WORKSPACE/soong_build-memstats.patch"
       - uses: actions/setup-go@v5
         with:
           go-version: stable
@@ -16,13 +42,15 @@ jobs:
           # run21 was fixed 19 GiB; local staging patch is 12->18 GiB adaptive
           # and must never be uploaded over it. Fail in preflight, not analysis.
           sha256sum "$GITHUB_WORKSPACE/soong_build-memstats.patch"
-          if ! grep -q 'var memLimit int64 = 19 << 30' "$GITHUB_WORKSPACE/soong_build-memstats.patch"; then
-            echo "ERROR: soong_build-memstats.patch is not the fixed 19 GiB form (stale adaptive staging copy?)" >&2; exit 1
-          fi
+          case "${{ inputs.arm }}" in
+            A) grep -q 'var memLimit int64 = 21 << 30' "$GITHUB_WORKSPACE/soong_build-memstats.patch" && grep -q 'debug.SetGCPercent(25)' "$GITHUB_WORKSPACE/soong_build-memstats.patch" || { echo "ERROR: arm A patch is not 21 GiB/GC25" >&2; exit 1; } ;;
+            B) grep -q 'var memLimit int64 = 19 << 30' "$GITHUB_WORKSPACE/soong_build-memstats.patch" && grep -q 'debug.SetGCPercent(10)' "$GITHUB_WORKSPACE/soong_build-memstats.patch" || { echo "ERROR: arm B patch is not 19 GiB/GC10" >&2; exit 1; } ;;
+            C) grep -q 'var memLimit int64 = 19 << 30' "$GITHUB_WORKSPACE/soong_build-memstats.patch" && grep -q 'debug.SetGCPercent(25)' "$GITHUB_WORKSPACE/soong_build-memstats.patch" || { echo "ERROR: arm C patch is not control 19 GiB/GC25" >&2; exit 1; } ;;
+          esac
           if grep -qE '12 << 30|want = 18 << 30' "$GITHUB_WORKSPACE/soong_build-memstats.patch"; then
             echo "ERROR: soong_build-memstats.patch contains adaptive 12/18 GiB form" >&2; exit 1
           fi
-          echo "memstats patch is fixed 19 GiB form"
+          echo "memstats patch matches arm ${{ inputs.arm }}"
           # Mimic the tree layout build/soong/go.work expects, so the patched
           # soong_build can really compile (type-check), not just gofmt-parse.
           mkdir -p pf/build pf/external
@@ -40,6 +68,13 @@ jobs:
           echo "old-patch check clean"
           git -C pf/build/soong apply --check "$GITHUB_WORKSPACE/soong_build-memstats.patch"
           git -C pf/build/soong apply "$GITHUB_WORKSPACE/soong_build-memstats.patch"
+          # Verify applied values in main.go itself, not only patch/printed text.
+          case "${{ inputs.arm }}" in
+            A) grep -q 'var memLimit int64 = 21 << 30' pf/build/soong/cmd/soong_build/main.go && grep -q 'debug.SetGCPercent(25)' pf/build/soong/cmd/soong_build/main.go || { echo "ERROR: arm A main.go is not 21 GiB/GC25" >&2; exit 1; } ;;
+            B) grep -q 'var memLimit int64 = 19 << 30' pf/build/soong/cmd/soong_build/main.go && grep -q 'debug.SetGCPercent(10)' pf/build/soong/cmd/soong_build/main.go || { echo "ERROR: arm B main.go is not 19 GiB/GC10" >&2; exit 1; } ;;
+            C) grep -q 'var memLimit int64 = 19 << 30' pf/build/soong/cmd/soong_build/main.go && grep -q 'debug.SetGCPercent(25)' pf/build/soong/cmd/soong_build/main.go || { echo "ERROR: arm C main.go is not control 19 GiB/GC25" >&2; exit 1; } ;;
+          esac
+          grep -nE 'SetGCPercent|memLimit int64' pf/build/soong/cmd/soong_build/main.go
           gofmt -e pf/build/soong/cmd/soong_build/main.go > /dev/null
           echo "patch applies, gofmt parses; compiling patched soong_build"
           cd pf/build/soong
@@ -52,6 +87,21 @@ jobs:
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
+      - name: apply arm transformation to memstats patch
+        env:
+          ARM: ${{ inputs.arm }}
+          RUN_LABEL: ${{ inputs.run_label }}
+        run: |
+          set -euo pipefail
+          echo "ARM=$ARM RUN_LABEL=$RUN_LABEL head_sha=$GITHUB_SHA"
+          case "$ARM" in
+            A) sed -i 's/var memLimit int64 = 19 << 30/var memLimit int64 = 21 << 30/; s/Diagnostic fixed memory tuning (19 GiB/Diagnostic fixed memory tuning (21 GiB/' "$GITHUB_WORKSPACE/soong_build-memstats.patch" ;;
+            B) sed -i 's/debug.SetGCPercent(25)/debug.SetGCPercent(10)/; s/SetGCPercent=25/SetGCPercent=10/' "$GITHUB_WORKSPACE/soong_build-memstats.patch" ;;
+            C) echo "arm C control: patch unchanged (19 GiB/GC25)" ;;
+            *) echo "ERROR: unknown arm $ARM" >&2; exit 1 ;;
+          esac
+          sha256sum "$GITHUB_WORKSPACE/soong_build-memstats.patch"
+          grep -nE 'SetGCPercent|memLimit int64' "$GITHUB_WORKSPACE/soong_build-memstats.patch"
       - name: environment fingerprint
         run: |
           set +e
@@ -403,9 +453,11 @@ jobs:
           set -euo pipefail
           PATCH="$GITHUB_WORKSPACE/soong_build-memstats.patch"
           sha256sum "$PATCH"
-          if ! grep -q 'var memLimit int64 = 19 << 30' "$PATCH"; then
-            echo "ERROR: soong_build-memstats.patch is not the fixed 19 GiB form" >&2; exit 1
-          fi
+          case "${{ inputs.arm }}" in
+            A) grep -q 'var memLimit int64 = 21 << 30' "$PATCH" && grep -q 'debug.SetGCPercent(25)' "$PATCH" || { echo "ERROR: arm A patch is not 21 GiB/GC25" >&2; exit 1; } ;;
+            B) grep -q 'var memLimit int64 = 19 << 30' "$PATCH" && grep -q 'debug.SetGCPercent(10)' "$PATCH" || { echo "ERROR: arm B patch is not 19 GiB/GC10" >&2; exit 1; } ;;
+            C) grep -q 'var memLimit int64 = 19 << 30' "$PATCH" && grep -q 'debug.SetGCPercent(25)' "$PATCH" || { echo "ERROR: arm C patch is not control 19 GiB/GC25" >&2; exit 1; } ;;
+          esac
           if grep -rnE 'SetMemoryLimit\(1 << 30\)|SetGCPercent\(1\)' build/soong/cmd/soong_build/main.go build/blueprint/bootstrap/command.go; then
             echo "ERROR: old 1GiB/GC1 patch present in synced tree" >&2; exit 1
           fi
@@ -417,6 +469,12 @@ jobs:
           } | tee /tmp/patch-files.txt
           git -C build/soong apply --check "$PATCH" || { echo "ERROR: soong_build patch does not apply cleanly" >&2; exit 1; }
           git -C build/soong apply "$PATCH"
+          # Verify applied values in main.go itself, not only patch/printed text.
+          case "${{ inputs.arm }}" in
+            A) grep -q 'var memLimit int64 = 21 << 30' build/soong/cmd/soong_build/main.go && grep -q 'debug.SetGCPercent(25)' build/soong/cmd/soong_build/main.go || { echo "ERROR: arm A main.go is not 21 GiB/GC25" >&2; exit 1; } ;;
+            B) grep -q 'var memLimit int64 = 19 << 30' build/soong/cmd/soong_build/main.go && grep -q 'debug.SetGCPercent(10)' build/soong/cmd/soong_build/main.go || { echo "ERROR: arm B main.go is not 19 GiB/GC10" >&2; exit 1; } ;;
+            C) grep -q 'var memLimit int64 = 19 << 30' build/soong/cmd/soong_build/main.go && grep -q 'debug.SetGCPercent(25)' build/soong/cmd/soong_build/main.go || { echo "ERROR: arm C main.go is not control 19 GiB/GC25" >&2; exit 1; } ;;
+          esac
           {
             echo "mtimes after apply:"
             stat -c '%y %s %n' build/soong/cmd/soong_build/main.go
@@ -716,7 +774,7 @@ jobs:
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: logs
+          name: logs-${{ inputs.arm }}-${{ inputs.run_label }}
           path: /tmp/logs/
       - name: package state
         if: always()
@@ -753,12 +811,12 @@ jobs:
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: logs
+          name: logs-${{ inputs.arm }}-${{ inputs.run_label }}
           path: /tmp/logs/
           overwrite: true
       - name: upload state
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: analysis-results
+          name: analysis-results-${{ inputs.arm }}-${{ inputs.run_label }}
           path: /tmp/results/
