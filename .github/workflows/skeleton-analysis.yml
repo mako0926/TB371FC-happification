@@ -789,6 +789,33 @@ jobs:
             if [ -e "$p" ]; then EXISTING+=("$p"); fi
           done
           if [ ${#EXISTING[@]} -eq 0 ]; then echo "no state to package"; exit 0; fi
+          # Option (a): package the full bootstrap Go chain, derived from
+          # bootstrap.ninja's real graph (not a guessed glob). soong_build
+          # alone is insufficient: bin/soong_build copies pkg/soong_build,
+          # whose .a chain + gob_gen/loadplugins validations must ride along
+          # or acceptance reruns the host chain and soong_build (BLOCK).
+          # Check AFTER the empty-state exit so early failures keep that path.
+          NINJA=prebuilts/build-tools/linux-x86/bin/ninja
+          test -f out/soong/bootstrap.ninja || { echo "ERROR: bootstrap.ninja missing" >&2; exit 1; }
+          "$NINJA" -f out/soong/bootstrap.ninja -t graph out/soong/build.lineage_spinel.ninja \
+            | sed -n 's/.*\[label="\(out\/[^"]*\)".*/\1/p' | sort -u > /tmp/bootstrap-graph-out.txt
+          # Host files only (out/soong etc. already in STATE_PATHS); add
+          # ToolDir tools and each .a's verify_serializers validation output.
+          grep '^out/host/' /tmp/bootstrap-graph-out.txt > /tmp/bootstrap-host-files.txt
+          grep '\.a$' /tmp/bootstrap-host-files.txt | sed 's/$/.verify_serializers/' >> /tmp/bootstrap-host-files.txt
+          printf '%s\n' out/host/linux-x86/bin/soong_build out/host/linux-x86/bin/gob_gen \
+            out/host/linux-x86/bin/loadplugins >> /tmp/bootstrap-host-files.txt
+          sort -u /tmp/bootstrap-host-files.txt -o /tmp/logs/bootstrap-host-files.txt
+          while IFS= read -r f; do
+            if [ ! -f "$f" ]; then echo "ERROR: bootstrap host file missing: $f" >&2; exit 1; fi
+          done < /tmp/logs/bootstrap-host-files.txt
+          wc -l /tmp/logs/bootstrap-host-files.txt | tee /tmp/logs/bootstrap-host-sha256.txt
+          xargs -a /tmp/logs/bootstrap-host-files.txt sha256sum >> /tmp/logs/bootstrap-host-sha256.txt
+          xargs -a /tmp/logs/bootstrap-host-files.txt stat -c '%s %y %n' > /tmp/logs/bootstrap-host-stat.txt
+          awk '{s+=$1} END {print "bootstrap host bytes:", s}' /tmp/logs/bootstrap-host-stat.txt \
+            | tee -a /tmp/logs/bootstrap-host-sha256.txt
+          mapfile -t HOST_FILES < /tmp/logs/bootstrap-host-files.txt
+          EXISTING+=("${HOST_FILES[@]}")
           STATE_KB=$(du -sk "${EXISTING[@]}" | awk '{s+=$1} END {print s}')
           FREE_KB=$(df --output=avail / | tail -1 | tr -d ' ')
           echo "state size KB: $STATE_KB"
