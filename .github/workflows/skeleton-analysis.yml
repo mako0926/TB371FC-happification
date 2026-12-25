@@ -789,25 +789,63 @@ jobs:
             if [ -e "$p" ]; then EXISTING+=("$p"); fi
           done
           if [ ${#EXISTING[@]} -eq 0 ]; then echo "no state to package"; exit 0; fi
-          # Option (a): package the full bootstrap Go chain, derived from
-          # bootstrap.ninja's real graph (not a guessed glob). soong_build
-          # alone is insufficient: bin/soong_build copies pkg/soong_build,
-          # whose .a chain + gob_gen/loadplugins validations must ride along
-          # or acceptance reruns the host chain and soong_build (BLOCK).
-          # Check AFTER the empty-state exit so early failures keep that path.
+          # Option (b) 2026-12-25: package ALL of bin/go + 3 binaries.
+          # Graph-label derivation missed gob_gen pkg chain (validation-only
+          # reachability): test.a/gob_gen.a/pkg/gob_gen absent, acceptance
+          # BLOCKED dry-run 141 steps. No edge tracing.
           NINJA=prebuilts/build-tools/linux-x86/bin/ninja
           test -f out/soong/bootstrap.ninja || { echo "ERROR: bootstrap.ninja missing" >&2; exit 1; }
           "$NINJA" -f out/soong/bootstrap.ninja -t graph out/soong/build.lineage_spinel.ninja \
             | sed -n 's/.*\[label="\(out\/[^"]*\)".*/\1/p' | sort -u > /tmp/bootstrap-graph-out.txt
-          # Host files only (out/soong etc. already in STATE_PATHS); add
-          # ToolDir tools and each .a's verify_serializers validation output.
-          grep '^out/host/' /tmp/bootstrap-graph-out.txt > /tmp/bootstrap-host-files.txt
-          grep '\.a$' /tmp/bootstrap-host-files.txt | sed 's/$/.verify_serializers/' >> /tmp/bootstrap-host-files.txt
+          grep '^out/host/' /tmp/bootstrap-graph-out.txt > /tmp/bootstrap-graph-host.txt || true
+          # Regular files AND symlinks (find -type f alone drops symlinks).
+          find out/host/linux-x86/bin/go \( -type f -o -type l \) | sort -u > /tmp/bootstrap-host-files.txt
           printf '%s\n' out/host/linux-x86/bin/soong_build out/host/linux-x86/bin/gob_gen \
             out/host/linux-x86/bin/loadplugins >> /tmp/bootstrap-host-files.txt
           sort -u /tmp/bootstrap-host-files.txt -o /tmp/logs/bootstrap-host-files.txt
+          # Runner completeness check. Verify_serializers required only where
+          # that validation output exists on disk (144 test.a have no verify
+          # target; requiring it for every .a fails spuriously).
+          python3 - <<'PYEOF'
+          import subprocess,sys,os
+          lst=set(open('/tmp/logs/bootstrap-host-files.txt').read().split())
+          graph=set(open('/tmp/bootstrap-graph-host.txt').read().split())
+          bad=[]; total=0; symlinks=0; verify_scoped=0; verify_exempt=0
+          for f in sorted(graph-lst): bad.append('graph not packaged: '+f)
+          for f in sorted(lst):
+              if not os.path.lexists(f): bad.append('listed absent: '+f); continue
+              total+=os.lstat(f).st_size
+              if os.path.islink(f):
+                  symlinks+=1
+                  print(f'bootstrap host symlink: {f} -> {os.readlink(f)}')
+                  if not os.path.exists(f): bad.append('dangling symlink: '+f)
+              if f.endswith('.a'):
+                  if os.path.lexists(f+'.verify_serializers'):
+                      verify_scoped+=1
+                      if f+'.verify_serializers' not in lst: bad.append('verify exists but not packaged: '+f)
+                  else: verify_exempt+=1
+          for t in ['gob_gen','loadplugins','soong_build']:
+              q=subprocess.check_output(['prebuilts/build-tools/linux-x86/bin/ninja','-f','out/soong/bootstrap.ninja','-t','query','out/host/linux-x86/bin/'+t],text=True)
+              lines=q.splitlines()
+              for i,l in enumerate(lines):
+                  if l.strip().startswith('input:') and i+1<len(lines):
+                      inp=lines[i+1].strip()
+                      if inp.startswith('out/') and inp not in lst:
+                          bad.append(f'{t} input not packaged: {inp}')
+          for req in ['out/host/linux-x86/bin/go/blueprint-gobtools-test/pkg/github.com/google/blueprint/gobtools/test.a',
+                      'out/host/linux-x86/bin/go/gob_gen/pkg/gob_gen.a',
+                      'out/host/linux-x86/bin/go/gob_gen/pkg/gob_gen']:
+              if req not in lst: bad.append('known-positive missing: '+req)
+          print(f'bootstrap host files: {len(lst)}')
+          print(f'bootstrap host bytes: {total}')
+          print(f'bootstrap host symlinks: {symlinks}')
+          print(f'verify_serializers scoped: {verify_scoped} exempt-no-target: {verify_exempt}')
+          if bad:
+              print('\n'.join('ERROR: '+b for b in bad),file=sys.stderr); sys.exit(1)
+          print('bootstrap host completeness check passed')
+          PYEOF
           while IFS= read -r f; do
-            if [ ! -f "$f" ]; then echo "ERROR: bootstrap host file missing: $f" >&2; exit 1; fi
+            if [ ! -e "$f" ] && [ ! -L "$f" ]; then echo "ERROR: bootstrap host file missing: $f" >&2; exit 1; fi
           done < /tmp/logs/bootstrap-host-files.txt
           wc -l /tmp/logs/bootstrap-host-files.txt | tee /tmp/logs/bootstrap-host-sha256.txt
           xargs -a /tmp/logs/bootstrap-host-files.txt sha256sum >> /tmp/logs/bootstrap-host-sha256.txt
