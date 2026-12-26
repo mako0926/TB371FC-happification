@@ -192,16 +192,16 @@ jobs:
           free -h; df -h / | tail -1
           ls device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp vendor/lenovo/Android.bp
           sha256sum device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp vendor/lenovo/spinel/spinel-vendor.mk vendor/lenovo/Android.bp
-      - name: G10d exclude two CTS test requesters
+      - name: G10e exclude CTS requesters file-pin fix
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           set -euo pipefail
           # Candidate A: exclude requesting test modules only, cts roots stay excluded.
           cat >> device/lenovo/spinel/device.mk <<'EOF'
-          PRODUCT_SOURCE_ROOT_DIRS += -packages/services/Car/car_product/car_ui_portrait/test/hostsidetests -cts/tools/cts-v-host
+          PRODUCT_SOURCE_ROOT_DIRS += -packages/services/Car/car_product/car_ui_portrait/test/hostsidetests -cts/tools/cts-v-host/Android.bp
           EOF
           tail -2 device/lenovo/spinel/device.mk
-          grep -c "car_ui_portrait/test/hostsidetests -cts/tools/cts-v-host" device/lenovo/spinel/device.mk
+          grep -c "car_ui_portrait/test/hostsidetests -cts/tools/cts-v-host/Android.bp" device/lenovo/spinel/device.mk
       - name: verify run22 overlay additions
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
@@ -469,6 +469,47 @@ jobs:
           source build/envsetup.sh >/dev/null 2>&1
           lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1
           unset ALLOW_MISSING_DEPENDENCIES
+          mkdir -p /tmp/logs
+          PSRD="$(get_build_var PRODUCT_SOURCE_ROOT_DIRS 2>/dev/null || true)"
+          export PSRD
+          python3 - <<'PYEOF' | tee /tmp/logs/prescan.txt
+          import os,re,sys
+          toks=os.environ.get('PSRD','').split()
+          source='get_build_var'
+          if not toks:
+              toks=['-cts','cts/tools/cts-v-host/Android.bp','-packages/services/Car/car_product/car_ui_portrait/test/hostsidetests','-cts/tools/cts-v-host/Android.bp']
+              source='static-known-pin fallback'
+          print('prescan source',source,'tokens',len(toks))
+          def allowed(path):
+              for t in sorted(toks,key=len,reverse=True):
+                  body=t[1:] if t.startswith('-') else t
+                  if path.startswith(body):
+                      return (not t.startswith('-')),t
+              return True,None
+          fails=[]
+          for neg in ['-packages/services/Car/car_product/car_ui_portrait/test/hostsidetests']:
+              d=neg[1:]
+              for t in toks:
+                  if not t.startswith('-') and t.startswith(d+'/') and len(t)>len(neg):
+                      fails.append('positive pin %s (%d) beats directory negative %s (%d)'%(t,len(t),neg,len(neg)))
+          pin='cts/tools/cts-v-host/Android.bp'; neg='-'+pin
+          print('pin',pin,len(pin),'file-negative',neg,len(neg),'allowed',allowed(pin))
+          if allowed(pin)[0]: fails.append('cts-v-host Android.bp still allowed')
+          car='packages/services/Car/car_product/car_ui_portrait/test/hostsidetests/car/Android.bp'
+          print('carui',car,'allowed',allowed(car))
+          if allowed(car)[0]: fails.append('CarUi hostsidetests still allowed')
+          tests='cts/tools/cts-v-host/tests/Android.bp'
+          print('cts-v-host tests',tests,'allowed',allowed(tests))
+          try:
+              txt=open(pin).read()
+              print('pinned names',re.findall(r'name:\s*"([^"]+)"',txt))
+          except Exception as e:
+              print('pinned grep UNKNOWN',e)
+          if fails:
+              print('PRESCAN FAIL',fails); sys.exit(1)
+          print('PRESCAN PASS')
+          PYEOF
+          if [ "${PIPESTATUS[0]}" -ne 0 ]; then echo "prescan failed; probe gated off" | tee /tmp/logs/probe-result.txt; kill $SAMPLER_PID 2>/dev/null || true; exit 1; fi
           # mtime/Kati probe FIRST: m nothing, no regen expected beyond
           # first-run soong/Kati generation on fresh tree (PARTIAL label).
           SECONDS=0
