@@ -1,0 +1,27 @@
+# DRAFT v2 ONLY — paper/local, not pushed, authorises nothing.
+# Enzo PASS + Marko residual-trust ruling required before any push.
+# No secrets, no ciphertext, no compile steps in this draft.
+# Proposed repo paths (UNKNOWN until push packet): .github/workflows/staged-capture.yml + tools/capture-env.sh
+name: staged-capture-draft
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+      - name: Verify capture script identity
+        run: |
+          echo "ab9d2d69ec7b579253654009eaa74e30706bfba7ec1a5561a866340d70b145e8  tools/capture-env.sh" | sha256sum -c -
+      - name: Capture environment fingerprint
+        run: bash tools/capture-env.sh env-fingerprint.txt
+      - name: Upload fingerprint
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: env-fingerprint-draft
+          path: env-fingerprint.txt
+          if-no-files-found: error
