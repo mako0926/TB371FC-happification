@@ -1,4 +1,4 @@
-# G10b staged-compile workflow — frozen text, push only on Enzo PASS
+# G10c-fix staged-compile workflow v2 — push only on Enzo PASS naming G10c-fix
 # naming G10b; dispatch only on G10c PASS + Claude/Grok + Marko final say.
 # Derived from skeleton-strict-ladder.yml exp 6e7cef22 (run #41 exact-355):
 # sync/patches/overlay/sampler steps verbatim except SHA-pinned actions,
@@ -14,6 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   compile:
+    if: github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     steps:
@@ -22,9 +23,12 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/logs
           bash -c 'findmnt -no SOURCE /; awk "\$2==\"/\" {print \$1; exit}" /proc/mounts; df --output=source / | tail -1; lsblk -o NAME,TYPE,SIZE,ROTA,MODEL' | tee /tmp/logs/root-capture.txt
-          ROTA=$(lsblk -dno ROTA "$(findmnt -no SOURCE / | sed 's/[0-9]*$//;s/p$//')" 2>/dev/null || echo UNKNOWN)
-          echo "root rota $ROTA" | tee -a /tmp/logs/root-capture.txt
-          if [ "$ROTA" != "0" ]; then echo "GUARD root not NVMe-scored, abort before secret/compile"; exit 1; fi
+          if [ "$(date -u +%s)" -gt 1798369200 ]; then echo "GUARD past secret expiry 2026-12-27 20:00 JST, abort before secret/compile"; exit 1; fi
+          ROOTDEV=$(findmnt -no SOURCE / | sed 's/[0-9]*$//;s/p$//')
+          ROTA_RAW=$(lsblk -dno ROTA "$ROOTDEV" 2>/dev/null || true)
+          ROTA=$(printf '%s\n' "$ROTA_RAW" | sed 's/[[:space:]]//g' | grep -v '^$' || true)
+          echo "root dev $ROOTDEV rota values $(printf '%s' "$ROTA" | tr '\n' ',')" | tee -a /tmp/logs/root-capture.txt
+          if [ -z "$ROTA" ] || printf '%s\n' "$ROTA" | grep -qv '^0$'; then echo "GUARD root not unanimously ROTA0 NVMe-scored, abort before secret/compile"; exit 1; fi
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.sha }}
@@ -173,6 +177,7 @@ jobs:
           curl -fsSL -o /tmp/placeholders.tar.age https://github.com/mako0926/TB371FC-happification/releases/download/placeholder-f2d8019d/placeholders-f2d8019d.tar.age
           echo "476fa406dbfa083102ecfd97735532b9c7b97cc0769e95ce24f143196872d97c  /tmp/placeholders.tar.age" | sha256sum -c -
           umask 077
+          trap 'rm -f /tmp/placeholder.key /tmp/placeholders.tar.age' EXIT
           printf '%s' "$PLACEHOLDER_AGE_KEY" > /tmp/placeholder.key
           chmod 600 /tmp/placeholder.key
           age -d -i /tmp/placeholder.key /tmp/placeholders.tar.age | tar -x -C "$PWD"
