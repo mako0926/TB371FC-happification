@@ -1,4 +1,4 @@
-# G10c-fix staged-compile workflow v2 — push only on Enzo PASS naming G10c-fix
+# G10d staged-compile workflow v3 candidate A — push only on Enzo PASS naming G10c-fix
 # naming G10b; dispatch only on G10c PASS + Claude/Grok + Marko final say.
 # Derived from skeleton-strict-ladder.yml exp 6e7cef22 (run #41 exact-355):
 # sync/patches/overlay/sampler steps verbatim except SHA-pinned actions,
@@ -192,6 +192,16 @@ jobs:
           free -h; df -h / | tail -1
           ls device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp vendor/lenovo/Android.bp
           sha256sum device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp vendor/lenovo/spinel/spinel-vendor.mk vendor/lenovo/Android.bp
+      - name: G10d exclude two CTS test requesters
+        working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
+        run: |
+          set -euo pipefail
+          # Candidate A: exclude requesting test modules only, cts roots stay excluded.
+          cat >> device/lenovo/spinel/device.mk <<'EOF'
+          PRODUCT_SOURCE_ROOT_DIRS += -packages/services/Car/car_product/car_ui_portrait/test/hostsidetests -cts/tools/cts-v-host
+          EOF
+          tail -2 device/lenovo/spinel/device.mk
+          grep -c "car_ui_portrait/test/hostsidetests -cts/tools/cts-v-host" device/lenovo/spinel/device.mk
       - name: verify run22 overlay additions
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
