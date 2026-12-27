@@ -1,6 +1,6 @@
-# G11j staged-compile workflow v33 — solo reset33, Marko full developer
+# G11k staged-compile workflow v34-ab1 — Grok product-config A/B one test, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
-# v8 + prescan v5 fuzzer parse/no-auto-exclude fix (reset33),
+# v8 + prescan v5 fuzzer parse/no-auto-exclude fix (ab1),
 # split probe/compile, checkpoint, disk guard, age image capture
 # (recipient PUBLIC key only). Derived from v4 e4c4a3a1.
 # mtime/Kati probe then compile replaces ladder loop.
@@ -192,36 +192,21 @@ jobs:
           free -h; df -h / | tail -1
           ls device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp vendor/lenovo/Android.bp
           sha256sum device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp vendor/lenovo/spinel/spinel-vendor.mk vendor/lenovo/Android.bp
-      - name: G10k exclude CTS requesters + schedtest/license reset33
+      - name: AB1 product-config shrink stock source roots
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           set -euo pipefail
-          # Candidate A: exclude requesting test modules only, cts roots stay excluded.
-          cat >> device/lenovo/spinel/device.mk <<'EOF'
-          PRODUCT_SOURCE_ROOT_DIRS += -packages/services/Car/car_product/car_ui_portrait/test/hostsidetests -cts/tools/cts-v-host/Android.bp -cts/tests/tests/companion/multidevice/host/Android.bp system/extras/tests/schedtest/Android.bp system/extras/tests/Android.bp -tools/netsim/Android.bp
+          # Grok A/B route: shrink at product-config source, appended at end of
+          # lineage_spinel.mk (after common_full_tablet_wifionly inherit, so
+          # PRODUCT_PACKAGES := wins over inherited += appends).
+          # PRODUCT_SOURCE_ROOT_DIRS untouched: stock source roots, pure comparison.
+          cat >> device/lenovo/spinel/lineage_spinel.mk <<'EOF'
+          # AB1 product-config shrink (Grok route, one test run)
+          PRODUCT_PACKAGES := systemimage vendorimage bootimage productimage system_extimage
+          PRODUCT_SOONG_NAMESPACES := $(filter-out %/tests %/test %/host,$(PRODUCT_SOONG_NAMESPACES))
           EOF
-          tail -2 device/lenovo/spinel/device.mk
-          grep -c "schedtest/Android.bp system/extras/tests/Android.bp" device/lenovo/spinel/device.mk
-          sed -i '/connectivity-mainline-presubmit-cc-defaults/d' packages/modules/DnsResolver/tests/Android.bp
-          grep -c connectivity-mainline-presubmit-cc-defaults packages/modules/DnsResolver/tests/Android.bp || echo dnsresolver-defaults-removed
-          sed -i '/cts-dalvik-device-test-runner/d' system/tools/aidl/Android.bp
-          sed -i '/cts-install-lib-host/d' system/extras/mtectrl/Android.bp
-          sed -i '/androidx.car_car-resources-partially-dejetified/d' frameworks/opt/car/setupwizard/library/main/Android.bp
-          sed -i '/com.android.microdroid.testservice-java/d' packages/modules/Virtualization/android/MicrodroidDemoApp/Android.bp
-          sed -i '/CarSystemUI-core/d; /CarSystemUI-tests/d' packages/services/Car/car_product/distant_display/apps/CarDistantDisplaySystemUI/Android.bp
-          sed -i '/Robolectric-aosp-plugins/d' external/robolectric/Android.bp
-          sed -i '/CarLauncher-core/d' packages/services/Car/car_product/car_ui_portrait/apps/CarUiPortraitLauncher/Android.bp
-          sed -i '/CarNotificationLib/d' packages/services/Car/car_product/car_ui_portrait/rro/CarUiPortraitNotificationRRO/Android.bp
-          sed -i '/com_android_car_scalableui_flags/d' packages/services/Car/car_product/dewd/rro/CarSystemUIDewdUIRRO/Android.bp
-          sed -i '/android.trusty.commservice-rust/d' system/core/trusty/keymint/Android.bp
-          sed -i '/libtrustystorageinterface/d' system/core/trusty/storage/proxy/Android.bp
-          sed -i '/libconnectivity_native_test_utils/d; /libnetd_test_dnsresponder_ndk/d; /libnetd_test_metrics_listener/d; /resolv_unsolicited_listener/d' packages/modules/DnsResolver/tests/Android.bp
-          sed -i '/com.android.microdroid.testservice-ndk/d' packages/modules/Virtualization/android/vm_demo_native/Android.bp
-          sed -i '/libhwcryptohal_common/d' hardware/interfaces/security/see/hwcrypto/aidl/vts/functional/Android.bp
-          sed -i '/libtrustystorageinterface/d' system/core/trusty/storage/lib/Android.bp
-          grep -rl libtrustystorageinterface system/core/trusty --include=Android.bp | xargs -r sed -i '/libtrustystorageinterface/d'
-          grep -rl 'deqp_glslang_\|deqp_spirv-tools\|deqp_amber' external/deqp --include='*.bp' | xargs -r sed -i '/deqp_glslang_/d; /deqp_spirv-tools/d; /deqp_amber/d'
-          sed -i '/"vmlinux_6_/d' system/bpf/include/vmlinux/Android.bp
+          tail -4 device/lenovo/spinel/lineage_spinel.mk
+          echo "PSRD mentions device.mk=$(grep -c PRODUCT_SOURCE_ROOT_DIRS device/lenovo/spinel/device.mk || true) lineage_spinel.mk=$(grep -c PRODUCT_SOURCE_ROOT_DIRS device/lenovo/spinel/lineage_spinel.mk || true)"
       - name: verify run22 overlay additions
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
@@ -421,7 +406,7 @@ jobs:
             stat -c '%y %s %n' build/soong/cmd/soong_build/main.go
             grep -nE 'SetMemoryLimit|SetGCPercent' build/soong/cmd/soong_build/main.go
           } | tee -a /tmp/patch-files.txt
-      - name: G10f prescan full class scan then probe m nothing
+      - name: AB1 dumpvars then probe m nothing then closure
         timeout-minutes: 90
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
@@ -490,473 +475,52 @@ jobs:
           : > /tmp/sampler.log || true
           /tmp/sampler.sh &
           SAMPLER_PID=$!
-          cat > /tmp/prescan.py <<'PYEOF'
-          import os, re, sys, json, hashlib, subprocess, collections
-          # G10f full class scan v16 (PP/bootstrap sed-dep + speed, reset33)
-          # v2 (solo reset4). Exit 0 pass, 2 auto-exclude, 1 fail-closed.
-          # v2 refinement OBSERVED reset3: 63 allowed-under-negative candidates loaded,
-          # only companion errored; Soong undefined reporting is phase/lazy (reset2 hid
-          # companion behind cts-v-host). Model over-predicts: pred+referencers = named
-          # residual, probe is complete check. Auto-exclude only zero-requester test
-          # pins (closure) + controls. Non-test pred / PRODUCT_PACKAGES pred = fail.
-          toks = os.environ.get('PSRD', '').split()
-          print('prescan source get_build_var tokens', len(toks))
-          if not toks:
-              print('PRESCAN FAIL empty PRODUCT_SOURCE_ROOT_DIRS (no static fallback)')
-              sys.exit(1)
-          pos = [t for t in toks if not t.startswith('-')]
-          neg = [t for t in toks if t.startswith('-')]
-          print('tokens positive', len(pos), 'negative', len(neg),
-                'sha256', hashlib.sha256('\n'.join(toks).encode()).hexdigest())
-          sorted_toks = sorted(toks, key=len, reverse=True)
-          def winner(path):
-              hits = []
-              for t in sorted_toks:
-                  body = t[1:] if t.startswith('-') else t
-                  if body and path.startswith(body):
-                      hits.append(t)
-                      if len(hits) == 1:
-                          first_len = len(t)
-                      elif len(t) < first_len:
-                          break
-              if not hits:
-                  return None, []
-              return hits[0], hits
-          _winner_cache = {}
-          def allowed(path):
-              if path in _winner_cache:
-                  return _winner_cache[path]
-              w, hits = winner(path)
-              r = (True, None, hits) if w is None else ((not w.startswith('-')), w, hits)
-              _winner_cache[path] = r
-              return r
-          # Build / load module definition index (bp name: + mk LOCAL_MODULE)
-          CACHE = '/tmp/prescan-index-v2.json'
-          if os.path.exists(CACHE):
-              idx = json.load(open(CACHE))
-              bp_files, mk_files, defs = idx['bp'], idx['mk'], idx['defs']
-              print('index cache loaded bp', len(bp_files), 'mk', len(mk_files), 'names', len(defs))
-          else:
-              out = subprocess.run(['find', '.', '(', '-path', './.repo', '-o', '-path', './out',
-                                    '-o', '-path', './.git', '-o', '-path', '*/.git', ')', '-prune',
-                                    '-o', '(', '-name', '*.bp', '-o', '-name', 'Android.mk', ')', '-print'],
-                                   capture_output=True, text=True)
-              files = [l[2:] if l.startswith('./') else l for l in out.stdout.splitlines() if l.strip()]
-              bp_files = sorted(f for f in files if f.endswith('.bp'))
-              mk_files = sorted(f for f in files if f.endswith('Android.mk'))
-              defs = collections.defaultdict(list)
-              name_re = re.compile(r'(?<![\w.])name:\s*"([^"]+)"')
-              mk_re = re.compile(r'(?m)^\s*LOCAL_(?:MODULE|PACKAGE_NAME)\s*[:+]?=\s*([A-Za-z0-9_.@][A-Za-z0-9_.@-]*)')
-              for f in bp_files:
-                  try:
-                      txt = open(f, errors='ignore').read()
-                  except Exception:
-                      continue
-                  for n in name_re.findall(txt):
-                      if f not in defs[n]:
-                          defs[n].append(f)
-                  for n in re.findall(r'(?<![\w.])stem:\s*"([^"]+)"', txt):
-                      if f not in defs[n]:
-                          defs[n].append(f)
-                  for m in re.finditer(r'(?<![\w.])overrides:\s*\[([^\]]*)\]', txt, re.S):
-                      for n in re.findall(r'"([^"]+)"', m.group(1)):
-                          if f not in defs[n]:
-                              defs[n].append(f)
-              for f in mk_files:
-                  try:
-                      txt = open(f, errors='ignore').read()
-                  except Exception:
-                      continue
-                  for n in mk_re.findall(txt):
-                      if f not in defs[n]:
-                          defs[n].append(f)
-              defs = dict(defs)
-              json.dump({'bp': bp_files, 'mk': mk_files, 'defs': defs}, open(CACHE, 'w'))
-              print('index built bp', len(bp_files), 'mk', len(mk_files), 'names', len(defs),
-                    'bp_list_sha256', hashlib.sha256('\n'.join(bp_files).encode()).hexdigest())
-          DEP_FIELDS = {
-           'deps','static_libs','shared_libs','header_libs','whole_static_libs','system_shared_libs',
-           'generated_headers','generated_sources','export_generated_headers','libs','jars','static_jars',
-           'java_libs','jni_libs','uses_libs','optional_uses_libs','required','defaults','base','overrides',
-           'tools','plugins','exported_plugins','errorprone_plugins','resource_apks','overlays','imports',
-           'rlibs','dylibs','proc_macros','rustlibs','bootclasspath_fragments','systemserverclasspath_fragments',
-           'system_modules','shared_lib','static_lib','export_static_libs','export_shared_libs','export_header_libs',
-           'export_whole_static_libs','aidl_libs','cc_libs','java_api_libs','test_libs','host_libs',
-           'default_applicable_licenses','applicable_licenses','licenses',
-          }
-          COLON_FIELDS = {'srcs','data','tool_files','additional_manifests','init_rc','vintf_fragments','java_resources','resources','assets','manifests'}
-          SKIP_VALUES = {'platform','sdk','current','none','core_current','system_current','test_current',
-                         'module_current','apex_available:platform','visibility:public','visibility:private'}
-          def field_values(txt, fields):
-              vals = []
-              for field in fields:
-                  for m in re.finditer(r'(?<![\w.])' + re.escape(field) + r'\s*:', txt):
-                      i = m.end(); depth = 0; in_str = False; esc = False; start = i
-                      while i < len(txt):
-                          c = txt[i]
-                          if in_str:
-                              if esc: esc = False
-                              elif c == '\\': esc = True
-                              elif c == '"': in_str = False
-                          else:
-                              if c == '"': in_str = True
-                              elif c in '[{(': depth += 1
-                              elif c in ']})':
-                                  if depth == 0: break
-                                  depth -= 1
-                              elif c == ',' and depth == 0:
-                                  break
-                          i += 1
-                      vals.append((field, txt[start:i]))
-              return vals
-          def dep_refs(path):
-              try:
-                  txt = open(path, errors='ignore').read()
-              except Exception as e:
-                  return [], [], [], str(e)
-              defined = sorted(set(re.findall(r'(?<![\w.])name:\s*"([^"]+)"', txt)))
-              refs = set()
-              for field, val in field_values(txt, DEP_FIELDS):
-                  for s in re.findall(r'"([^"]+)"', val):
-                      if s in SKIP_VALUES or ' ' in s:
-                          continue
-                      if s.startswith(':'):
-                          refs.add(s[1:])
-                      elif s.startswith('//') and ':' in s:
-                          refs.add(s.rsplit(':', 1)[1])
-                      elif '/' in s:
-                          continue
-                      elif re.search(r'\.(java|kt|aidl|xml|bp|mk|so|a|jar|txt|json)$', s):
-                          continue
-                      else:
-                          refs.add(s)
-              for field, val in field_values(txt, COLON_FIELDS):
-                  for s in re.findall(r'"([^"]+)"', val):
-                      if s.startswith(':'):
-                          refs.add(s[1:])
-                      elif s.startswith('//') and ':' in s:
-                          refs.add(s.rsplit(':', 1)[1])
-              # top-level variable list assignments: only strings that are known module names
-              for m in re.finditer(r'(?m)^[A-Za-z_][\w]*\s*=\s*\[([^\]]*)\]', txt, re.S):
-                  for s in re.findall(r'"([^"]+)"', m.group(1)):
-                      if s in defs and '/' not in s:
-                          refs.add(s)
-              refs -= set(defined)
-              defaults = set()
-              for field, val in field_values(txt, {'defaults'}):
-                  for x in re.findall(r'"([^"]+)"', val):
-                      if '/' not in x and ' ' not in x:
-                          defaults.add(x)
-              return defined, sorted(refs), sorted(defaults), None
-          _parse_cache = {}
-          def parse_cached(path):
-              if path not in _parse_cache:
-                  _parse_cache[path] = dep_refs(path)
-              return _parse_cache[path]
-          def expand_defaults(refs, defaults):
-              # Recursively collect dep refs from defaults modules (transitive).
-              seen = set(); queue = list(defaults); extra = set(); expanded = []
-              while queue:
-                  name = queue.pop(0)
-                  if name in seen:
-                      continue
-                  seen.add(name)
-                  for dfile in defs.get(name, []):
-                      if not allowed(dfile)[0]:
-                          continue
-                      expanded.append((name, dfile))
-                      _d, r2, def2, err = parse_cached(dfile)
-                      if err:
-                          continue
-                      extra.update(r2)
-                      for x in def2:
-                          if x not in seen:
-                              queue.append(x)
-              return sorted(set(refs) | extra), expanded
-          # Grok check 1: positives vs file-negatives / positives under negatives
-          pos_under_neg = []
-          for negtok in neg:
-              body = negtok[1:]
-              literal = [x for x in pos if body.startswith(x) and len(x) > len(negtok)]
-              if literal:
-                  print('FAIL longer positive prefix of intended negative', negtok, literal)
-                  sys.exit(1)
-              under = [x for x in pos if x == body or x.startswith(body + '/')]
-              for x in under:
-                  if len(x) > len(negtok) or x == body:
-                      pos_under_neg.append((x, negtok))
-          print('positives_under_or_equal_negatives', len(pos_under_neg),
-                'bp_pins', sum(1 for x, n in pos_under_neg if x.endswith('Android.bp')),
-                'dirs', sum(1 for x, n in pos_under_neg if not x.endswith('Android.bp')),
-                'exact_pin_file_negative_ties', [x for x, n in pos_under_neg if x == n[1:]][:20])
-          print('note exact pin vs file-negative tie resolved by raw token length incl dash; reset3 empirical cts-v-host disallowed')
-          # Controls: must be disallowed after static exclusions
-          controls = [
-           'cts/tests/tests/companion/multidevice/host/Android.bp',
-           'packages/services/Car/car_product/car_ui_portrait/test/hostsidetests/car/Android.bp',
-           'cts/tools/cts-v-host/Android.bp',
-           'cts/tools/cts-v-host/tests/Android.bp',
-           'tools/netsim/Android.bp',
-          ]
-          fails = []
-          auto = []
-          for c in controls:
-              a, w, hits = allowed(c)
-              print('control', c, 'allowed', a, 'winner', w)
-              if a:
-                  auto.append(c)
-                  print('control still allowed -> auto-exclude', c)
-          # Candidates: allowed bp files whose positive winner outranks a negative prefix
-          candidates = []
-          for f in bp_files:
-              a, w, hits = allowed(f)
-              if not a or w is None or w.startswith('-'):
-                  continue
-              beaten = [t for t in neg if f.startswith(t[1:]) and len(t) < len(w)]
-              if beaten:
-                  candidates.append((f, w, max(beaten, key=len)))
-          # Positive bp pins missing from tree = UNKNOWN
-          missing_pins = [t for t in pos if t.endswith('Android.bp') and t not in set(bp_files)]
-          print('positive bp pins', sum(1 for t in pos if t.endswith('Android.bp')),
-                'missing_from_tree', len(missing_pins), missing_pins[:20])
-          cand_set = {c[0] for c in candidates}
-          for f in bp_files:
-              if f.startswith('tools/') and f not in cand_set and allowed(f)[0]:
-                  candidates.append((f, allowed(f)[1], 'tools-class'))
-          TEST_SEGMENTS = {'cts','platform_testing','test','tests','hostsidetests','host','multidevice','testdata','testutils','tools','benchmarks','benchmark','fuzz','fuzzer','fuzzing','mock','mocks','sample','samples','example','examples','demo','javatests','testing','unittests','unit_tests','vts','mts','sts','gts','apextests','robolectric'}
-          def testish(path):
-              segs = path.split('/')
-              return bool(set(segs) & TEST_SEGMENTS) or any(
-                  x.startswith('test_') or x.endswith('_test') or x.endswith('_tests') for x in segs)
-          # v8: testish allowed-default files referencing disallowed-only names
-          disallowed_only = {n for n, ds in defs.items() if ds and not any(allowed(d)[0] for d in ds)}
-          print('disallowed_only_names', len(disallowed_only))
-          cand_set = {c[0] for c in candidates}
-          added = 0
-          for f in bp_files:
-              if f in cand_set or not allowed(f)[0]:
-                  continue
-              try:
-                  txt = open(f, errors='ignore').read()
-              except Exception:
-                  continue
-              if set(re.findall(r'"([^"]+)"', txt)) & disallowed_only:
-                  candidates.append((f, allowed(f)[1], 'testish-allowed'))
-                  added += 1
-          print('all_allowed_candidates_added', added)
-          print('candidates allowed-under-negative+tools+testish', len(candidates),
-                'sha256', hashlib.sha256('\n'.join(c[0] for c in candidates).encode()).hexdigest())
-          total_refs = 0; pred_all = []; unk_all = []; cand_info = {}
-          for f, w, beaten in candidates:
-              defined, refs, defaults, err = dep_refs(f)
-              if not err:
-                  refs, expanded = expand_defaults(refs, defaults)
-                  refs = [r for r in refs if r not in defined]
-                  if expanded:
-                      print('  defaults_expanded', f, expanded)
-              if err:
-                  fails.append(f + ' unreadable ' + err); continue
-              total_refs += len(refs)
-              pred = []; unk = []
-              for dname in defaults:
-                  ds = defs.get(dname, [])
-                  if ds and not any(allowed(d)[0] for d in ds):
-                      pred.append((dname, ds))
-              for r in refs:
-                  ds = defs.get(r, [])
-                  if not ds:
-                      unk.append(r)
-                  elif not any(allowed(d)[0] for d in ds):
-                      pred.append((r, ds))
-              print('candidate', f, 'winner', w, 'beaten_negative', beaten,
-                    'defined', defined, 'dep_refs', len(refs),
-                    'predicted_undefined', [p[0] for p in pred], 'unknown', unk)
-              for r, ds in pred:
-                  print('  predicted', f, '->', r, 'defined_only_disallowed', ds)
-              pred_all += [(f, p[0]) for p in pred]
-              unk_all += [(f, u) for u in unk]
-              cand_info[f] = (defined, [p[0] for p in pred], unk, pred)
-          rev = {}
-          GEN_RE = re.compile(r'(\.stubs(\.|$)|-aconfig-java|\.impl$|\{\.(jar|apex)\}$|\.stubs\.)')
-          # Fuzzer bindings: Go-hardcoded names must exist; never auto-exclude definers
-          try:
-              go_txt = open('system/sepolicy/build/soong/service_fuzzer_bindings.go').read()
-              fuzzers = sorted(set(x for grp in re.findall(r'\[\]string\{((?:"[^"]+"\s*,?\s*)+)\}', go_txt)
-                                   for x in re.findall(r'"([^"]+)"', grp)))
-          except Exception as e:
-              fuzzers = []
-              print('fuzzer_bindings UNKNOWN', e)
-          print('fuzzer_bindings parsed', len(fuzzers))
-          def _is_bootstrap(f):
-              if f.startswith('build/soong/'):
-                  return True
-              try:
-                  return 'bootstrap_go_package' in open(f, errors='ignore').read()
-              except Exception:
-                  return False
-          pp_names = set(os.environ.get('PRODUCT_PACKAGES', '').split())
-          residual_pred = []; unk_gen = []; unk_other = []; pin_license = []; sed_dep = []
-          protected_licenses = {n for f, (_d, _p, _u, pairs) in cand_info.items()
-                                if _is_bootstrap(f) for n, _ds in pairs if n.endswith('_license')}
-          print('protected_licenses', sorted(protected_licenses))
-          for f, (defined, pred, unk, pairs) in sorted(cand_info.items()):
-              for u in unk:
-                  (unk_gen if GEN_RE.search(u) else unk_other).append((f, u))
-              if not pred:
-                  continue
-              blockers = sorted(rev.get(f, set()))
-              in_pp = sorted(set(defined) & pp_names)
-              if in_pp:
-                  for n in pred:
-                      sed_dep.append((f, n))
-                  print('SED-DEP PP candidate', f, in_pp, 'pred', pred)
-              elif _is_bootstrap(f):
-                  lic = [(n, ds) for n, ds in pairs if n.endswith('_license')]
-                  if len(lic) == len(pairs):
-                      for n, ds in lic:
-                          pin_license += ds
-                      residual_pred.append((f, pred, len(blockers)))
-                      print('BOOTSTRAP protected, pin license defs', f, 'pred', pred, 'pins', lic)
-                  else:
-                      for n in pred:
-                          sed_dep.append((f, n))
-                      print('SED-DEP bootstrap candidate', f, 'pred', pred)
-              elif set(defined) & protected_licenses:
-                  residual_pred.append((f, pred, len(blockers)))
-                  print('LICENSE-DEFINER protected residual', f, 'pred', pred)
-              elif (testish(f) or f.startswith('tools/')) and not (set(defined) & set(fuzzers)):
-                  if f not in auto:
-                      auto.append(f)
-                  print('AUTO-EXCLUDE closure test/tools pin', f, 'pred', pred, 'referencers', len(blockers))
-              elif testish(f) or f.startswith('tools/'):
-                  residual_pred.append((f, pred, len(blockers)))
-                  print('PREDICTED_RESIDUAL test pin with referencers (phase-lazy, probe decides)', f, 'pred', pred, 'referencers', len(blockers), blockers[:6])
-              else:
-                  for n in pred:
-                      sed_dep.append((f, n))
-                  print('SED-DEP non-test candidate', f, 'pred', pred)
-          print('classification residual_pred_candidates', len(residual_pred),
-                'residual_pred_deps', sum(len(x[1]) for x in residual_pred),
-                'unknown_generated', len(unk_gen), 'unknown_other', len(unk_other), unk_other[:40])
-          fz_pred = [(f, defs.get(f, [])) for f in fuzzers
-                     if not any(allowed(d)[0] for d in defs.get(f, []))]
-          print('fuzzer_bindings missing_or_disallowed', fz_pred)
-          if fz_pred:
-              fails.append('ServiceFuzzerBindings missing/disallowed: %s' % (fz_pred,))
-          # Grok check 4: PRODUCT_PACKAGES + LOCAL_REQUIRED_MODULES in allowed mk files
-          pp = os.environ.get('PRODUCT_PACKAGES', '').split()
-          if pp:
-              pp_pred = []; pp_unk = []
-              for name in pp:
-                  ds = defs.get(name, [])
-                  if not ds:
-                      pp_unk.append(name)
-                  elif not any(allowed(d)[0] for d in ds):
-                      pp_pred.append((name, ds))
-              print('product_packages', len(pp), 'predicted_disallowed_only', pp_pred,
-                    'unknown_residual_count', len(pp_unk), pp_unk[:30])
-              if pp_pred:
-                  fails.append('PRODUCT_PACKAGES defined only under excluded trees: %s' % (pp_pred,))
-          else:
-              print('product_packages UNKNOWN (env empty); probe is complete check')
-          kati_pred = []; kati_unk = 0; kati_refs = 0
-          for f in mk_files:
-              if not allowed(f)[0]:
-                  continue
-              try:
-                  txt = open(f, errors='ignore').read()
-              except Exception:
-                  continue
-              for m in re.finditer(r'(?m)^\s*LOCAL_REQUIRED_MODULES\s*[:+]?=\s*(.+)$', txt):
-                  for name in m.group(1).split():
-                      if '$' in name or '/' in name:
-                          continue
-                      kati_refs += 1
-                      ds = defs.get(name, [])
-                      if not ds:
-                          kati_unk += 1
-                      elif not any(allowed(d)[0] for d in ds):
-                          kati_pred.append((f, name, ds))
-          print('kati_local_required_refs', kati_refs, 'predicted_disallowed_only', kati_pred[:30],
-                'unknown_residual_count', kati_unk)
-          if kati_pred:
-              fails.append('LOCAL_REQUIRED_MODULES defined only under excluded trees: %s' % (kati_pred[:10],))
-          print('UNKNOWN residual: mutator-generated/namespace-alias/product-variable/soong_config-generated modules invisible to text scan; m nothing probe is complete check')
-          print('summary candidates', len(candidates), 'dep_refs', total_refs,
-                'predicted_undefined', len(pred_all), pred_all,
-                'unknown', len(unk_all), unk_all, 'auto_exclude', auto, 'fails', fails)
-          if auto:
-              with open('/tmp/prescan-autoexclude.txt', 'w') as fh:
-                  fh.write('\n'.join(sorted(set(auto))) + '\n')
-              print('PRESCAN AUTO-EXCLUDE', sorted(set(auto)))
-              sys.exit(2)
-          if pin_license:
-              with open('/tmp/prescan-pinlicense.txt', 'w') as fh:
-                  fh.write('\n'.join(sorted(set(pin_license))) + '\n')
-              print('PRESCAN PIN-LICENSE', sorted(set(pin_license)))
-              sys.exit(4)
-          if sed_dep:
-              with open('/tmp/prescan-seddep.txt', 'w') as fh:
-                  for f, n in sorted(set(sed_dep)):
-                      fh.write(f + '\t' + n + '\n')
-              print('PRESCAN SED-DEP', sorted(set(sed_dep)))
-              sys.exit(5)
-          if fails:
-              print('PRESCAN FAIL', fails)
-              sys.exit(1)
-          print('PRESCAN PASS full class scan: zero auto-exclude/fail; residuals named above; probe m nothing is complete check')
-          PYEOF
           source build/envsetup.sh >/dev/null 2>&1
           lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1
           unset ALLOW_MISSING_DEPENDENCIES
-          PRESCAN_OK=0
-          for ITER in 1 2 3 4 5 6 7 8 9 10 11 12; do
-            PSRD="$(get_build_var PRODUCT_SOURCE_ROOT_DIRS 2>/dev/null || true)"
-            PRODUCT_PACKAGES="$(get_build_var PRODUCT_PACKAGES 2>/dev/null || true)"
-            export PSRD PRODUCT_PACKAGES
-            echo "prescan iteration $ITER psrd_tokens $(echo $PSRD | wc -w) pp_tokens $(echo $PRODUCT_PACKAGES | wc -w)" | tee -a /tmp/logs/prescan.txt
-            python3 /tmp/prescan.py 2>&1 | tee -a /tmp/logs/prescan.txt
-            PEC=${PIPESTATUS[0]}
-            echo "prescan iteration $ITER exit $PEC" | tee -a /tmp/logs/prescan.txt
-            if [ "$PEC" -eq 0 ]; then PRESCAN_OK=1; break; fi
-            if [ "$PEC" -eq 4 ] && [ -s /tmp/prescan-pinlicense.txt ]; then
-              while read -r F; do
-                [ -n "$F" ] || continue
-                echo "PRODUCT_SOURCE_ROOT_DIRS += $F" >> device/lenovo/spinel/device.mk
-                echo "pinned license def $F" | tee -a /tmp/logs/prescan.txt
-              done < /tmp/prescan-pinlicense.txt
-              rm -f /tmp/prescan-pinlicense.txt
-              continue
-            fi
-            if [ "$PEC" -eq 5 ] && [ -s /tmp/prescan-seddep.txt ]; then
-              while IFS=$'\t' read -r F N; do
-                [ -n "$F" ] || continue
-                grep -vF "\"$N\"" "$F" > "$F.tmp" && mv "$F.tmp" "$F"
-                echo "sed-dep removed $N from $F" | tee -a /tmp/logs/prescan.txt
-              done < /tmp/prescan-seddep.txt
-              rm -f /tmp/prescan-seddep.txt
-              continue
-            fi
-            if [ "$PEC" -eq 2 ] && [ -s /tmp/prescan-autoexclude.txt ]; then
-              cp /tmp/prescan-autoexclude.txt /tmp/logs/prescan-autoexclude-$ITER.txt
-              while read -r F; do
-                [ -n "$F" ] || continue
-                echo "PRODUCT_SOURCE_ROOT_DIRS += -$F" >> device/lenovo/spinel/device.mk
-                echo "auto-excluded file-negative -$F" | tee -a /tmp/logs/prescan.txt
-              done < /tmp/prescan-autoexclude.txt
-              rm -f /tmp/prescan-autoexclude.txt
-              continue
-            fi
-            break
+          for V in TARGET_PRODUCT PRODUCT_PACKAGES PRODUCT_SOONG_NAMESPACES PRODUCT_SOURCE_ROOT_DIRS; do
+            get_build_var $V > /tmp/logs/ab-$V.txt 2>/tmp/logs/ab-$V.err || echo "dumpvar $V failed" >> /tmp/logs/ab-$V.err
+            echo "ab dumpvar $V tokens $(wc -w < /tmp/logs/ab-$V.txt) sha256 $(sha256sum /tmp/logs/ab-$V.txt | cut -d' ' -f1)" | tee -a /tmp/logs/ab-metrics.txt
           done
-          if [ "$PRESCAN_OK" -ne 1 ]; then echo "prescan failed; probe gated off" | tee /tmp/logs/probe-result.txt; kill $SAMPLER_PID 2>/dev/null || true; exit 1; fi
+          echo "ab pp_effective: $(cat /tmp/logs/ab-PRODUCT_PACKAGES.txt)" | tee -a /tmp/logs/ab-metrics.txt
+          df -h / | tail -1 | tee /tmp/logs/ab-disk-before.txt
           SECONDS=0
           GODEBUG=gctrace=1 m -j4 nothing > /tmp/probe.log 2>&1
           PROBE_EC=$?
           echo "probe m nothing exit $PROBE_EC seconds $SECONDS" | tee /tmp/logs/probe-result.txt
+          echo "ab probe_exit $PROBE_EC seconds $SECONDS undefined_errors $(grep -c 'error:' /tmp/probe.log || true)" | tee -a /tmp/logs/ab-metrics.txt
+          grep 'error:' /tmp/probe.log | head -60 > /tmp/logs/ab-undefined.txt || true
           tail -40 /tmp/probe.log
-          ls -lh out/soong/build.lineage_spinel*.ninja out/combined*.ninja 2>/dev/null | tee /tmp/logs/ninja-list.txt || true
-          sha256sum out/soong/build.lineage_spinel*.ninja 2>/dev/null | head > /tmp/logs/ninja-hashes.txt || true
+          if [ -f out/soong/module-info.json ]; then cp out/soong/module-info.json /tmp/logs/ab-module-info.json; echo "ab module_info present bytes $(stat -c%s out/soong/module-info.json)" | tee -a /tmp/logs/ab-metrics.txt; else echo "ab module_info ABSENT" | tee -a /tmp/logs/ab-metrics.txt; fi
+          NINJA=$(ls out/soong/build.lineage_spinel*.ninja 2>/dev/null | head -1)
+          echo "ab ninja_file $NINJA" | tee -a /tmp/logs/ab-metrics.txt
+          if [ -n "$NINJA" ]; then ls -lh "$NINJA" | tee /tmp/logs/ninja-list.txt; sha256sum "$NINJA" > /tmp/logs/ninja-hashes.txt; (prebuilts/build-tools/linux-x86/bin/ninja -f "$NINJA" -t targets 2>/dev/null || ninja -f "$NINJA" -t targets 2>/dev/null) | head -c 52428800 > /tmp/logs/ab-ninja-targets.txt; echo "ab ninja_targets_bytes $(stat -c%s /tmp/logs/ab-ninja-targets.txt)" | tee -a /tmp/logs/ab-metrics.txt; fi
+          python3 - <<'PYEOF2'
+          import json, os
+          pp = open('/tmp/logs/ab-PRODUCT_PACKAGES.txt').read().split()
+          mi_path = '/tmp/logs/ab-module-info.json'
+          if not os.path.exists(mi_path):
+              open('/tmp/logs/closure_size.txt','w').write('unknown module-info absent\n')
+              open('/tmp/logs/needed_modules.txt','w').write('')
+              print('closure unknown: module-info absent')
+          else:
+              mi = json.load(open(mi_path))
+              seen=set(); stack=list(pp)
+              while stack:
+                  m=stack.pop()
+                  if m in seen: continue
+                  seen.add(m)
+                  info=mi.get(m) or {}
+                  for k in ('dependencies','shared_libs','static_libs','required'):
+                      v=info.get(k) or []
+                      if isinstance(v,dict): v=list(v.keys())
+                      stack.extend(v)
+              open('/tmp/logs/needed_modules.txt','w').write('\n'.join(sorted(seen))+'\n')
+              open('/tmp/logs/closure_size.txt','w').write(f'closure {len(seen)} module_info_total {len(mi)}\n')
+              print('closure',len(seen),'module_info_total',len(mi))
+          PYEOF2
+          cat /tmp/logs/closure_size.txt | tee -a /tmp/logs/ab-metrics.txt
+          echo "ab android_bp_count $(find . -name Android.bp -not -path './out/*' 2>/dev/null | wc -l)" | tee -a /tmp/logs/ab-metrics.txt
           df -h / | tail -1 | tee /tmp/logs/disk-after-probe.txt
           cp /tmp/probe.log /tmp/logs/ 2>/dev/null || true
           kill $SAMPLER_PID 2>/dev/null || true
