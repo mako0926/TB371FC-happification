@@ -1,6 +1,6 @@
-# G11b staged-compile workflow v25 — solo reset25, Marko full developer
+# G11c staged-compile workflow v26 — solo reset26, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
-# v8 + prescan v5 fuzzer parse/no-auto-exclude fix (reset25),
+# v8 + prescan v5 fuzzer parse/no-auto-exclude fix (reset26),
 # split probe/compile, checkpoint, disk guard, age image capture
 # (recipient PUBLIC key only). Derived from v4 e4c4a3a1.
 # mtime/Kati probe then compile replaces ladder loop.
@@ -192,7 +192,7 @@ jobs:
           free -h; df -h / | tail -1
           ls device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp vendor/lenovo/Android.bp
           sha256sum device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp vendor/lenovo/spinel/spinel-vendor.mk vendor/lenovo/Android.bp
-      - name: G10k exclude CTS requesters + schedtest/license reset25
+      - name: G10k exclude CTS requesters + schedtest/license reset26
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           set -euo pipefail
@@ -215,6 +215,7 @@ jobs:
           sed -i '/com_android_car_scalableui_flags/d' packages/services/Car/car_product/dewd/rro/CarSystemUIDewdUIRRO/Android.bp
           sed -i '/android.trusty.commservice-rust/d' system/core/trusty/keymint/Android.bp
           sed -i '/libtrustystorageinterface/d' system/core/trusty/storage/proxy/Android.bp
+          sed -i '/libconnectivity_native_test_utils/d; /libnetd_test_dnsresponder_ndk/d; /libnetd_test_metrics_listener/d; /resolv_unsolicited_listener/d' packages/modules/DnsResolver/tests/Android.bp
       - name: verify run22 overlay additions
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
@@ -485,7 +486,7 @@ jobs:
           SAMPLER_PID=$!
           cat > /tmp/prescan.py <<'PYEOF'
           import os, re, sys, json, hashlib, subprocess, collections
-          # G10f full class scan v16 (PP/bootstrap sed-dep + speed, reset25)
+          # G10f full class scan v16 (PP/bootstrap sed-dep + speed, reset26)
           # v2 (solo reset4). Exit 0 pass, 2 auto-exclude, 1 fail-closed.
           # v2 refinement OBSERVED reset3: 63 allowed-under-negative candidates loaded,
           # only companion errored; Soong undefined reporting is phase/lazy (reset2 hid
