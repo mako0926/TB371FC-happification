@@ -1,6 +1,6 @@
-# G11j staged-compile workflow v34 — solo reset34, Marko full developer
+# G11j staged-compile workflow v35-hybrid — pruning roots + product shrink, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
-# v8 + prescan v5 fuzzer parse/no-auto-exclude fix (reset34),
+# v8 + prescan v5 fuzzer parse/no-auto-exclude fix (hyb1),
 # split probe/compile, checkpoint, disk guard, age image capture
 # (recipient PUBLIC key only). Derived from v4 e4c4a3a1.
 # mtime/Kati probe then compile replaces ladder loop.
@@ -192,13 +192,17 @@ jobs:
           free -h; df -h / | tail -1
           ls device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp vendor/lenovo/Android.bp
           sha256sum device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp vendor/lenovo/spinel/spinel-vendor.mk vendor/lenovo/Android.bp
-      - name: G10k exclude CTS requesters + schedtest/license reset34
+      - name: G10k exclude CTS requesters + schedtest/license hyb1
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           set -euo pipefail
           # Candidate A: exclude requesting test modules only, cts roots stay excluded.
           cat >> device/lenovo/spinel/device.mk <<'EOF'
-          PRODUCT_SOURCE_ROOT_DIRS += -packages/services/Car/car_product/car_ui_portrait/test/hostsidetests -cts/tools/cts-v-host/Android.bp -cts/tests/tests/companion/multidevice/host/Android.bp system/extras/tests/schedtest/Android.bp system/extras/tests/Android.bp -tools/netsim/Android.bp
+          # schedtest + system/extras/tests/Android.bp POSITIVE pins deliberate:
+          # reset5 prescan predicted schedtest disallowed-only under excluded
+          # tests tree, reset6 narrow re-include product-needed; license pin reset7.
+          # Do NOT flip to negatives (Grok flag checked 2026-12-28).
+          PRODUCT_SOURCE_ROOT_DIRS += -packages/services/Car/car_product/car_ui_portrait/test/hostsidetests/car/Android.bp -cts/tools/cts-v-host/Android.bp -cts/tests/tests/companion/multidevice/host/Android.bp system/extras/tests/schedtest/Android.bp system/extras/tests/Android.bp -tools/netsim/Android.bp -system/bpf/include/vmlinux/Android.bp
           EOF
           tail -2 device/lenovo/spinel/device.mk
           grep -c "schedtest/Android.bp system/extras/tests/Android.bp" device/lenovo/spinel/device.mk
@@ -221,8 +225,19 @@ jobs:
           sed -i '/libtrustystorageinterface/d' system/core/trusty/storage/lib/Android.bp
           grep -rl libtrustystorageinterface system/core/trusty --include=Android.bp | xargs -r sed -i '/libtrustystorageinterface/d'
           grep -rl 'deqp_glslang_\|deqp_spirv-tools\|deqp_amber' external/deqp --include='*.bp' | xargs -r sed -i '/deqp_glslang_/d; /deqp_spirv-tools/d; /deqp_amber/d'
-          sed -i '/"vmlinux_6_/d; /"vmlinux_h_6_/d' system/bpf/include/vmlinux/Android.bp
-          grep -rl 'vmlinux_h_6_\|vmlinux_6_' system/bpf --include=Android.bp | xargs -r sed -i '/vmlinux_h_6_/d; /vmlinux_6_/d'
+      - name: HYB1 product-config shrink on pruning roots
+        working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
+        run: |
+          set -euo pipefail
+          cat >> device/lenovo/spinel/lineage_spinel.mk <<'EOF'
+          # HYB1 product-config shrink (hybrid: pruning roots + shrunk packages)
+          PRODUCT_PACKAGES := systemimage vendorimage bootimage productimage system_extimage
+          PRODUCT_SOONG_NAMESPACES := $(filter-out %/tests %/test %/host,$(PRODUCT_SOONG_NAMESPACES))
+          EOF
+          tail -4 device/lenovo/spinel/lineage_spinel.mk
+          AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' ')
+          echo "hyb df avail_kb $AVAIL_KB guard threshold 8388608 (8G)"
+          if [ "$AVAIL_KB" -lt 8388608 ]; then echo "DISK GUARD fail-closed free<8G after overlay"; exit 1; fi
       - name: verify run22 overlay additions
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
@@ -491,9 +506,16 @@ jobs:
           : > /tmp/sampler.log || true
           /tmp/sampler.sh &
           SAMPLER_PID=$!
+          source build/envsetup.sh >/dev/null 2>&1
+          lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1
+          for V in TARGET_PRODUCT PRODUCT_PACKAGES PRODUCT_SOONG_NAMESPACES PRODUCT_SOURCE_ROOT_DIRS; do
+            get_build_var $V > /tmp/logs/ab-$V.txt 2>/tmp/logs/ab-$V.err || true
+            echo "hyb dumpvar $V tokens $(wc -w < /tmp/logs/ab-$V.txt) sha256 $(sha256sum /tmp/logs/ab-$V.txt | cut -d' ' -f1)" | tee -a /tmp/logs/ab-metrics.txt
+          done
+          echo "hyb pp_effective: $(cat /tmp/logs/ab-PRODUCT_PACKAGES.txt)" | tee -a /tmp/logs/ab-metrics.txt
           cat > /tmp/prescan.py <<'PYEOF'
           import os, re, sys, json, hashlib, subprocess, collections
-          # G10f full class scan v16 (PP/bootstrap sed-dep + speed, reset34)
+          # G10f full class scan v16 (PP/bootstrap sed-dep + speed, hyb1)
           # v2 (solo reset4). Exit 0 pass, 2 auto-exclude, 1 fail-closed.
           # v2 refinement OBSERVED reset3: 63 allowed-under-negative candidates loaded,
           # only companion errored; Soong undefined reporting is phase/lazy (reset2 hid
@@ -952,14 +974,22 @@ jobs:
           done
           if [ "$PRESCAN_OK" -ne 1 ]; then echo "prescan failed; probe gated off" | tee /tmp/logs/probe-result.txt; kill $SAMPLER_PID 2>/dev/null || true; exit 1; fi
           SECONDS=0
+          ( sleep 30; while true; do LIVE=$(grep -aoE 'live=[0-9]+' /tmp/memstats.log 2>/dev/null | tail -1 | cut -d= -f2); if [ -n "$LIVE" ] && [ "$LIVE" -gt 19327352832 ]; then echo "HEAP GUARD live $LIVE > 18GiB abort probe" | tee /tmp/logs/heap-guard.txt; pkill -f soong_build || true; break; fi; sleep 10; done ) &
+          HEAP_GUARD_PID=$!
           GODEBUG=gctrace=1 m -j4 nothing > /tmp/probe.log 2>&1
           PROBE_EC=$?
+          kill $HEAP_GUARD_PID 2>/dev/null || true
           echo "probe m nothing exit $PROBE_EC seconds $SECONDS" | tee /tmp/logs/probe-result.txt
           tail -40 /tmp/probe.log
           ls -lh out/soong/build.lineage_spinel*.ninja out/combined*.ninja 2>/dev/null | tee /tmp/logs/ninja-list.txt || true
           sha256sum out/soong/build.lineage_spinel*.ninja 2>/dev/null | head > /tmp/logs/ninja-hashes.txt || true
           df -h / | tail -1 | tee /tmp/logs/disk-after-probe.txt
           cp /tmp/probe.log /tmp/logs/ 2>/dev/null || true
+          grep -oE '[A-Za-z0-9_./-]+/Android\.bp' /tmp/probe.log | sort -u > /tmp/logs/opened-bp.txt || true
+          echo "hyb opened_bp_lines $(wc -l < /tmp/logs/opened-bp.txt) undefined_errors $(grep -c 'error:' /tmp/probe.log || true)" | tee /tmp/logs/ab-metrics.txt
+          grep 'error:' /tmp/probe.log | head -60 > /tmp/logs/ab-undefined.txt || true
+          if [ -f out/soong/module-info.json ]; then cp out/soong/module-info.json /tmp/logs/ab-module-info.json; echo "hyb module_info present" >> /tmp/logs/ab-metrics.txt; else echo "hyb module_info ABSENT fallback probe-log+opened-bp" >> /tmp/logs/ab-metrics.txt; fi
+          ls -lh out/soong/*.json 2>/dev/null | tee /tmp/logs/ab-soong-json-list.txt || echo "no soong json" | tee /tmp/logs/ab-soong-json-list.txt
           kill $SAMPLER_PID 2>/dev/null || true
           exit $PROBE_EC
       - name: upload probe checkpoint logs
@@ -975,6 +1005,7 @@ jobs:
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           set +e
+          if ! grep -q 'probe m nothing exit 0' /tmp/logs/probe-result.txt 2>/dev/null; then echo "COMPILE GATE probe not exit0: $(cat /tmp/logs/probe-result.txt 2>/dev/null)"; exit 1; fi
           export BUILD_USERNAME=root
           export BUILD_HOSTNAME=htch-runtime
           AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' ')
