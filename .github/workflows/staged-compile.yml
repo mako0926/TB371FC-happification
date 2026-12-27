@@ -1,6 +1,6 @@
-# G11a staged-compile workflow v24 — solo reset24, Marko full developer
+# G11b staged-compile workflow v25 — solo reset25, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
-# v8 + prescan v5 fuzzer parse/no-auto-exclude fix (reset24),
+# v8 + prescan v5 fuzzer parse/no-auto-exclude fix (reset25),
 # split probe/compile, checkpoint, disk guard, age image capture
 # (recipient PUBLIC key only). Derived from v4 e4c4a3a1.
 # mtime/Kati probe then compile replaces ladder loop.
@@ -192,7 +192,7 @@ jobs:
           free -h; df -h / | tail -1
           ls device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp vendor/lenovo/Android.bp
           sha256sum device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp vendor/lenovo/spinel/spinel-vendor.mk vendor/lenovo/Android.bp
-      - name: G10k exclude CTS requesters + schedtest/license reset24
+      - name: G10k exclude CTS requesters + schedtest/license reset25
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           set -euo pipefail
@@ -214,6 +214,7 @@ jobs:
           sed -i '/CarNotificationLib/d' packages/services/Car/car_product/car_ui_portrait/rro/CarUiPortraitNotificationRRO/Android.bp
           sed -i '/com_android_car_scalableui_flags/d' packages/services/Car/car_product/dewd/rro/CarSystemUIDewdUIRRO/Android.bp
           sed -i '/android.trusty.commservice-rust/d' system/core/trusty/keymint/Android.bp
+          sed -i '/libtrustystorageinterface/d' system/core/trusty/storage/proxy/Android.bp
       - name: verify run22 overlay additions
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
@@ -484,7 +485,7 @@ jobs:
           SAMPLER_PID=$!
           cat > /tmp/prescan.py <<'PYEOF'
           import os, re, sys, json, hashlib, subprocess, collections
-          # G10f full class scan v16 (PP/bootstrap sed-dep + speed, reset24)
+          # G10f full class scan v16 (PP/bootstrap sed-dep + speed, reset25)
           # v2 (solo reset4). Exit 0 pass, 2 auto-exclude, 1 fail-closed.
           # v2 refinement OBSERVED reset3: 63 allowed-under-negative candidates loaded,
           # only companion errored; Soong undefined reporting is phase/lazy (reset2 hid
