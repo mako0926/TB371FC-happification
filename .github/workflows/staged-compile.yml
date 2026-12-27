@@ -1,6 +1,6 @@
-# G10f staged-compile workflow v5 — solo reset4, Marko full developer
+# G10i staged-compile workflow v6 — solo reset6, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
-# Full class scan prescan v2 + companion/DnsResolver file-negatives,
+# v5 + narrow re-include schedtest bp (PRODUCT_PACKAGES, prescan reset5),
 # split probe/compile, checkpoint, disk guard, age image capture
 # (recipient PUBLIC key only). Derived from v4 e4c4a3a1.
 # mtime/Kati probe then compile replaces ladder loop.
@@ -192,16 +192,16 @@ jobs:
           free -h; df -h / | tail -1
           ls device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp vendor/lenovo/Android.bp
           sha256sum device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp vendor/lenovo/spinel/spinel-vendor.mk vendor/lenovo/Android.bp
-      - name: G10f exclude CTS requesters file-pin fix reset4
+      - name: G10i exclude CTS requesters + schedtest re-include reset6
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           set -euo pipefail
           # Candidate A: exclude requesting test modules only, cts roots stay excluded.
           cat >> device/lenovo/spinel/device.mk <<'EOF'
-          PRODUCT_SOURCE_ROOT_DIRS += -packages/services/Car/car_product/car_ui_portrait/test/hostsidetests -cts/tools/cts-v-host/Android.bp -cts/tests/tests/companion/multidevice/host/Android.bp -packages/modules/DnsResolver/tests/Android.bp
+          PRODUCT_SOURCE_ROOT_DIRS += -packages/services/Car/car_product/car_ui_portrait/test/hostsidetests -cts/tools/cts-v-host/Android.bp -cts/tests/tests/companion/multidevice/host/Android.bp -packages/modules/DnsResolver/tests/Android.bp system/extras/tests/schedtest/Android.bp
           EOF
           tail -2 device/lenovo/spinel/device.mk
-          grep -c "companion/multidevice/host/Android.bp -packages/modules/DnsResolver/tests/Android.bp" device/lenovo/spinel/device.mk
+          grep -c "DnsResolver/tests/Android.bp system/extras/tests/schedtest/Android.bp" device/lenovo/spinel/device.mk
       - name: verify run22 overlay additions
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
