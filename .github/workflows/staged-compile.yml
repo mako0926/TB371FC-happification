@@ -174,8 +174,10 @@ jobs:
           PLACEHOLDER_AGE_KEY: ${{ secrets.PLACEHOLDER_AGE_KEY }}
         run: |
           set -euo pipefail
-          sha256sum $GITHUB_WORKSPACE/overlay.tar.gz
-          tar xzf $GITHUB_WORKSPACE/overlay.tar.gz
+          echo "4af64de14ba2cc4f1524ce9fe8ad171974be1661596f6e28d96d12d0f8553dc1  $GITHUB_WORKSPACE/overlay.tar.age" | sha256sum -c -
+          printf %s "$PLACEHOLDER_AGE_KEY" > /tmp/overlay2.key; chmod 600 /tmp/overlay2.key
+          age -d -i /tmp/overlay2.key $GITHUB_WORKSPACE/overlay.tar.age | tar xz
+          rm -f /tmp/overlay2.key
           # G10b: real placeholders replace zero-filled swap. Ciphertext
           # digest pinned; secret env only in this step, after root check.
           curl -fsSL -o /tmp/placeholders.tar.age https://github.com/mako0926/TB371FC-happification/releases/download/placeholder-f2d8019d/placeholders-f2d8019d.tar.age
