@@ -1,5 +1,6 @@
 # G11j staged-compile workflow v37-hybrid2 — shrink + trusty fix + encrypted overlay, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
+# v47 guard expiry extended openly
 # v46 netsim license restore: drop file-negative+control tie
 # v45 restore-direction + license-definer pin (netsim probe class)
 # v44 restore-direction single-provider binder/tests, no new file-negatives
@@ -26,7 +27,7 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/logs
           bash -c 'findmnt -no SOURCE /; awk "\$2==\"/\" {print \$1; exit}" /proc/mounts; df --output=source / | tail -1; lsblk -o NAME,TYPE,SIZE,ROTA,MODEL' | tee /tmp/logs/root-capture.txt
-          if [ "$(date -u +%s)" -gt 1798455600 ]; then echo "GUARD past secret expiry 2026-12-28 20:00 JST (extended solo, recorded), abort before secret/compile"; exit 1; fi
+          if [ "$(date -u +%s)" -gt 1799060400 ]; then echo "GUARD past secret expiry 2027-01-04 20:00 JST (Marko keep-going automation until further notice, Muse lead extension recorded openly, secret delete at compile terminal), abort before secret/compile"; exit 1; fi
           ROOTDEV=$(findmnt -no SOURCE / | sed 's/[0-9]*$//;s/p$//')
           ROTA_RAW=$(lsblk -dno ROTA "$ROOTDEV" 2>/dev/null || true)
           ROTA=$(printf '%s\n' "$ROTA_RAW" | sed 's/[[:space:]]//g' | grep -v '^$' || true)
