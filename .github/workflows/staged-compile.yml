@@ -1,5 +1,6 @@
 # G11j staged-compile workflow v37-hybrid2 — shrink + trusty fix + encrypted overlay, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
+# v65 tradefed-contrib unknown-label sed (definer not in tree) + certificate-only label excluded from sed-dep (prescan loop fix, cert residuals named probe decides; unknown refs 2504 mostly visibility/generated noise, NOT batch-acted)
 # v64 scalar-label closure: sed-dep removes scalar test_config_template/jarjar_rules/team ':name' (Enzo/Juno FIX: certificate fields excluded, semantics; cert residuals named probe decides) + desktop_trusty otatools sed (definer not in tree, unknown-label class) + unknown colon-label visibility
 # v63 label-discovery closure: candidate scan + dep_refs generic colon-label (v62 miss: quoted ':name' != name, trusty file never candidate) + plain known-module in colon fields
 # v61 trusty data-label sed batch data refs + v60 releasetools/vbmeta data-label sed + v59 jetpack data-label sed + v58 kotlinx device_common_data sed-remove (tag census) + v57 v56 + pin junitxml (robolectric defaults) + flip secure_element/aidl negative->pin (generated -V1-java)
@@ -235,6 +236,7 @@ jobs:
           sed -i '/ui_interaction_utils_src_as_txt/d' external/jetpack-camera-app/Android.bp
           sed -i '/trusty_test_vm_elf/d' packages/modules/Virtualization/guest/trusty/test_vm/Android.bp
           sed -i '/desktop_trusty_signing_tool/d' build/make/tools/otatools_package/Android.bp
+          sed -i '/tradefed-contrib/d' tools/tradefederation/core/Android.bp
           sed -i '/com.android.apex.vendor.foo.with_vintf/d' build/make/tools/releasetools/Android.bp
           sed -i '/test_microdroid_vendor_image/d' packages/modules/Virtualization/libs/vbmeta/Android.bp
           sed -i '/cts-install-lib-host/d' system/extras/mtectrl/Android.bp
@@ -897,7 +899,7 @@ jobs:
                   print('SED-DEP team-field candidate', f, 'pred', pred)
               elif (testish(f) or f.startswith('tools/')) and not (set(defined) & set(fuzzers)) and not blockers:
                   _txt=open(f,errors='ignore').read()
-                  _lab=[n for n in pred if ('":'+n+'"') in _txt or (':'+n+'"') in _txt]
+                  _lab=[n for n in pred if (('":'+n+'"') in _txt or (':'+n+'"') in _txt) and not re.search(r'certificate:\s*"(?::|//[^"]*:)?'+re.escape(n)+r'"', _txt)]
                   for n in _lab:
                       sed_dep.append((f, n, ','.join(dict(pairs).get(n, []))))
                   if _lab: print('SED-DEP batch data/label', f, _lab)
@@ -909,7 +911,7 @@ jobs:
                   print('AUTO-EXCLUDE-DISABLED no-new-negatives residual', f, 'pred', pred, 'referencers', len(blockers))
               elif testish(f) or f.startswith('tools/'):
                   _txt=open(f,errors='ignore').read()
-                  _lab=[n for n in pred if ('":'+n+'"') in _txt or (':'+n+'"') in _txt]
+                  _lab=[n for n in pred if (('":'+n+'"') in _txt or (':'+n+'"') in _txt) and not re.search(r'certificate:\s*"(?::|//[^"]*:)?'+re.escape(n)+r'"', _txt)]
                   for n in _lab:
                       sed_dep.append((f, n, ','.join(dict(pairs).get(n, []))))
                   if _lab: print('SED-DEP batch data/label referencers', f, _lab)
