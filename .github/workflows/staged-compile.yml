@@ -1,5 +1,6 @@
 # G11j staged-compile workflow v37-hybrid2 — shrink + trusty fix + encrypted overlay, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
+# v45 restore-direction + license-definer pin (netsim probe class)
 # v44 restore-direction single-provider binder/tests, no new file-negatives
 # v8 + prescan v5 fuzzer parse/no-auto-exclude fix (hyb1),
 # split probe/compile, checkpoint, disk guard, age image capture
@@ -862,6 +863,10 @@ jobs:
                   print('LICENSE-DEFINER protected residual', f, 'pred', pred)
               elif (testish(f) or f.startswith('tools/')) and not (set(defined) & set(fuzzers)) and not blockers:
                   residual_pred.append((f, pred, len(blockers)))
+                  for _n3, _ds3 in pairs:
+                      if _n3.endswith('_license'):
+                          pin_license += _ds3
+                          print('LICENSE restore-pin definer', _ds3, 'for', _n3, 'requester', f)
                   print('AUTO-EXCLUDE-DISABLED no-new-negatives residual', f, 'pred', pred, 'referencers', len(blockers))
               elif testish(f) or f.startswith('tools/'):
                   residual_pred.append((f, pred, len(blockers)))
