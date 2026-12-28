@@ -1,5 +1,6 @@
 # G11j staged-compile workflow v37-hybrid2 — shrink + trusty fix + encrypted overlay, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
+# v62 batch data/label closure: prescan sed-dep colon-label residuals (Enzo/Juno FIX) + extra data fields + label token remover
 # v61 trusty data-label sed batch data refs + v60 releasetools/vbmeta data-label sed + v59 jetpack data-label sed + v58 kotlinx device_common_data sed-remove (tag census) + v57 v56 + pin junitxml (robolectric defaults) + flip secure_element/aidl negative->pin (generated -V1-java)
 # v55 census batch: 357 whole-excludable requester file-negatives + 129 definer pins, fixed-point pred0, replay v51-v54 all 13 edges predicted
 # v54 pin collector/perfetto/cts-runner definers
@@ -632,7 +633,7 @@ jobs:
            'export_whole_static_libs','aidl_libs','cc_libs','java_api_libs','test_libs','host_libs',
            'default_applicable_licenses','applicable_licenses','licenses','team',
           }
-          COLON_FIELDS = {'srcs','data','tool_files','additional_manifests','init_rc','vintf_fragments','java_resources','resources','assets','manifests'}
+          COLON_FIELDS = {'srcs','data','tool_files','additional_manifests','init_rc','vintf_fragments','java_resources','resources','assets','manifests','data_libs','data_bins','data_device_bins','data_device_bins_arm','data_device_bins_arm64','device_common_data','path_device_common','path_device_first','path_host_common','java_data','test_data','data_files'}
           SKIP_VALUES = {'platform','sdk','current','none','core_current','system_current','test_current',
                          'module_current','apex_available:platform','visibility:public','visibility:private'}
           def field_values(txt, fields):
@@ -882,15 +883,25 @@ jobs:
                       sed_dep.append((f, n, ','.join(dict(pairs).get(n, []))))
                   print('SED-DEP team-field candidate', f, 'pred', pred)
               elif (testish(f) or f.startswith('tools/')) and not (set(defined) & set(fuzzers)) and not blockers:
-                  residual_pred.append((f, pred, len(blockers)))
+                  _txt=open(f,errors='ignore').read()
+                  _lab=[n for n in pred if ('":'+n+'"') in _txt or (':'+n+'"') in _txt]
+                  for n in _lab:
+                      sed_dep.append((f, n, ','.join(dict(pairs).get(n, []))))
+                  if _lab: print('SED-DEP batch data/label', f, _lab)
+                  residual_pred.append((f, [n for n in pred if n not in _lab], len(blockers)))
                   for _n3, _ds3 in pairs:
                       if _n3.endswith('_license'):
                           pin_license += _ds3
                           print('LICENSE restore-pin definer', _ds3, 'for', _n3, 'requester', f)
                   print('AUTO-EXCLUDE-DISABLED no-new-negatives residual', f, 'pred', pred, 'referencers', len(blockers))
               elif testish(f) or f.startswith('tools/'):
-                  residual_pred.append((f, pred, len(blockers)))
-                  print('PREDICTED_RESIDUAL test pin with referencers (phase-lazy, probe decides)', f, 'pred', pred, 'referencers', len(blockers), blockers[:6])
+                  _txt=open(f,errors='ignore').read()
+                  _lab=[n for n in pred if ('":'+n+'"') in _txt or (':'+n+'"') in _txt]
+                  for n in _lab:
+                      sed_dep.append((f, n, ','.join(dict(pairs).get(n, []))))
+                  if _lab: print('SED-DEP batch data/label referencers', f, _lab)
+                  residual_pred.append((f, [n for n in pred if n not in _lab], len(blockers)))
+                  print('PREDICTED_RESIDUAL test pin with referencers (phase-lazy, probe decides)', f, 'pred', [n for n in pred if n not in _lab], 'referencers', len(blockers), blockers[:6])
               else:
                   for n in pred:
                       sed_dep.append((f, n, ','.join(dict(pairs).get(n, []))))
@@ -1009,12 +1020,14 @@ jobs:
                 F="$F" N="$N" python3 - <<'PYEOF' | tee -a /tmp/logs/prescan.txt
           import os
           f=os.environ['F']; n=os.environ['N']; s=open(f).read(); tok='"'+n+'"'
+          def _tokmatch(t):
+              return t==tok or t=='":'+n+'"' or (t.startswith('"//') and t.endswith(':'+n+'"'))
           out=[]; i=0; depth=0; removed=0
           while i < len(s):
               if s[i]=='"':
                   j=s.find('"',i+1)
                   if j<0: out.append(s[i:]); break
-                  if s[i:j+1]==tok and depth>=1:
+                  if _tokmatch(s[i:j+1]) and depth>=1:
                       k=j+1
                       while k<len(s) and s[k] in ' \t': k+=1
                       if k<len(s) and s[k]==',':
