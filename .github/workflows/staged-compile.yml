@@ -919,17 +919,17 @@ jobs:
                   fh.write('\n'.join(sorted(set(auto))) + '\n')
               print('PRESCAN AUTO-EXCLUDE', sorted(set(auto)))
               sys.exit(2)
-          if pin_license:
-              with open('/tmp/prescan-pinlicense.txt', 'w') as fh:
-                  fh.write('\n'.join(sorted(set(pin_license))) + '\n')
-              print('PRESCAN PIN-LICENSE', sorted(set(pin_license)))
-              sys.exit(4)
           if sed_dep:
               with open('/tmp/prescan-seddep.txt', 'w') as fh:
                   for f, n in sorted(set(sed_dep)):
                       fh.write(f + '\t' + n + '\n')
               print('PRESCAN SED-DEP', sorted(set(sed_dep)))
               sys.exit(5)
+          if pin_license:
+              with open('/tmp/prescan-pinlicense.txt', 'w') as fh:
+                  fh.write('\n'.join(sorted(set(pin_license))) + '\n')
+              print('PRESCAN PIN-LICENSE', sorted(set(pin_license)))
+              sys.exit(4)
           if fails:
               print('PRESCAN FAIL', fails)
               sys.exit(1)
@@ -1011,31 +1011,57 @@ jobs:
           path: /tmp/logs/
           if-no-files-found: warn
           retention-days: 3
-      - name: G10f compile m -j4
-        timeout-minutes: 270
+      - name: PARTS compile staged images with checkpoints
+        timeout-minutes: 330
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
+        env:
+          CHECKPOINT_AGE_KEY: ${{ secrets.CHECKPOINT_AGE_KEY }}
         run: |
           set +e
-          if ! grep -q 'probe m nothing exit 0' /tmp/logs/probe-result.txt 2>/dev/null; then echo "COMPILE GATE probe not exit0: $(cat /tmp/logs/probe-result.txt 2>/dev/null)"; exit 1; fi
-          export BUILD_USERNAME=root
-          export BUILD_HOSTNAME=htch-runtime
-          AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' ')
-          echo "disk avail_kb $AVAIL_KB before compile; guard threshold 6291456 (estimated selective image set + 2G, UNKNOWN estimate)" | tee /tmp/logs/disk-before-compile.txt
-          if [ "$AVAIL_KB" -lt 6291456 ]; then echo "DISK GUARD fail-closed before compile" | tee /tmp/logs/compile-result.txt; exit 1; fi
-          /tmp/sampler.sh &
-          SAMPLER_PID=$!
+          if ! grep -q 'probe m nothing exit 0' /tmp/logs/probe-result.txt 2>/dev/null; then echo "COMPILE GATE probe not exit0"; exit 1; fi
+          export BUILD_USERNAME=root BUILD_HOSTNAME=htch-runtime
+          RECIPIENT="age1k9jxdlt58nzs3jpcpgjwkxtlgpva0nf0j39vpnyaypt588xydssq38zdhr"
           source build/envsetup.sh >/dev/null 2>&1
           lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1
           unset ALLOW_MISSING_DEPENDENCIES
-          SECONDS=0
-          GODEBUG=gctrace=1 m -j4 > /tmp/compile.log 2>&1
-          EC=$?
-          echo "compile exit $EC seconds $SECONDS" | tee /tmp/logs/compile-result.txt
-          kill $SAMPLER_PID 2>/dev/null || true
-          tail -40 /tmp/compile.log
-          df -h / | tail -1; free -h
-          ls -lh out/target/product/spinel/ 2>/dev/null | head -40 | tee /tmp/logs/product-list.txt || true
-          exit $EC
+          checkpoint() {
+            PART=$1
+            { echo "part $PART"; echo "workflow_sha256 $(sha256sum $GITHUB_WORKSPACE/.github/workflows/staged-compile.yml | cut -d' ' -f1)"; get_build_var PRODUCT_SOURCE_ROOT_DIRS | sha256sum; ls -lh out/target/product/spinel/*.img 2>/dev/null; df -h / | tail -1; } > /tmp/logs/checkpoint-$PART-stamp.txt
+            tar cf - /tmp/logs/checkpoint-$PART-stamp.txt out/soong/build.lineage_spinel*.ninja out/soong/module-info.json out/.ninja_log out/target/product/spinel/*.img 2>/dev/null | age -r "$RECIPIENT" > /tmp/checkpoint-$PART.tar.age
+            split -b 1900M -d /tmp/checkpoint-$PART.tar.age /tmp/checkpoint-$PART.tar.age.
+            ls -lh /tmp/checkpoint-$PART.tar.age* | tee -a /tmp/logs/checkpoints.txt
+          }
+          for PART in systemimage vendorimage productimage system_extimage bootimage; do
+            AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' ')
+            echo "part $PART df avail_kb $AVAIL_KB" | tee -a /tmp/logs/parts.txt
+            if [ "$AVAIL_KB" -lt 8388608 ]; then echo "DISK GUARD fail-closed <8G before $PART"; exit 1; fi
+            /tmp/sampler.sh & SAMPLER_PID=$!
+            SECONDS=0
+            GODEBUG=gctrace=1 m -j4 $PART > /tmp/part-$PART.log 2>&1
+            EC=$?
+            if [ "$EC" -ne 0 ]; then
+              echo "part $PART exit $EC seconds $SECONDS retry -j2 once" | tee -a /tmp/logs/parts.txt
+              tail -30 /tmp/part-$PART.log
+              SECONDS=0
+              GODEBUG=gctrace=1 m -j2 $PART > /tmp/part-$PART-retry.log 2>&1
+              EC=$?
+            fi
+            kill $SAMPLER_PID 2>/dev/null || true
+            echo "part $PART final exit $EC seconds $SECONDS" | tee -a /tmp/logs/parts.txt
+            tail -20 /tmp/part-$PART.log
+            if [ "$EC" -ne 0 ]; then echo "PART FAIL $PART after -j2 retry: parked pruning fallback"; exit $EC; fi
+            checkpoint $PART
+          done
+          echo "compile exit 0 parts complete" | tee /tmp/logs/compile-result.txt
+          ls -lh out/target/product/spinel/ | head -40 | tee /tmp/logs/product-list.txt
+      - name: upload part checkpoints
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: part-checkpoints
+          path: /tmp/checkpoint-*.tar.age*
+          if-no-files-found: warn
+          retention-days: 3
       - name: G10f capture selective images age-encrypted
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
