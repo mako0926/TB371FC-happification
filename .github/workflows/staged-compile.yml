@@ -1,5 +1,6 @@
 # G11j staged-compile workflow v37-hybrid2 — shrink + trusty fix + encrypted overlay, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
+# v68 sample_prebuilt_file sed in apexer/testdata+apexd_testdata (apex prebuilts field prescan-invisible, definer system/apex/tests excluded; v67 prescan PASS probe 1 error)
 # v67 microdroid_gki_kernel_prebuilts sed in Virtualization microdroid (generated GKI prebuilts undefined, 4 refs android15/16 arm64/x86_64; v66 prescan PASS, probe 1 error)
 # v66 microdroid_gki_modules-android15/16 sed in Virtualization initrd (generated GKI modules undefined, prescan-invisible unknown class; v65 prescan PASS cert residuals named, probe 4 errors)
 # v65 tradefed-contrib unknown-label sed (definer not in tree) + certificate-only label excluded from sed-dep (prescan loop fix, cert residuals named probe decides; unknown refs 2504 mostly visibility/generated noise, NOT batch-acted)
@@ -241,6 +242,7 @@ jobs:
           sed -i '/tradefed-contrib/d' tools/tradefederation/core/Android.bp
           sed -i '/microdroid_gki_modules-android1[56]-/d' packages/modules/Virtualization/build/microdroid/initrd/Android.bp
           sed -i '/microdroid_gki_kernel_prebuilts-/d' packages/modules/Virtualization/build/microdroid/Android.bp
+          sed -i '/sample_prebuilt_file/d' system/apex/apexer/testdata/Android.bp system/apex/apexd/apexd_testdata/Android.bp
           sed -i '/com.android.apex.vendor.foo.with_vintf/d' build/make/tools/releasetools/Android.bp
           sed -i '/test_microdroid_vendor_image/d' packages/modules/Virtualization/libs/vbmeta/Android.bp
           sed -i '/cts-install-lib-host/d' system/extras/mtectrl/Android.bp
