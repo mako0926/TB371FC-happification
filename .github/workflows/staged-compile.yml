@@ -1,5 +1,6 @@
 # G11j staged-compile workflow v37-hybrid2 — shrink + trusty fix + encrypted overlay, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
+# v44 restore-direction single-provider binder/tests, no new file-negatives
 # v8 + prescan v5 fuzzer parse/no-auto-exclude fix (hyb1),
 # split probe/compile, checkpoint, disk guard, age image capture
 # (recipient PUBLIC key only). Derived from v4 e4c4a3a1.
@@ -775,6 +776,7 @@ jobs:
           print('all_allowed_candidates_added', added)
           print('candidates allowed-under-negative+tools+testish', len(candidates),
                 'sha256', hashlib.sha256('\n'.join(c[0] for c in candidates).encode()).hexdigest())
+          print('parsed_bp_files', len(bp_files), 'allowed_bp_files', sum(1 for f in bp_files if allowed(f)[0]))
           total_refs = 0; pred_all = []; unk_all = []; cand_info = {}
           for f, w, beaten in candidates:
               defined, refs, defaults, err = dep_refs(f)
@@ -828,6 +830,11 @@ jobs:
           protected_licenses = {n for f, (_d, _p, _u, pairs) in cand_info.items()
                                 if _is_bootstrap(f) for n, _ds in pairs if n.endswith('_license')}
           print('protected_licenses', sorted(protected_licenses))
+          for _f2, (_d2, _p2, _u2, _pairs2) in cand_info.items():
+              for _n2, _ds2 in _pairs2:
+                  for _dfile in _ds2:
+                      rev.setdefault(_dfile, set()).add(_f2)
+          print('referencer_map_files', len(rev))
           for f, (defined, pred, unk, pairs) in sorted(cand_info.items()):
               for u in unk:
                   (unk_gen if GEN_RE.search(u) else unk_other).append((f, u))
@@ -837,7 +844,7 @@ jobs:
               in_pp = sorted(set(defined) & pp_names)
               if in_pp:
                   for n in pred:
-                      sed_dep.append((f, n))
+                      sed_dep.append((f, n, ','.join(dict(pairs).get(n, []))))
                   print('SED-DEP PP candidate', f, in_pp, 'pred', pred)
               elif _is_bootstrap(f):
                   lic = [(n, ds) for n, ds in pairs if n.endswith('_license')]
@@ -848,21 +855,20 @@ jobs:
                       print('BOOTSTRAP protected, pin license defs', f, 'pred', pred, 'pins', lic)
                   else:
                       for n in pred:
-                          sed_dep.append((f, n))
+                          sed_dep.append((f, n, ','.join(dict(pairs).get(n, []))))
                       print('SED-DEP bootstrap candidate', f, 'pred', pred)
               elif set(defined) & protected_licenses:
                   residual_pred.append((f, pred, len(blockers)))
                   print('LICENSE-DEFINER protected residual', f, 'pred', pred)
-              elif (testish(f) or f.startswith('tools/')) and not (set(defined) & set(fuzzers)):
-                  if f not in auto:
-                      auto.append(f)
-                  print('AUTO-EXCLUDE closure test/tools pin', f, 'pred', pred, 'referencers', len(blockers))
+              elif (testish(f) or f.startswith('tools/')) and not (set(defined) & set(fuzzers)) and not blockers:
+                  residual_pred.append((f, pred, len(blockers)))
+                  print('AUTO-EXCLUDE-DISABLED no-new-negatives residual', f, 'pred', pred, 'referencers', len(blockers))
               elif testish(f) or f.startswith('tools/'):
                   residual_pred.append((f, pred, len(blockers)))
                   print('PREDICTED_RESIDUAL test pin with referencers (phase-lazy, probe decides)', f, 'pred', pred, 'referencers', len(blockers), blockers[:6])
               else:
                   for n in pred:
-                      sed_dep.append((f, n))
+                      sed_dep.append((f, n, ','.join(dict(pairs).get(n, []))))
                   print('SED-DEP non-test candidate', f, 'pred', pred)
           print('classification residual_pred_candidates', len(residual_pred),
                 'residual_pred_deps', sum(len(x[1]) for x in residual_pred),
@@ -921,8 +927,8 @@ jobs:
               sys.exit(2)
           if sed_dep:
               with open('/tmp/prescan-seddep.txt', 'w') as fh:
-                  for f, n in sorted(set(sed_dep)):
-                      fh.write(f + '\t' + n + '\n')
+                  for f, n, ds in sorted(set(sed_dep)):
+                      fh.write(f + '\t' + n + '\t' + ds + '\n')
               print('PRESCAN SED-DEP', sorted(set(sed_dep)))
               sys.exit(5)
           if pin_license:
@@ -939,7 +945,8 @@ jobs:
           lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1
           unset ALLOW_MISSING_DEPENDENCIES
           PRESCAN_OK=0
-          for ITER in $(seq 1 8); do
+          PREV_ALLOWED=0
+          for ITER in $(seq 1 16); do
             PSRD="$(get_build_var PRODUCT_SOURCE_ROOT_DIRS 2>/dev/null || true)"
             PRODUCT_PACKAGES="$(get_build_var PRODUCT_PACKAGES 2>/dev/null || true)"
             export PSRD PRODUCT_PACKAGES
@@ -947,6 +954,10 @@ jobs:
             python3 /tmp/prescan.py 2>&1 | tee -a /tmp/logs/prescan.txt
             PEC=${PIPESTATUS[0]}
             echo "prescan iteration $ITER exit $PEC" | tee -a /tmp/logs/prescan.txt
+            CUR_ALLOWED=$(grep -oE 'allowed_bp_files [0-9]+' /tmp/logs/prescan.txt | tail -1 | cut -d' ' -f2)
+            echo "vanishing_check iter $ITER allowed_bp_files $CUR_ALLOWED prev $PREV_ALLOWED" | tee -a /tmp/logs/prescan.txt
+            if [ "$PREV_ALLOWED" -gt 0 ] && [ -n "$CUR_ALLOWED" ] && [ $((PREV_ALLOWED - CUR_ALLOWED)) -gt 50 ]; then echo "VANISHING-FILE INVARIANT ABORT drop $((PREV_ALLOWED-CUR_ALLOWED))" | tee -a /tmp/logs/prescan.txt; break; fi
+            PREV_ALLOWED=${CUR_ALLOWED:-$PREV_ALLOWED}
             if [ "$PEC" -eq 0 ]; then PRESCAN_OK=1; break; fi
             if [ "$PEC" -eq 4 ] && [ -s /tmp/prescan-pinlicense.txt ]; then
               if [ -f /tmp/pinned-seen.txt ] && [ -z "$(comm -23 <(sort -u /tmp/prescan-pinlicense.txt) <(sort -u /tmp/pinned-seen.txt))" ]; then
@@ -968,7 +979,7 @@ jobs:
                 break
               fi
               cat /tmp/prescan-seddep.txt >> /tmp/seddep-seen.txt
-              while IFS=$'\t' read -r F N; do
+              while IFS=$'\t' read -r F N DS; do
                 [ -n "$F" ] || continue
                 F="$F" N="$N" python3 - <<'PYEOF' | tee -a /tmp/logs/prescan.txt
           import os
@@ -995,11 +1006,30 @@ jobs:
           print('sed-dep list-token removed',n,'from',f,'count',removed)
           PYEOF
                 if ! grep -q "sed-dep list-token removed $N from $F count [1-9]" /tmp/logs/prescan.txt; then
-                  echo "PRODUCT_SOURCE_ROOT_DIRS += -$F" >> device/lenovo/spinel/device.mk
-                  echo "sed-dep non-list token, file-negative requester -$F for $N" | tee -a /tmp/logs/prescan.txt
+                  echo "sed-dep non-list token $N in $F definers $DS NO-NEW-NEGATIVE restore-direction" | tee -a /tmp/logs/prescan.txt
+                  for D in $(echo "$DS" | tr ',' ' '); do
+                    if [ "$D" = "frameworks/native/libs/binder/tests/Android.bp" ]; then
+                      if ! grep -qx "$D" /tmp/restored-seen.txt 2>/dev/null; then
+                        echo "PRODUCT_SOURCE_ROOT_DIRS += $D" >> device/lenovo/spinel/device.mk
+                        echo "$D" >> /tmp/restored-seen.txt
+                        echo "RESTORED single-provider definer $D for $N requester $F" | tee -a /tmp/logs/prescan.txt
+                      fi
+                    else
+                      echo "restore deferred (single-provider first) definer $D for $N" | tee -a /tmp/logs/prescan.txt
+                    fi
+                  done
                 fi
+                echo "$F" >> /tmp/edited-bp.txt
               done < /tmp/prescan-seddep.txt
-              rm -f /tmp/prescan-seddep.txt
+              sort -u /tmp/edited-bp.txt > /tmp/edited-bp-u.txt 2>/dev/null || true
+              BPFMT_OK=0; BPFMT_FAIL=0
+              ROOT=$PWD; GO_BIN=$(ls $ROOT/prebuilts/go/linux-x86/bin/go 2>/dev/null || which go || true)
+              while read -r EF; do
+                [ -n "$EF" ] || continue
+                if [ -n "$GO_BIN" ] && (cd $ROOT/build/blueprint && "$GO_BIN" run ./bpfmt -o "$ROOT/$EF" >/dev/null 2>/tmp/bpfmt.err); then BPFMT_OK=$((BPFMT_OK+1)); else BPFMT_FAIL=$((BPFMT_FAIL+1)); echo "bpfmt FAIL $EF $(head -c 200 /tmp/bpfmt.err)" | tee -a /tmp/logs/prescan.txt; fi
+              done < /tmp/edited-bp-u.txt
+              echo "bpfmt iter $ITER pass $BPFMT_OK fail $BPFMT_FAIL edited $(wc -l < /tmp/edited-bp-u.txt)" | tee -a /tmp/logs/prescan.txt
+              rm -f /tmp/prescan-seddep.txt /tmp/edited-bp.txt
               continue
             fi
             if [ "$PEC" -eq 2 ] && [ -s /tmp/prescan-autoexclude.txt ]; then
@@ -1014,7 +1044,7 @@ jobs:
             fi
             break
           done
-          if [ "$PRESCAN_OK" -ne 1 ]; then echo "prescan diagnostic incomplete after 8 iter; probe is complete check, compile gated probe0" | tee -a /tmp/logs/prescan.txt; fi
+          if [ "$PRESCAN_OK" -ne 1 ]; then echo "prescan diagnostic incomplete after 16 iter; probe is complete check, compile gated probe0" | tee -a /tmp/logs/prescan.txt; fi
           SECONDS=0
           ( sleep 30; while true; do LIVE=$(grep -aoE 'live=[0-9]+' /tmp/memstats.log 2>/dev/null | tail -1 | cut -d= -f2); if [ -n "$LIVE" ] && [ "$LIVE" -gt 19327352832 ]; then echo "HEAP GUARD live $LIVE > 18GiB abort probe" | tee /tmp/logs/heap-guard.txt; pkill -f soong_build || true; break; fi; sleep 10; done ) &
           HEAP_GUARD_PID=$!
