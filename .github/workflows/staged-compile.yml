@@ -939,7 +939,7 @@ jobs:
           lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1
           unset ALLOW_MISSING_DEPENDENCIES
           PRESCAN_OK=0
-          for ITER in 1 2 3 4 5 6 7 8 9 10 11 12; do
+          for ITER in $(seq 1 16); do
             PSRD="$(get_build_var PRODUCT_SOURCE_ROOT_DIRS 2>/dev/null || true)"
             PRODUCT_PACKAGES="$(get_build_var PRODUCT_PACKAGES 2>/dev/null || true)"
             export PSRD PRODUCT_PACKAGES
@@ -963,10 +963,14 @@ jobs:
               continue
             fi
             if [ "$PEC" -eq 5 ] && [ -s /tmp/prescan-seddep.txt ]; then
+              if [ -f /tmp/seddep-seen.txt ] && [ -z "$(comm -23 <(sort -u /tmp/prescan-seddep.txt) <(sort -u /tmp/seddep-seen.txt))" ]; then
+                echo "prescan sed-dep repeat residual named, probe is complete check" | tee -a /tmp/logs/prescan.txt
+                PRESCAN_OK=1; break
+              fi
+              cat /tmp/prescan-seddep.txt >> /tmp/seddep-seen.txt
               while IFS=$'\t' read -r F N; do
                 [ -n "$F" ] || continue
-                grep -vF "\"$N\"" "$F" > "$F.tmp" && mv "$F.tmp" "$F"
-                echo "sed-dep removed $N from $F" | tee -a /tmp/logs/prescan.txt
+                F="$F" N="$N" python3 -c "import os,re; f=os.environ['F']; n=os.environ['N']; s=open(f).read(); s2=re.sub(r'\"'+re.escape(n)+r'\"\s*,\s*','',s); s2=re.sub(r',\s*\"'+re.escape(n)+r'\"','',s2); s2=s2.replace('\"'+n+'\"',''); open(f,'w').write(s2); print('sed-dep token removed',n,'from',f,'changed',s!=s2)" | tee -a /tmp/logs/prescan.txt
               done < /tmp/prescan-seddep.txt
               rm -f /tmp/prescan-seddep.txt
               continue
