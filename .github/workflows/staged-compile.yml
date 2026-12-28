@@ -1,5 +1,6 @@
 # G11j staged-compile workflow v37-hybrid2 — shrink + trusty fix + encrypted overlay, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
+# v64 scalar-label closure: sed-dep removes scalar test_config_template/jarjar_rules/team ':name' (Enzo/Juno FIX: certificate fields excluded, semantics; cert residuals named probe decides) + desktop_trusty otatools sed (definer not in tree, unknown-label class) + unknown colon-label visibility
 # v63 label-discovery closure: candidate scan + dep_refs generic colon-label (v62 miss: quoted ':name' != name, trusty file never candidate) + plain known-module in colon fields
 # v61 trusty data-label sed batch data refs + v60 releasetools/vbmeta data-label sed + v59 jetpack data-label sed + v58 kotlinx device_common_data sed-remove (tag census) + v57 v56 + pin junitxml (robolectric defaults) + flip secure_element/aidl negative->pin (generated -V1-java)
 # v55 census batch: 357 whole-excludable requester file-negatives + 129 definer pins, fixed-point pred0, replay v51-v54 all 13 edges predicted
@@ -233,6 +234,7 @@ jobs:
           sed -i '/device_common_data.*cts-dalvik-device-test-runner/d' external/kotlinx.serialization/Android.bp
           sed -i '/ui_interaction_utils_src_as_txt/d' external/jetpack-camera-app/Android.bp
           sed -i '/trusty_test_vm_elf/d' packages/modules/Virtualization/guest/trusty/test_vm/Android.bp
+          sed -i '/desktop_trusty_signing_tool/d' build/make/tools/otatools_package/Android.bp
           sed -i '/com.android.apex.vendor.foo.with_vintf/d' build/make/tools/releasetools/Android.bp
           sed -i '/test_microdroid_vendor_image/d' packages/modules/Virtualization/libs/vbmeta/Android.bp
           sed -i '/cts-install-lib-host/d' system/extras/mtectrl/Android.bp
@@ -964,6 +966,8 @@ jobs:
           if kati_pred:
               fails.append('LOCAL_REQUIRED_MODULES defined only under excluded trees: %s' % (kati_pred[:10],))
           print('UNKNOWN residual: mutator-generated/namespace-alias/product-variable/soong_config-generated modules invisible to text scan; m nothing probe is complete check')
+          _unk_mod=[(f,u) for f,u in unk_all if re.fullmatch(r'[A-Za-z0-9_.\-]+', u or '')]
+          print('unknown_module_like_refs', len(_unk_mod), sorted(set(_unk_mod))[:80])
           print('summary candidates', len(candidates), 'dep_refs', total_refs,
                 'predicted_undefined', len(pred_all), pred_all,
                 'unknown', len(unk_all), unk_all, 'auto_exclude', auto, 'fails', fails)
@@ -1055,9 +1059,9 @@ jobs:
           print('sed-dep list-token removed',n,'from',f,'count',removed)
           PYEOF
                 if ! grep -q "sed-dep list-token removed $N from $F count [1-9]" /tmp/logs/prescan.txt; then
-                  F="$F" N="$N" python3 -c "import os,re; f=os.environ['F']; n=os.environ['N']; s=open(f).read(); s2,c=re.subn(r'(?m)^[ \t]*team:\s*\x22'+re.escape(n)+r'\x22,?\n','',s); open(f,'w').write(s2) if c else None; print('sed-dep team-field removed',n,'from',f,'count',c)" | tee -a /tmp/logs/prescan.txt
+                  F="$F" N="$N" python3 -c "import os,re; f=os.environ['F']; n=os.environ['N']; s=open(f).read(); s2,c=re.subn(r'(?m)^[ \t]*(?:test_config_template|jarjar_rules|team):\s*\x22(?::|//[^\x22]*:)?'+re.escape(n)+r'\x22,?[ \t]*(//[^\n]*)?\n','',s); open(f,'w').write(s2) if c else None; print('sed-dep scalar-field removed',n,'from',f,'count',c)" | tee -a /tmp/logs/prescan.txt
                 fi
-                if ! grep -qE "sed-dep (list-token|team-field) removed $N from $F count [1-9]" /tmp/logs/prescan.txt; then
+                if ! grep -qE "sed-dep (list-token|scalar-field) removed $N from $F count [1-9]" /tmp/logs/prescan.txt; then
                   echo "sed-dep non-list token $N in $F definers $DS NO-NEW-NEGATIVE restore-direction" | tee -a /tmp/logs/prescan.txt
                   for D in $(echo "$DS" | tr ',' ' '); do
                     if [ "$D" = "frameworks/native/libs/binder/tests/Android.bp" ]; then
