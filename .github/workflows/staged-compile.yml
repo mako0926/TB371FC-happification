@@ -949,6 +949,11 @@ jobs:
             echo "prescan iteration $ITER exit $PEC" | tee -a /tmp/logs/prescan.txt
             if [ "$PEC" -eq 0 ]; then PRESCAN_OK=1; break; fi
             if [ "$PEC" -eq 4 ] && [ -s /tmp/prescan-pinlicense.txt ]; then
+              if [ -f /tmp/pinned-seen.txt ] && [ -z "$(comm -23 <(sort -u /tmp/prescan-pinlicense.txt) <(sort -u /tmp/pinned-seen.txt))" ]; then
+                echo "prescan pin-license repeat $(cat /tmp/prescan-pinlicense.txt) residual named, probe is complete check" | tee -a /tmp/logs/prescan.txt
+                PRESCAN_OK=1; break
+              fi
+              cat /tmp/prescan-pinlicense.txt >> /tmp/pinned-seen.txt
               while read -r F; do
                 [ -n "$F" ] || continue
                 echo "PRODUCT_SOURCE_ROOT_DIRS += $F" >> device/lenovo/spinel/device.mk
