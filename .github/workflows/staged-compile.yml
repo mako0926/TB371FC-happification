@@ -1,5 +1,6 @@
 # G11j staged-compile workflow v37-hybrid2 — shrink + trusty fix + encrypted overlay, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
+# v52 pin cts util-axt definer
 # v51 rootcanal proto+rust definers
 # v50 rootcanal pins in actual PSRD line (v49 comment bug owned)
 # v49 restore rootcanal definers for netsim
@@ -216,7 +217,7 @@ jobs:
           # reset5 prescan predicted schedtest disallowed-only under excluded
           # tests tree, reset6 narrow re-include product-needed; license pin reset7.
           # Do NOT flip to negatives (Grok flag checked 2026-12-28).
-          PRODUCT_SOURCE_ROOT_DIRS += -packages/services/Car/car_product/car_ui_portrait/test/hostsidetests/car/Android.bp -cts/tools/cts-v-host/Android.bp -cts/tests/tests/companion/multidevice/host/Android.bp system/extras/tests/schedtest/Android.bp system/extras/tests/Android.bp tools/rootcanal/Android.bp tools/rootcanal/hal/Android.bp tools/rootcanal/proto/Android.bp tools/rootcanal/rust/Android.bp -system/bpf/include/vmlinux/Android.bp -packages/modules/Virtualization/guest/trusty/test_vm/vm/Android.bp -packages/modules/Virtualization/guest/trusty/test_vm_os/vm/Android.bp
+          PRODUCT_SOURCE_ROOT_DIRS += -packages/services/Car/car_product/car_ui_portrait/test/hostsidetests/car/Android.bp -cts/tools/cts-v-host/Android.bp -cts/tests/tests/companion/multidevice/host/Android.bp system/extras/tests/schedtest/Android.bp system/extras/tests/Android.bp tools/rootcanal/Android.bp tools/rootcanal/hal/Android.bp tools/rootcanal/proto/Android.bp tools/rootcanal/rust/Android.bp cts/common/device-side/util-axt/Android.bp -system/bpf/include/vmlinux/Android.bp -packages/modules/Virtualization/guest/trusty/test_vm/vm/Android.bp -packages/modules/Virtualization/guest/trusty/test_vm_os/vm/Android.bp
           EOF
           tail -2 device/lenovo/spinel/device.mk
           grep -c "schedtest/Android.bp system/extras/tests/Android.bp" device/lenovo/spinel/device.mk
