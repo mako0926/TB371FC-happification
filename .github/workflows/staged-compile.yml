@@ -964,15 +964,41 @@ jobs:
             fi
             if [ "$PEC" -eq 5 ] && [ -s /tmp/prescan-seddep.txt ]; then
               if [ -f /tmp/seddep-seen.txt ] && [ -z "$(comm -23 <(sort -u /tmp/prescan-seddep.txt) <(sort -u /tmp/seddep-seen.txt))" ]; then
-                echo "prescan sed-dep repeat exit5 diagnostic-only, gate FAIL" | tee -a /tmp/logs/prescan.txt
+                echo "prescan sed-dep repeat exit5 diagnostic-only gate FAIL" | tee -a /tmp/logs/prescan.txt
                 break
               fi
               cat /tmp/prescan-seddep.txt >> /tmp/seddep-seen.txt
-              cut -f1 /tmp/prescan-seddep.txt | sort -u | while read -r F; do
+              while IFS=$'\t' read -r F N; do
                 [ -n "$F" ] || continue
-                echo "PRODUCT_SOURCE_ROOT_DIRS += -$F" >> device/lenovo/spinel/device.mk
-                echo "sed-dep file-negative-all requester -$F v41" | tee -a /tmp/logs/prescan.txt
-              done
+                F="$F" N="$N" python3 - <<'PYEOF' | tee -a /tmp/logs/prescan.txt
+          import os
+          f=os.environ['F']; n=os.environ['N']; s=open(f).read(); tok='"'+n+'"'
+          out=[]; i=0; depth=0; removed=0
+          while i < len(s):
+              if s[i]=='"':
+                  j=s.find('"',i+1)
+                  if j<0: out.append(s[i:]); break
+                  if s[i:j+1]==tok and depth>=1:
+                      k=j+1
+                      while k<len(s) and s[k] in ' \t': k+=1
+                      if k<len(s) and s[k]==',':
+                          i=k+1
+                          while i<len(s) and s[i] in ' \t\n': i+=1
+                      else:
+                          i=j+1
+                      removed+=1; continue
+                  out.append(s[i:j+1]); i=j+1; continue
+              if s[i]=='[': depth+=1
+              elif s[i]==']': depth=max(0,depth-1)
+              out.append(s[i]); i+=1
+          if removed: open(f,'w').write(''.join(out))
+          print('sed-dep list-token removed',n,'from',f,'count',removed)
+          PYEOF
+                if ! grep -q "sed-dep list-token removed $N from $F count [1-9]" /tmp/logs/prescan.txt; then
+                  echo "PRODUCT_SOURCE_ROOT_DIRS += -$F" >> device/lenovo/spinel/device.mk
+                  echo "sed-dep non-list token, file-negative requester -$F for $N" | tee -a /tmp/logs/prescan.txt
+                fi
+              done < /tmp/prescan-seddep.txt
               rm -f /tmp/prescan-seddep.txt
               continue
             fi
