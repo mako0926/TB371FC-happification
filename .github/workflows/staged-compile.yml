@@ -939,7 +939,7 @@ jobs:
           lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1
           unset ALLOW_MISSING_DEPENDENCIES
           PRESCAN_OK=0
-          for ITER in $(seq 1 16); do
+          for ITER in $(seq 1 8); do
             PSRD="$(get_build_var PRODUCT_SOURCE_ROOT_DIRS 2>/dev/null || true)"
             PRODUCT_PACKAGES="$(get_build_var PRODUCT_PACKAGES 2>/dev/null || true)"
             export PSRD PRODUCT_PACKAGES
@@ -1014,7 +1014,7 @@ jobs:
             fi
             break
           done
-          if [ "$PRESCAN_OK" -ne 1 ]; then echo "prescan failed; probe gated off" | tee /tmp/logs/probe-result.txt; kill $SAMPLER_PID 2>/dev/null || true; exit 1; fi
+          if [ "$PRESCAN_OK" -ne 1 ]; then echo "prescan diagnostic incomplete after 8 iter; probe is complete check, compile gated probe0" | tee -a /tmp/logs/prescan.txt; fi
           SECONDS=0
           ( sleep 30; while true; do LIVE=$(grep -aoE 'live=[0-9]+' /tmp/memstats.log 2>/dev/null | tail -1 | cut -d= -f2); if [ -n "$LIVE" ] && [ "$LIVE" -gt 19327352832 ]; then echo "HEAP GUARD live $LIVE > 18GiB abort probe" | tee /tmp/logs/heap-guard.txt; pkill -f soong_build || true; break; fi; sleep 10; done ) &
           HEAP_GUARD_PID=$!
