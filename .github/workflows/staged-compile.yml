@@ -1,5 +1,6 @@
 # G11j staged-compile workflow v37-hybrid2 — shrink + trusty fix + encrypted overlay, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
+# v87 dispatch 2026-12-29: v86 run130 probe exit0 1731s PP1366 heap17.16GiB, freeing .repo/emulator/misc/gcc/abi-dumps 11->19G, DISK GUARD <25G compile not attempted. v87 extra free sdk/module_sdk/remoteexecution-client/cmdline-tools/gradle-plugin/bazel (~10.2G du-measured) target ~29G, gate/abort unchanged, split restore next if missing-file/disk fail.
 # v86 A dispatch 2026-12-29: df-vs-ninja sampler, slim logs only no out/system.img checkpoint, boot excluded, BPF boot gate. Base v82: v81 run125 probe exit0 1636s opened758 pp_tokens0 VERIFIED hollow-image risk (Claude BLOCK adopted); remove HYB1 override block entirely restoring real PRODUCT_PACKAGES (~1368 pruning) + namespaces; compile -j2 first (not -j4), NINJA_HIGHMEM_NUM_JOBS=1, df/mem log per part, skip bootimage for DSU, freeze gates before system compile. BPF: DSU boots existing kernel, legacy NetBpfLoad decision before systemimage.
 # v81 solo mechanical: v80 run123 prescan PASS probe1591s opened758 live17.47GiB assemble_cvd gone, Kati main.mk:1074 PRODUCT_PACKAGES non-existent image pseudo-modules boot/product/system_ext/system/vendorimage; class scan only those five in one HYB1 line, compile parts targets images directly (toybox+5 images), remove names leaving PRODUCT_PACKAGES empty (shrink retained, no bypass). Hybrid judgment consults only.
 # v80 solo mechanical: v79 run122 Soong 100% singleton guard worked heap18.47 survived, Kati HOST assemble_cvd required 7 missing (bootloader_crosvm/qemu aarch64/x86_64, cvd_avb_pubkey_rsa2048/4096, extract-ikconfig; definers in cuttlefish/build excluded/not opened); class scan assemble_cvd refs only build/Android.bp cvd_host_tools deps (not opened) + start/Android.bp required assemble_cvd; exclude requesters assemble_cvd+start file-negatives, no BUILD_BROKEN bypass. Hybrid consults judgment gates only.
@@ -1179,7 +1180,7 @@ jobs:
           }
           PP=$(wc -w < /tmp/logs/ab-PRODUCT_PACKAGES.txt); echo "pp_tokens $PP" | tee -a /tmp/logs/parts.txt; if [ "$PP" -lt 1000 ]; then echo "PP GUARD fail-closed <1000"; exit 1; fi
           df -h / | tee -a /tmp/logs/parts.txt; du -sh .repo prebuilts out 2>/dev/null | tee -a /tmp/logs/parts.txt; du -sh prebuilts/* 2>/dev/null | sort -h | tail -20 | tee -a /tmp/logs/parts.txt
-          rm -rf .repo prebuilts/emulator prebuilts/misc prebuilts/gcc prebuilts/abi-dumps
+          rm -rf .repo prebuilts/emulator prebuilts/misc prebuilts/gcc prebuilts/abi-dumps prebuilts/sdk prebuilts/module_sdk prebuilts/remoteexecution-client prebuilts/cmdline-tools prebuilts/gradle-plugin prebuilts/bazel
           df -h / | tee -a /tmp/logs/parts.txt
           AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' '); if [ "$AVAIL_KB" -lt 26214400 ]; then echo "DISK GUARD fail-closed free<25G before systemimage avail_kb $AVAIL_KB"; exit 1; fi
           for PART in systemimage; do # v85 disk-first systemimage-only compile test; BPF boot gate, no boot claim
