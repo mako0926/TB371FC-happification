@@ -286,12 +286,10 @@ jobs:
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           set -euo pipefail
-          cat >> device/lenovo/spinel/lineage_spinel.mk <<'EOF'
-          # v83: real PP 1368 verified v82, only 2 nonexistent recovery modules (definers excluded)
-          PRODUCT_PACKAGES := $(filter-out android.hardware.boot@1.1-impl-qti.recovery bootctrl.kona.recovery,$(PRODUCT_PACKAGES))
-          EOF
-          echo "v83 real PP restored minus 2 nonexistent recovery modules"
-          tail -4 device/lenovo/spinel/lineage_spinel.mk
+          # v84: v83 filter-out in lineage_spinel.mk ineffective (product inheritance merges device.mk PP after); delete at source device.mk lines 319-320 class
+          sed -i '/android.hardware.boot@1.1-impl-qti.recovery/d; /bootctrl.kona.recovery/d' device/lenovo/spinel/device.mk
+          ! grep -E 'boot@1.1-impl-qti.recovery|bootctrl.kona.recovery' device/lenovo/spinel/device.mk
+          echo "v84 real PP minus 2 nonexistent recovery modules at source"
           AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' ')
           echo "hyb df avail_kb $AVAIL_KB guard threshold 8388608 (8G)"
           if [ "$AVAIL_KB" -lt 8388608 ]; then echo "DISK GUARD fail-closed free<8G after overlay"; exit 1; fi
