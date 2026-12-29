@@ -1,5 +1,6 @@
 # G11j staged-compile workflow v37-hybrid2 — shrink + trusty fix + encrypted overlay, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
+# v94 dispatch 2026-12-30 mitigation-only after v93 run142 runner lost communication during step18 probe (~46-51min in step vs typical ~29min probe, artifacts empty, probe UNKNOWN, baseline NOT re-proven; runs139-141 GUARD aborts). Grok mitigate/verify first + Enzo FIX mitigation certificate + Juno FIX BLOCK unchanged, unmerged. Baseline restore-all/no in-tree prebuilts deletions UNCHANGED, gate15 abort8 systemimage -j2 unchanged. Mitigation: 60s HEARTBEAT streamed to step stdout + /tmp/logs/heartbeat.txt (df/free/load/pressure/soong-or-ninja RSS+swap/log bytes+stall_s/memstats live/log tail) in probe+PARTS steps, probe timeout budget 3000s, compile timeout budget 16200s, abort-cause capture /tmp/logs/abort-cause.txt (sampler guard/probe timeout/compile timeout) surfaced by heartbeat+package-logs. No stall-kill (false-kill risk), no deletion change. Timeout wraps bash -c source envsetup+lunch because m is a shell function (timeout m exits 127, verified locally).
 # v93 dispatch 2026-12-30 baseline restore: v92 run138 probe exit1 115s sole undefined metalava-gradle-plugin-deps because deletions rm prebuilts/gradle-plugin (4th deletion-provider instance sdk/ddmlib/license/lint/metalava). Marko: baseline every run Soong/Kati 100%, stop breaking build, Grok after every run then cross Enzo/Juno, deletions consult first. Fix: NO in-tree prebuilts deletions before probe at all - restore gradle-plugin and ALL provider deletions (keep emulator/gcc/abi-dumps/remoteexecution-client/bazel/rust darwin+windows/build-tools darwin, whole prebuilts/misc incl all common, sdk/module_sdk/cmdline-tools); only outside-tree cleanup + .repo removal; gate15 abort8 systemimage -j2 unchanged. Local du restored ~12.8G vs 40G free v92, expect ~27G free, gate15 still expected pass (unproven until run).
 # v92 dispatch 2026-12-30: v91 run137 probe exit1 118s sole undefined lint_api (tools/lint_checks/common AndroidCommonLint) because deletions rm prebuilts/cmdline-tools removed provider prebuilts/cmdline-tools/Android.bp:34 (also lint/lint_tests/resourceshrinker/profgen). Class scan deletion targets: emulator/gcc/bazel/rust-darwin+windows/build-tools-darwin no Android.bp (maxdepth3); abi-dumps vndk_abi_dump_zip, remoteexecution rewrapper, gradle-plugin intellij-core/metalava-gradle-plugin-deps defined but no probe error = not referenced by opened set. Fix: keep prebuilts/cmdline-tools whole (155M local du vs 40G free), remove only that token from rm list, rest unchanged. Consults Grok/Enzo/Juno done per Marko, no blind deletion.
 # v91 dispatch 2026-12-30: v90 run135 probe exit1 69s sole undefined prebuilts_misc_license x5 (jacoco x3/json/atf) because v90 misc deletion removed prebuilts/misc/Android.bp license provider; class scan kept misc/common: only jacoco/json/atf use prebuilts_misc_license, others own licenses, no src refs to deleted misc subdirs, prescan missing_from_tree only pre-existing cas. v91 preserve misc/Android.bp + its 3 license_text files (darwin-x86/yasm/COPYING, darwin-x86_64/sdl2/include/SDL2/NOTICE, linux-x86/yasm/COPYING) via stash/restore around deletions, rest unchanged gate15 abort8 systemimage -j2. Disk after v90 probe 40G free, gate/compile untested.
@@ -504,7 +505,7 @@ jobs:
             stat -c '%y %s %n' build/soong/cmd/soong_build/main.go
             grep -nE 'SetMemoryLimit|SetGCPercent' build/soong/cmd/soong_build/main.go
           } | tee -a /tmp/patch-files.txt
-      - name: v93 baseline no in-tree prebuilts deletions restore all providers clang evidence only
+      - name: v94 baseline no in-tree prebuilts deletions restore all providers clang evidence only
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           df -h / | tee /tmp/logs/pre-probe-deletions.txt
@@ -513,12 +514,12 @@ jobs:
           du -sh prebuilts/clang/host/linux-x86/* 2>/dev/null | sort -h | tee -a /tmp/logs/pre-probe-deletions.txt || true
           for d in prebuilts/clang/host/linux-x86/clang-*; do [ -d "$d" ] || continue; v=$(basename "$d"); echo "clang_ref $v $(grep -rl "$v" build/make build/soong prebuilts/clang/Android.bp 2>/dev/null | head -3 | tr '\n' ',')" | tee -a /tmp/logs/pre-probe-deletions.txt; done
           rm -rf .repo
-          # v93: NO in-tree prebuilts deletions. Verify providers present fail-closed.
+          # v94: NO in-tree prebuilts deletions. Verify providers present fail-closed.
           ls -l prebuilts/gradle-plugin/Android.bp prebuilts/cmdline-tools/Android.bp prebuilts/misc/Android.bp prebuilts/misc/common/ddmlib/Android.bp | tee -a /tmp/logs/pre-probe-deletions.txt
           grep -n 'metalava-gradle-plugin-deps' prebuilts/gradle-plugin/Android.bp | tee -a /tmp/logs/pre-probe-deletions.txt
           du -sh prebuilts/misc prebuilts/gradle-plugin prebuilts/abi-dumps prebuilts/remoteexecution-client prebuilts/gcc prebuilts/bazel prebuilts/rust/darwin-x86 prebuilts/rust/windows-x86 prebuilts/build-tools/darwin-x86 2>/dev/null | tee -a /tmp/logs/pre-probe-deletions.txt || true
           ls prebuilts/misc/common | tee -a /tmp/logs/pre-probe-deletions.txt
-          echo "after v93 baseline step (no in-tree prebuilts deletions, all providers kept)"; df -h / | tee -a /tmp/logs/pre-probe-deletions.txt
+          echo "after v94 baseline step (no in-tree prebuilts deletions, all providers kept)"; df -h / | tee -a /tmp/logs/pre-probe-deletions.txt
       - name: G10f prescan full class scan then probe m nothing
         timeout-minutes: 90
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
@@ -569,6 +570,7 @@ jobs:
             if [ "$DISK_STREAK" -ge 2 ]; then GUARD_REASON="disk avail under 8GiB twice"; fi
             if [ -n "$GUARD_REASON" ]; then
               echo "SURVIVAL GUARD: $GUARD_REASON"
+              echo "abort_cause sampler_guard reason=$GUARD_REASON ts=$(date -u +%FT%TZ) avail_kb=$AVAIL_KB memavail_kb=$MEMAVAIL_KB swapfree_kb=$SWAPFREE_KB pressure_full_avg10=$PRESSURE_FULL10" > /tmp/logs/abort-cause.txt
               du -sh out out/soong out/target 2>/dev/null || true
               df -h / | tail -1 || true
               TARGET="$PID"
@@ -589,6 +591,46 @@ jobs:
           : > /tmp/sampler.log || true
           /tmp/sampler.sh &
           SAMPLER_PID=$!
+          cat > /tmp/heartbeat.sh <<'HBEOF'
+          #!/bin/bash
+          set +e
+          trap 'exit 0' TERM INT
+          HB_START=$(date +%s); HB_LAST_SIZE=-1; HB_LAST_CHANGE=$HB_START
+          while true; do
+            HB_NOW=$(date +%s); HB_ELAPSED=$((HB_NOW-HB_START))
+            HB_AVAIL_KB=$(df --output=avail / 2>/dev/null | tail -1 | tr -d ' ')
+            HB_MEMAVAIL_KB=$(awk '/^MemAvailable:/{print $2}' /proc/meminfo 2>/dev/null)
+            HB_SWAPFREE_KB=$(awk '/^SwapFree:/{print $2}' /proc/meminfo 2>/dev/null)
+            HB_LOAD=$(cut -d' ' -f1-3 /proc/loadavg 2>/dev/null)
+            HB_PRESSURE=$(awk '/^full/{for(i=1;i<=NF;i++) if($i ~ /^avg10=/){sub("avg10=","",$i); print $i}}' /proc/pressure/memory 2>/dev/null)
+            HB_PID=$(pgrep -x soong_build 2>/dev/null | head -1)
+            [ -z "$HB_PID" ] && HB_PID=$(pgrep -x ninja 2>/dev/null | head -1)
+            HB_RSS=""; HB_VMSWAP=""
+            if [ -n "$HB_PID" ] && [ -r "/proc/$HB_PID/status" ]; then
+              HB_RSS=$(awk '/^VmRSS:/{print $2}' "/proc/$HB_PID/status" 2>/dev/null)
+              HB_VMSWAP=$(awk '/^VmSwap:/{print $2}' "/proc/$HB_PID/status" 2>/dev/null)
+            fi
+            HB_LOG=$(ls -t /tmp/part-*.log /tmp/probe.log 2>/dev/null | head -1)
+            HB_SIZE=0; [ -n "$HB_LOG" ] && HB_SIZE=$(stat -c%s "$HB_LOG" 2>/dev/null || echo 0)
+            if [ "$HB_SIZE" != "$HB_LAST_SIZE" ]; then HB_LAST_SIZE=$HB_SIZE; HB_LAST_CHANGE=$HB_NOW; fi
+            HB_STALL=$((HB_NOW-HB_LAST_CHANGE))
+            HB_LIVE=$(grep -aoE 'live=[0-9]+' /tmp/memstats.log 2>/dev/null | tail -1)
+            HB_TAIL=""; [ -n "$HB_LOG" ] && HB_TAIL=$(tail -1 "$HB_LOG" 2>/dev/null | cut -c1-160)
+            HB_LINE="HEARTBEAT $(date -u +%FT%TZ) elapsed_s=$HB_ELAPSED avail_kb=$HB_AVAIL_KB memavail_kb=$HB_MEMAVAIL_KB swapfree_kb=$HB_SWAPFREE_KB load=$HB_LOAD pressure_full_avg10=$HB_PRESSURE pid=$HB_PID rss_kb=$HB_RSS vmswap_kb=$HB_VMSWAP log=$HB_LOG log_bytes=$HB_SIZE stall_s=$HB_STALL $HB_LIVE tail=$HB_TAIL"
+            echo "$HB_LINE"
+            echo "$HB_LINE" >> /tmp/logs/heartbeat.txt
+            if [ -s /tmp/logs/abort-cause.txt ]; then echo "HEARTBEAT abort_cause: $(cat /tmp/logs/abort-cause.txt)"; fi
+            if [ -n "$HB_AVAIL_KB" ] && [ "$HB_AVAIL_KB" -lt 8388608 ]; then echo "::warning::HEARTBEAT disk avail under 8GiB avail_kb=$HB_AVAIL_KB"; fi
+            if [ -n "$HB_MEMAVAIL_KB" ] && [ "$HB_MEMAVAIL_KB" -lt 524288 ]; then echo "::warning::HEARTBEAT MemAvailable under 512MiB memavail_kb=$HB_MEMAVAIL_KB"; fi
+            sleep 60
+          done
+          HBEOF
+          chmod +x /tmp/heartbeat.sh
+          : > /tmp/logs/heartbeat.txt || true
+          /tmp/heartbeat.sh &
+          HEARTBEAT_PID=$!
+          trap 'kill $HEARTBEAT_PID $SAMPLER_PID 2>/dev/null || true' EXIT
+          echo "heartbeat pid $HEARTBEAT_PID interval_s=60 probe_timeout_budget_s=3000 compile_timeout_budget_s=16200"
           source build/envsetup.sh >/dev/null 2>&1
           lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1
           for V in TARGET_PRODUCT PRODUCT_PACKAGES PRODUCT_SOONG_NAMESPACES PRODUCT_SOURCE_ROOT_DIRS; do
@@ -1159,10 +1201,12 @@ jobs:
           SECONDS=0
           ( sleep 30; while true; do LIVE=$(grep -aoE 'live=[0-9]+' /tmp/memstats.log 2>/dev/null | tail -1 | cut -d= -f2); if [ -n "$LIVE" ] && [ "$LIVE" -gt 19327352832 ]; then echo "HEAP GUARD live $LIVE > 18GiB abort probe" | tee /tmp/logs/heap-guard.txt; pkill -f soong_build || true; break; fi; sleep 10; done ) &
           HEAP_GUARD_PID=$!
-          GODEBUG=gctrace=1 m -j4 nothing > /tmp/probe.log 2>&1
+          echo "probe start $(date -u +%FT%TZ) timeout_budget_s=3000"
+          GODEBUG=gctrace=1 timeout -k 60s 3000s bash -c 'source build/envsetup.sh >/dev/null 2>&1; lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1; m -j4 nothing' > /tmp/probe.log 2>&1
           PROBE_EC=$?
+          if [ "$PROBE_EC" -eq 124 ] || [ "$PROBE_EC" -eq 137 ]; then echo "abort_cause probe_timeout budget_s=3000 exit=$PROBE_EC ts=$(date -u +%FT%TZ)" > /tmp/logs/abort-cause.txt; echo "::error::probe timeout budget 3000s exceeded exit $PROBE_EC"; fi
           kill $HEAP_GUARD_PID 2>/dev/null || true
-          echo "probe m nothing exit $PROBE_EC seconds $SECONDS" | tee /tmp/logs/probe-result.txt
+          echo "probe m nothing exit $PROBE_EC seconds $SECONDS timeout_budget_s=3000" | tee /tmp/logs/probe-result.txt
           tail -40 /tmp/probe.log
           ls -lh out/soong/build.lineage_spinel*.ninja out/combined*.ninja 2>/dev/null | tee /tmp/logs/ninja-list.txt || true
           sha256sum out/soong/build.lineage_spinel*.ninja 2>/dev/null | head > /tmp/logs/ninja-hashes.txt || true
@@ -1173,7 +1217,7 @@ jobs:
           grep 'error:' /tmp/probe.log | head -60 > /tmp/logs/ab-undefined.txt || true
           if [ -f out/soong/module-info.json ]; then cp out/soong/module-info.json /tmp/logs/ab-module-info.json; echo "hyb module_info present" >> /tmp/logs/ab-metrics.txt; else echo "hyb module_info ABSENT fallback probe-log+opened-bp" >> /tmp/logs/ab-metrics.txt; fi
           ls -lh out/soong/*.json 2>/dev/null | tee /tmp/logs/ab-soong-json-list.txt || echo "no soong json" | tee /tmp/logs/ab-soong-json-list.txt
-          kill $SAMPLER_PID 2>/dev/null || true
+          kill $HEARTBEAT_PID $SAMPLER_PID 2>/dev/null || true
           exit $PROBE_EC
       - name: upload probe checkpoint logs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -1207,14 +1251,20 @@ jobs:
           echo "deletions already done before probe v90" | tee -a /tmp/logs/parts.txt
           df -h / | tee -a /tmp/logs/parts.txt
           AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' '); echo "disk gate15 avail_kb $AVAIL_KB" | tee -a /tmp/logs/parts.txt; if [ "$AVAIL_KB" -lt 15728640 ]; then echo "DISK GUARD fail-closed free<15G before systemimage avail_kb $AVAIL_KB" | tee -a /tmp/logs/parts.txt; exit 1; fi
+          /tmp/heartbeat.sh &
+          HEARTBEAT_PID=$!
+          trap 'kill $HEARTBEAT_PID $SAMPLER_PID 2>/dev/null || true' EXIT
+          echo "heartbeat pid $HEARTBEAT_PID interval_s=60 compile_timeout_budget_s=16200" | tee -a /tmp/logs/parts.txt
           for PART in systemimage; do # v85 disk-first systemimage-only compile test; BPF boot gate, no boot claim
             AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' ')
             echo "part $PART df avail_kb $AVAIL_KB" | tee -a /tmp/logs/parts.txt
             if [ "$AVAIL_KB" -lt 8388608 ]; then echo "DISK GUARD fail-closed <8G before $PART"; exit 1; fi
             /tmp/sampler.sh & SAMPLER_PID=$!
             SECONDS=0
-            NINJA_HIGHMEM_NUM_JOBS=1 GODEBUG=gctrace=1 m -j2 $PART > /tmp/part-$PART.log 2>&1
+            echo "part $PART start $(date -u +%FT%TZ) timeout_budget_s=16200" | tee -a /tmp/logs/parts.txt
+            NINJA_HIGHMEM_NUM_JOBS=1 GODEBUG=gctrace=1 timeout -k 60s 16200s bash -c 'source build/envsetup.sh >/dev/null 2>&1; lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1; m -j2 "$1"' _ "$PART" > /tmp/part-$PART.log 2>&1
             EC=$?
+            if [ "$EC" -eq 124 ] || [ "$EC" -eq 137 ]; then echo "abort_cause compile_timeout part=$PART budget_s=16200 exit=$EC ts=$(date -u +%FT%TZ)" > /tmp/logs/abort-cause.txt; echo "::error::compile timeout budget 16200s exceeded part $PART exit $EC"; fi
             AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' '); echo "part $PART post avail_kb $AVAIL_KB" | tee -a /tmp/logs/parts.txt
             if [ "$EC" -ne 0 ]; then echo "part $PART exit $EC seconds $SECONDS no retry v90 avail_kb $AVAIL_KB" | tee -a /tmp/logs/parts.txt; tail -30 /tmp/part-$PART.log; fi
             kill $SAMPLER_PID 2>/dev/null || true
@@ -1223,6 +1273,7 @@ jobs:
             if [ "$EC" -ne 0 ]; then echo "PART FAIL $PART no retry v90"; exit $EC; fi
             checkpoint $PART
           done
+          kill $HEARTBEAT_PID 2>/dev/null || true
           echo "compile exit 0 parts complete" | tee /tmp/logs/compile-result.txt
           ls -lh out/target/product/spinel/ | head -40 | tee /tmp/logs/product-list.txt
       - name: upload part checkpoints
@@ -1270,6 +1321,8 @@ jobs:
           cp /tmp/probe.log /tmp/compile.log /tmp/sampler.log /tmp/memstats.log /tmp/part-*.log /tmp/logs/ 2>/dev/null || true; cp /tmp/logs/parts.txt /tmp/logs/ 2>/dev/null || true
           cp out/soong/soong.log /tmp/logs/ 2>/dev/null || true
           cp /tmp/patch-files.txt /tmp/logs/ 2>/dev/null || true
+          echo "abort_cause: $(cat /tmp/logs/abort-cause.txt 2>/dev/null || echo none)"
+          echo "last heartbeat: $(tail -1 /tmp/logs/heartbeat.txt 2>/dev/null || echo none)"
           ls -lh /tmp/logs/ || true
           df -h / | tail -1 || true
           true
