@@ -286,7 +286,11 @@ jobs:
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         run: |
           set -euo pipefail
-          echo "v82 HYB1 override removed: real PRODUCT_PACKAGES restored"
+          cat >> device/lenovo/spinel/lineage_spinel.mk <<'EOF'
+          # v83: real PP 1368 verified v82, only 2 nonexistent recovery modules (definers excluded)
+          PRODUCT_PACKAGES := $(filter-out android.hardware.boot@1.1-impl-qti.recovery bootctrl.kona.recovery,$(PRODUCT_PACKAGES))
+          EOF
+          echo "v83 real PP restored minus 2 nonexistent recovery modules"
           tail -4 device/lenovo/spinel/lineage_spinel.mk
           AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' ')
           echo "hyb df avail_kb $AVAIL_KB guard threshold 8388608 (8G)"
