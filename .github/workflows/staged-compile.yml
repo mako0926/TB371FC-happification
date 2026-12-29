@@ -1,5 +1,6 @@
 # G11j staged-compile workflow v37-hybrid2 — shrink + trusty fix + encrypted overlay, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
+# v81 solo mechanical: v80 run123 prescan PASS probe1591s opened758 live17.47GiB assemble_cvd gone, Kati main.mk:1074 PRODUCT_PACKAGES non-existent image pseudo-modules boot/product/system_ext/system/vendorimage; class scan only those five in one HYB1 line, compile parts targets images directly (toybox+5 images), remove names leaving PRODUCT_PACKAGES empty (shrink retained, no bypass). Hybrid judgment consults only.
 # v80 solo mechanical: v79 run122 Soong 100% singleton guard worked heap18.47 survived, Kati HOST assemble_cvd required 7 missing (bootloader_crosvm/qemu aarch64/x86_64, cvd_avb_pubkey_rsa2048/4096, extract-ikconfig; definers in cuttlefish/build excluded/not opened); class scan assemble_cvd refs only build/Android.bp cvd_host_tools deps (not opened) + start/Android.bp required assemble_cvd; exclude requesters assemble_cvd+start file-negatives, no BUILD_BROKEN bypass. Hybrid consults judgment gates only.
 # v79 consult1/15 testsuites presence+nonempty guard (Enzo/Juno/Grok FIX, Grok2): skip cts/cts-v-host coverage unless verifier+all apiXml present non-nil, both suites present in allApiMapFile+testSuiteOutput, both allTestSuiteSrcs nonempty; class scan siblings apiXmlFiles elements/outputs/api-map entries. No heap lever.
 # v78 testsuites guard type fix: v77 run117 probe exit1 55s Go compile error allApiMapFile InstallPath==nil mismatched types (InstallPath is struct, not interface); use len(allApiMapFile)<2 presence check
@@ -286,7 +287,7 @@ jobs:
           set -euo pipefail
           cat >> device/lenovo/spinel/lineage_spinel.mk <<'EOF'
           # HYB1 product-config shrink (hybrid: pruning roots + shrunk packages)
-          PRODUCT_PACKAGES := systemimage vendorimage bootimage productimage system_extimage
+          PRODUCT_PACKAGES :=
           PRODUCT_SOONG_NAMESPACES := $(filter-out %/tests %/test %/host,$(PRODUCT_SOONG_NAMESPACES))
           EOF
           tail -4 device/lenovo/spinel/lineage_spinel.mk
