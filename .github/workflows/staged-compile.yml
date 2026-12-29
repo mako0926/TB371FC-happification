@@ -1,6 +1,6 @@
 # G11j staged-compile workflow v37-hybrid2 — shrink + trusty fix + encrypted overlay, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
-# v82 lead decision: v81 run125 probe exit0 1636s opened758 pp_tokens0 VERIFIED hollow-image risk (Claude BLOCK adopted); remove HYB1 override block entirely restoring real PRODUCT_PACKAGES (~1368 pruning) + namespaces; compile -j2 first (not -j4), NINJA_HIGHMEM_NUM_JOBS=1, df/mem log per part, skip bootimage for DSU, freeze gates before system compile. BPF: DSU boots existing kernel, legacy NetBpfLoad decision before systemimage.
+# v86 A dispatch 2026-12-29: df-vs-ninja sampler, slim logs only no out/system.img checkpoint, boot excluded, BPF boot gate. Base v82: v81 run125 probe exit0 1636s opened758 pp_tokens0 VERIFIED hollow-image risk (Claude BLOCK adopted); remove HYB1 override block entirely restoring real PRODUCT_PACKAGES (~1368 pruning) + namespaces; compile -j2 first (not -j4), NINJA_HIGHMEM_NUM_JOBS=1, df/mem log per part, skip bootimage for DSU, freeze gates before system compile. BPF: DSU boots existing kernel, legacy NetBpfLoad decision before systemimage.
 # v81 solo mechanical: v80 run123 prescan PASS probe1591s opened758 live17.47GiB assemble_cvd gone, Kati main.mk:1074 PRODUCT_PACKAGES non-existent image pseudo-modules boot/product/system_ext/system/vendorimage; class scan only those five in one HYB1 line, compile parts targets images directly (toybox+5 images), remove names leaving PRODUCT_PACKAGES empty (shrink retained, no bypass). Hybrid judgment consults only.
 # v80 solo mechanical: v79 run122 Soong 100% singleton guard worked heap18.47 survived, Kati HOST assemble_cvd required 7 missing (bootloader_crosvm/qemu aarch64/x86_64, cvd_avb_pubkey_rsa2048/4096, extract-ikconfig; definers in cuttlefish/build excluded/not opened); class scan assemble_cvd refs only build/Android.bp cvd_host_tools deps (not opened) + start/Android.bp required assemble_cvd; exclude requesters assemble_cvd+start file-negatives, no BUILD_BROKEN bypass. Hybrid consults judgment gates only.
 # v79 consult1/15 testsuites presence+nonempty guard (Enzo/Juno/Grok FIX, Grok2): skip cts/cts-v-host coverage unless verifier+all apiXml present non-nil, both suites present in allApiMapFile+testSuiteOutput, both allTestSuiteSrcs nonempty; class scan siblings apiXmlFiles elements/outputs/api-map entries. No heap lever.
@@ -528,6 +528,7 @@ jobs:
             echo "last MEMSTATS: $(grep -a 'MEMSTATS' /tmp/memstats.log 2>/dev/null | tail -1)"
             echo "probe tail: $(tail -1 /tmp/probe.log 2>/dev/null)"
             echo "compile tail: $(tail -1 /tmp/compile.log 2>/dev/null)"
+            echo "df_ninja avail_kb $(df --output=avail / 2>/dev/null | tail -1 | tr -d ' ') part_tail: $(grep -aE '^\[[0-9]+% [0-9]+/[0-9]+\]' /tmp/part-systemimage.log /tmp/part-systemimage-retry.log 2>/dev/null | tail -1)"
             SWAPFREE_KB=$(awk '/^SwapFree:/{print $2}' /proc/meminfo 2>/dev/null)
             MEMAVAIL_KB=$(awk '/^MemAvailable:/{print $2}' /proc/meminfo 2>/dev/null)
             AVAIL_KB=$(df --output=avail / 2>/dev/null | tail -1 | tr -d ' ')
@@ -1173,9 +1174,8 @@ jobs:
           checkpoint() {
             PART=$1
             { echo "part $PART"; echo "workflow_sha256 $(sha256sum $GITHUB_WORKSPACE/.github/workflows/staged-compile.yml | cut -d' ' -f1)"; get_build_var PRODUCT_SOURCE_ROOT_DIRS | sha256sum; ls -lh out/target/product/spinel/*.img 2>/dev/null; df -h / | tail -1; } > /tmp/logs/checkpoint-$PART-stamp.txt
-            cp /tmp/part-*.log /tmp/logs/ 2>/dev/null || true; tar cf - /tmp/logs/checkpoint-$PART-stamp.txt /tmp/logs/parts.txt out/target/product/spinel/system.img 2>/dev/null | age -r "$RECIPIENT" > /tmp/checkpoint-$PART.tar.age
-            split -b 1900M -d /tmp/checkpoint-$PART.tar.age /tmp/checkpoint-$PART.tar.age.
-            ls -lh /tmp/checkpoint-$PART.tar.age* | tee -a /tmp/logs/checkpoints.txt
+            cp /tmp/part-*.log /tmp/logs/ 2>/dev/null || true; echo 'slim logs only, no out checkpoint v86' | tee -a /tmp/logs/parts.txt
+            ls -lh /tmp/logs/checkpoint-$PART-stamp.txt | tee -a /tmp/logs/checkpoints.txt
           }
           PP=$(wc -w < /tmp/logs/ab-PRODUCT_PACKAGES.txt); echo "pp_tokens $PP" | tee -a /tmp/logs/parts.txt; if [ "$PP" -lt 1000 ]; then echo "PP GUARD fail-closed <1000"; exit 1; fi
           df -h / | tee -a /tmp/logs/parts.txt; du -sh .repo prebuilts out 2>/dev/null | tee -a /tmp/logs/parts.txt; du -sh prebuilts/* 2>/dev/null | sort -h | tail -20 | tee -a /tmp/logs/parts.txt
@@ -1190,6 +1190,8 @@ jobs:
             SECONDS=0
             NINJA_HIGHMEM_NUM_JOBS=1 GODEBUG=gctrace=1 m -j2 $PART > /tmp/part-$PART.log 2>&1
             EC=$?
+            AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' '); echo "part $PART post avail_kb $AVAIL_KB" | tee -a /tmp/logs/parts.txt
+            if [ "$EC" -ne 0 ] && [ "$AVAIL_KB" -lt 8388608 ]; then echo "DISK ABORT no retry avail_kb $AVAIL_KB" | tee -a /tmp/logs/parts.txt; kill $SAMPLER_PID 2>/dev/null || true; exit $EC; fi
             if [ "$EC" -ne 0 ]; then
               echo "part $PART exit $EC seconds $SECONDS retry -j2 once" | tee -a /tmp/logs/parts.txt
               tail -30 /tmp/part-$PART.log
@@ -1221,6 +1223,7 @@ jobs:
           # Recipient PUBLIC key only; no private key in runner for capture.
           RECIPIENT="age1khuw7m7stg89qahph2q2sxglsclzx8mueq2r3cnv94q2pkfmfv0q5y5xq0"
           echo "recipient sha256 $(printf %s "$RECIPIENT" | sha256sum | cut -d' ' -f1)" | tee /tmp/logs/capture.txt
+          echo "CAPTURE SKIP v86 slim logs only no out checkpoint" | tee /tmp/logs/capture.txt; exit 0
           IMGS=""
           for IMG in system vendor boot product system_ext dtbo vbmeta; do
             F="out/target/product/spinel/$IMG.img"
