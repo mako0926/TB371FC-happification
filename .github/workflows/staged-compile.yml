@@ -1,5 +1,6 @@
 # G11j staged-compile workflow v37-hybrid2 — shrink + trusty fix + encrypted overlay, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
+# v76 heap survival: v75 prescan PASS iter2 probe exit1 1055s NO undefined errors, survival guard killed soong_build pressure full avg10>40x3, live max 16.47GiB HeapAlloc18.1GiB RSS14.3GiB+swap6.9GiB opened757 compile gated; deqp error gone. GCPercent25->10 memLimit19->18GiB after memstats patch, swap12->16G, survival pressure40->60 (swapfree/memavail/disk guards unchanged)
 # v75 deqp-deps include sed: v74 prescan PASS iter2 probe exit1 1020s 1 error libdeqp source path external/deqp-deps/SPIRV-Headers/include does not exist (slim sync excludes deqp-deps; jdk8 v73 errors gone); class scan local tree only 2 deqp-deps refs (external/deqp/Android.bp:171, AndroidKhronosCTSGen.bp:97 same include), sed-delete deqp-deps lines in external/deqp *.bp beside existing deqp_* sed; libdeqp test-only not in product
 # v74 jdk8 bootclasspath guard: v73 prescan PASS probe 155s 4 errors apache-commons-io+dx host variants source path prebuilts/jdk/jdk8/.../jce.jar+rt.jar does not exist (slim sync excludes jdk8 project; java_version 1.7/1.8 host modules get jdk8 bootclasspath in soong java/base.go; fsgen v72 error gone); guard bootclasspath appends with ExistentPathForSource Valid() (class-wide host java<modules, compile falls back JDK default bootclasspath+source/target flags)
 # v73 fsgen prefix-boundary patch: v72 prescan PASS probe 150s 1 error fsgen vendor_lib32 Path outside ../lib32 (fsgen HasPrefix lib matches lib32, rel ../lib32; stock vendor/lib32/libmorpho_Ldc.so 32-bit only copy, class scan only lib32 dest collides); boundary-aware etcInstallPath match in build/soong/fsgen/prebuilt_etc_modules_gen.go, preserves stock vendor/lib32 install
@@ -220,7 +221,7 @@ jobs:
           df -h / | tail -1
           AVAIL_KB=$(df --output=avail / | tail -1)
           echo "avail_kb $AVAIL_KB"
-          sudo fallocate -l 12G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 >/dev/null && sudo swapon /swapfile2 && echo "swap12G on (frees 4G vs v4 for compile out/)"
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 >/dev/null && sudo swapon /swapfile2 && echo "swap16G on (frees 4G vs v4 for compile out/)"
           free -h; df -h / | tail -1
           ls device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp vendor/lenovo/Android.bp
           sha256sum device/lenovo/spinel/device.mk vendor/lenovo/spinel/Android.bp vendor/lenovo/spinel/spinel-vendor.mk vendor/lenovo/Android.bp
@@ -480,6 +481,8 @@ jobs:
           } | tee /tmp/patch-files.txt
           git -C build/soong apply --check "$PATCH" || { echo "ERROR: soong_build patch does not apply cleanly" >&2; exit 1; }
           git -C build/soong apply "$PATCH"
+          sed -i 's/debug.SetGCPercent(25)/debug.SetGCPercent(10)/; s/var memLimit int64 = 19 << 30/var memLimit int64 = 18 << 30/; s/SetGCPercent=25/SetGCPercent=10/' build/soong/cmd/soong_build/main.go
+          grep -nE 'SetMemoryLimit|SetGCPercent|memLimit int64' build/soong/cmd/soong_build/main.go
           {
             echo "mtimes after apply:"
             stat -c '%y %s %n' build/soong/cmd/soong_build/main.go
@@ -525,12 +528,12 @@ jobs:
             PRESSURE_FULL10=$(awk '/^full/{for(i=1;i<=NF;i++) if($i ~ /^avg10=/){sub("avg10=","",$i); print $i}}' /proc/pressure/memory 2>/dev/null)
             echo "swapfree_kb $SWAPFREE_KB memavail_kb $MEMAVAIL_KB avail_kb $AVAIL_KB pressure_full_avg10 $PRESSURE_FULL10"
             if [ -n "$MEMAVAIL_KB" ] && [ "$MEMAVAIL_KB" -lt 524288 ]; then LOWMEM_STREAK=$((LOWMEM_STREAK+1)); else LOWMEM_STREAK=0; fi
-            if [ -n "$PRESSURE_FULL10" ] && awk "BEGIN{exit !($PRESSURE_FULL10 > 40)}"; then PRESSURE_STREAK=$((PRESSURE_STREAK+1)); else PRESSURE_STREAK=0; fi
+            if [ -n "$PRESSURE_FULL10" ] && awk "BEGIN{exit !($PRESSURE_FULL10 > 60)}"; then PRESSURE_STREAK=$((PRESSURE_STREAK+1)); else PRESSURE_STREAK=0; fi
             if [ -n "$AVAIL_KB" ] && [ "$AVAIL_KB" -lt 3145728 ]; then DISK_STREAK=$((DISK_STREAK+1)); else DISK_STREAK=0; fi
             GUARD_REASON=""
             if [ -n "$SWAPFREE_KB" ] && [ "$SWAPFREE_KB" -lt 4194304 ]; then GUARD_REASON="SwapFree under 4GiB"; fi
             if [ "$LOWMEM_STREAK" -ge 2 ]; then GUARD_REASON="MemAvailable under 512MiB twice"; fi
-            if [ "$PRESSURE_STREAK" -ge 3 ]; then GUARD_REASON="pressure full avg10 over 40 x3"; fi
+            if [ "$PRESSURE_STREAK" -ge 3 ]; then GUARD_REASON="pressure full avg10 over 60 x3"; fi
             if [ "$DISK_STREAK" -ge 2 ]; then GUARD_REASON="disk avail under 3GiB twice"; fi
             if [ -n "$GUARD_REASON" ]; then
               echo "SURVIVAL GUARD: $GUARD_REASON"
