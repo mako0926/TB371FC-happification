@@ -535,12 +535,12 @@ jobs:
             echo "swapfree_kb $SWAPFREE_KB memavail_kb $MEMAVAIL_KB avail_kb $AVAIL_KB pressure_full_avg10 $PRESSURE_FULL10"
             if [ -n "$MEMAVAIL_KB" ] && [ "$MEMAVAIL_KB" -lt 524288 ]; then LOWMEM_STREAK=$((LOWMEM_STREAK+1)); else LOWMEM_STREAK=0; fi
             if [ -n "$PRESSURE_FULL10" ] && awk "BEGIN{exit !($PRESSURE_FULL10 > 60)}"; then PRESSURE_STREAK=$((PRESSURE_STREAK+1)); else PRESSURE_STREAK=0; fi
-            if [ -n "$AVAIL_KB" ] && [ "$AVAIL_KB" -lt 3145728 ]; then DISK_STREAK=$((DISK_STREAK+1)); else DISK_STREAK=0; fi
+            if [ -n "$AVAIL_KB" ] && [ "$AVAIL_KB" -lt 8388608 ]; then DISK_STREAK=$((DISK_STREAK+1)); else DISK_STREAK=0; fi
             GUARD_REASON=""
             if [ -n "$SWAPFREE_KB" ] && [ "$SWAPFREE_KB" -lt 4194304 ]; then GUARD_REASON="SwapFree under 4GiB"; fi
             if [ "$LOWMEM_STREAK" -ge 2 ]; then GUARD_REASON="MemAvailable under 512MiB twice"; fi
             if [ "$PRESSURE_STREAK" -ge 3 ]; then GUARD_REASON="pressure full avg10 over 60 x3"; fi
-            if [ "$DISK_STREAK" -ge 2 ]; then GUARD_REASON="disk avail under 3GiB twice"; fi
+            if [ "$DISK_STREAK" -ge 2 ]; then GUARD_REASON="disk avail under 8GiB twice"; fi
             if [ -n "$GUARD_REASON" ]; then
               echo "SURVIVAL GUARD: $GUARD_REASON"
               du -sh out out/soong out/target 2>/dev/null || true
@@ -1173,11 +1173,16 @@ jobs:
           checkpoint() {
             PART=$1
             { echo "part $PART"; echo "workflow_sha256 $(sha256sum $GITHUB_WORKSPACE/.github/workflows/staged-compile.yml | cut -d' ' -f1)"; get_build_var PRODUCT_SOURCE_ROOT_DIRS | sha256sum; ls -lh out/target/product/spinel/*.img 2>/dev/null; df -h / | tail -1; } > /tmp/logs/checkpoint-$PART-stamp.txt
-            tar cf - /tmp/logs/checkpoint-$PART-stamp.txt out/soong/build.lineage_spinel*.ninja out/soong/module-info.json out/.ninja_log out/target/product/spinel/*.img 2>/dev/null | age -r "$RECIPIENT" > /tmp/checkpoint-$PART.tar.age
+            cp /tmp/part-*.log /tmp/logs/ 2>/dev/null || true; tar cf - /tmp/logs/checkpoint-$PART-stamp.txt /tmp/logs/parts.txt out/target/product/spinel/system.img 2>/dev/null | age -r "$RECIPIENT" > /tmp/checkpoint-$PART.tar.age
             split -b 1900M -d /tmp/checkpoint-$PART.tar.age /tmp/checkpoint-$PART.tar.age.
             ls -lh /tmp/checkpoint-$PART.tar.age* | tee -a /tmp/logs/checkpoints.txt
           }
-          for PART in toybox; do # v82 gate: probe real PP + toybox compile only; systemimage held for BPF legacy patch decision + freeze
+          PP=$(wc -w < /tmp/logs/ab-PRODUCT_PACKAGES.txt); echo "pp_tokens $PP" | tee -a /tmp/logs/parts.txt; if [ "$PP" -lt 1000 ]; then echo "PP GUARD fail-closed <1000"; exit 1; fi
+          df -h / | tee -a /tmp/logs/parts.txt; du -sh .repo prebuilts out 2>/dev/null | tee -a /tmp/logs/parts.txt; du -sh prebuilts/* 2>/dev/null | sort -h | tail -20 | tee -a /tmp/logs/parts.txt
+          rm -rf .repo prebuilts/emulator prebuilts/misc prebuilts/gcc prebuilts/abi-dumps
+          df -h / | tee -a /tmp/logs/parts.txt
+          AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' '); if [ "$AVAIL_KB" -lt 26214400 ]; then echo "DISK GUARD fail-closed free<25G before systemimage avail_kb $AVAIL_KB"; exit 1; fi
+          for PART in systemimage; do # v85 disk-first systemimage-only compile test; BPF boot gate, no boot claim
             AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' ')
             echo "part $PART df avail_kb $AVAIL_KB" | tee -a /tmp/logs/parts.txt
             if [ "$AVAIL_KB" -lt 8388608 ]; then echo "DISK GUARD fail-closed <8G before $PART"; exit 1; fi
