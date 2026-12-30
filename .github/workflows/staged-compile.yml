@@ -1,3 +1,4 @@
+# v100 T0 PREPARED 2026-12-30, NOT DISPATCHED pending Grok-after-run148 verdict cross Enzo/Juno. Run148 cancelled by Marko choice 14:45 JST (completed/cancelled 05:45:51Z): probe exit0 2197s Soong100 284/284 Kati/Make 100% PP1366 opened758 undefined0 heap live max 18429678952B, compile 26589/163850 actions in step20 11041s, disk 22766756KB->14652060KB avail. T0 = v99 probe/evidence/survival unchanged, only clang-r574158 deletion, NO new deletion; PARTS systemimage replaced by bounded slice toybox+PluginAnnotationProcessorLib, binding manifest (plan/head/workflow/PP raw+sorted hashes), exactly-once PP1366 dup0 gate, hollow+bootclasspath gates, staging diff, tar|zstd|age shard upload/download/decrypt/restore hash-verify same job, assembly command capture only. Drive preferred for chunk shards (200GB, Marko 2026-12-30); T0 transport GitHub release encrypted because no Drive credential in runner; encrypt-before-upload + hash-verify either way, parent may mirror encrypted shard to Drive after scoring. No chunk dispatch until T0/T1 pass.
 # v99 dispatch 2026-12-30 Grok B mitigation-v2 after run147 third probe runner-loss (evidence-a only at +60s, no later snapshot in 50m21s step). Enzo FIX + Juno FIX, split design parallel, BLOCK unchanged. Build/probe/compile/deletion UNCHANGED from v98 (only clang-r574158 exact-delete, Soong/Kati100 baseline, gate15/abort8, systemimage -j2); survival guard only: evidence uploader first 15s then every 60s, 64KiB tails, timeout -k on tar/age/gh, one bounded upload retry, evidence-status heartbeat; runner/uploader/heartbeat/sampler oom -1000 + renice -10 + pinned last CPU, build nice10, soong renice15; sampler 5s, earlier combined MemAvailable/pressure guard, kill build tree only; dummy CPU+8GiB-memory starvation preflight before prescan must prove an evidence upload during load or abort before probe. No new deletion. Delete evidence release+tag after scoring.
 # v98 dispatch 2026-12-30 mitigation-first after run146 runner lost communication during probe (2nd probe runner-loss after run142; heartbeat stdout + end-of-step artifacts both lost, evidence UNKNOWN). Grok verdict B mitigation first then C split, reject unchanged redispatch, paid conditional only. Enzo/Juno FIX mitigation+split, BLOCK unchanged. v98 keeps v97 deletion (only clang-r574158, correct-path census) and probe/compile functionally UNCHANGED, no new deletion. Only change: periodic external evidence checkpoint - background uploader every 300s (first 60s) snapshots heartbeat/abort-cause/probe+part log tails (capped)/sampler+memstats tails/df-free-pressure, sha256 manifest, age-encrypts to checkpoint recipient public key, uploads via gh release asset --clobber alternating evidence-a/b slots on prerelease tag evidence-<run_id> (contents:write for GITHUB_TOKEN, this job only). Uploader nice/timeout-bounded, failures logged never fail build. Delete evidence release+tag after scoring. Split (C) next if mitigation run still loses runner or disk projection holds.
 # G11j staged-compile workflow v37-hybrid2 — shrink + trusty fix + encrypted overlay, Marko full developer
@@ -1351,66 +1352,246 @@ jobs:
           path: /tmp/logs/
           if-no-files-found: warn
           retention-days: 3
-      - name: PARTS compile staged images with checkpoints
-        timeout-minutes: 330
+      - name: T0 split measurement bounded slice checkpoint round-trip
+        timeout-minutes: 170
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         env:
           CHECKPOINT_AGE_KEY: ${{ secrets.CHECKPOINT_AGE_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set +e
-          if ! grep -q 'probe m nothing exit 0' /tmp/logs/probe-result.txt 2>/dev/null; then echo "COMPILE GATE probe not exit0"; exit 1; fi
+          # T0 gates: probe baseline re-proven in THIS job or no slice compile.
+          if ! grep -q 'probe m nothing exit 0' /tmp/logs/probe-result.txt 2>/dev/null; then echo "T0 GATE probe not exit0"; exit 1; fi
+          if ! grep -qF '[100% 284/284] analyzing Android.bp files' /tmp/probe.log 2>/dev/null; then echo "T0 GATE Soong100 line absent"; exit 1; fi
+          if ! grep -q 'undefined_errors 0' /tmp/logs/ab-metrics.txt 2>/dev/null; then echo "T0 GATE undefined not 0"; cat /tmp/logs/ab-metrics.txt; exit 1; fi
           export BUILD_USERNAME=root BUILD_HOSTNAME=htch-runtime
           RECIPIENT="age1k9jxdlt58nzs3jpcpgjwkxtlgpva0nf0j39vpnyaypt588xydssq38zdhr"
+          PLAN_ID="t0-split-20261230"
+          SLICE_MODULES="toybox PluginAnnotationProcessorLib"
           source build/envsetup.sh >/dev/null 2>&1
           lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1
           unset ALLOW_MISSING_DEPENDENCIES
-          checkpoint() {
-            PART=$1
-            { echo "part $PART"; echo "workflow_sha256 $(sha256sum $GITHUB_WORKSPACE/.github/workflows/staged-compile.yml | cut -d' ' -f1)"; get_build_var PRODUCT_SOURCE_ROOT_DIRS | sha256sum; ls -lh out/target/product/spinel/*.img 2>/dev/null; df -h / | tail -1; } > /tmp/logs/checkpoint-$PART-stamp.txt
-            cp /tmp/part-*.log /tmp/logs/ 2>/dev/null || true; echo 'slim logs only, no out checkpoint v86' | tee -a /tmp/logs/parts.txt
-            ls -lh /tmp/logs/checkpoint-$PART-stamp.txt | tee -a /tmp/logs/checkpoints.txt
-          }
-          PP=$(wc -w < /tmp/logs/ab-PRODUCT_PACKAGES.txt); echo "pp_tokens $PP" | tee -a /tmp/logs/parts.txt; if [ "$PP" -lt 1000 ]; then echo "PP GUARD fail-closed <1000"; exit 1; fi
-          df -h / | tee -a /tmp/logs/parts.txt; du -sh .repo prebuilts out 2>/dev/null | tee -a /tmp/logs/parts.txt; du -sh prebuilts/* 2>/dev/null | sort -h | tail -20 | tee -a /tmp/logs/parts.txt
-          echo "deletions already done before probe v90" | tee -a /tmp/logs/parts.txt
-          df -h / | tee -a /tmp/logs/parts.txt
-          AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' '); echo "disk gate15 avail_kb $AVAIL_KB" | tee -a /tmp/logs/parts.txt; if [ "$AVAIL_KB" -lt 15728640 ]; then echo "DISK GUARD fail-closed free<15G before systemimage avail_kb $AVAIL_KB" | tee -a /tmp/logs/parts.txt; exit 1; fi
+          # Binding manifest + exactly-once PP enumeration (Enzo/Juno FIX):
+          # PP count exact, duplicates zero, independent recount, hashes bound.
+          python3 - "$PLAN_ID" "$SLICE_MODULES" <<'PYEOF' | tee /tmp/logs/t0-manifest.txt
+          import hashlib, os, sys
+          plan, slice_mods = sys.argv[1], sys.argv[2].split()
+          pp_raw = open('/tmp/logs/ab-PRODUCT_PACKAGES.txt','rb').read()
+          pp = pp_raw.decode().split()
+          pp_sorted = sorted(pp)
+          dups = sorted({x for x in pp if pp.count(x) > 1})
+          wf = open(os.environ['GITHUB_WORKSPACE'] + '/.github/workflows/staged-compile.yml','rb').read()
+          print(f"plan_id {plan}")
+          print(f"head_sha {os.environ.get('GITHUB_SHA','unknown')}")
+          print(f"run_id {os.environ.get('GITHUB_RUN_ID','unknown')}")
+          print(f"workflow_sha256 {hashlib.sha256(wf).hexdigest()}")
+          print(f"pp_count {len(pp)}")
+          print(f"pp_unique_count {len(set(pp))}")
+          print(f"pp_duplicate_count {len(dups)}")
+          print(f"pp_raw_sha256 {hashlib.sha256(pp_raw).hexdigest()}")
+          print(f"pp_sorted_sha256 {hashlib.sha256((' '.join(pp_sorted)).encode()).hexdigest()}")
+          print(f"slice_modules {' '.join(slice_mods)}")
+          print(f"slice_module_count {len(slice_mods)}")
+          print(f"slice_duplicate_count {len(slice_mods)-len(set(slice_mods))}")
+          print("transport github-release-encrypted-t0 drive-preferred-for-chunks encrypt-before-upload hash-verify")
+          ok = len(pp) == 1366 and len(set(pp)) == 1366 and not dups and len(slice_mods) == len(set(slice_mods))
+          print(f"exactly_once_pp {'PASS' if ok else 'FAIL'}")
+          sys.exit(0 if ok else 1)
+          PYEOF
+          if [ $? -ne 0 ]; then echo "T0 GATE exactly-once PP FAIL"; exit 1; fi
+          AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' ')
+          echo "t0 disk gate15 avail_kb $AVAIL_KB" | tee -a /tmp/logs/t0-manifest.txt
+          if [ "$AVAIL_KB" -lt 15728640 ]; then echo "T0 DISK GUARD free<15G"; exit 1; fi
+          # Analysis-output sizes (decides analysis-checkpoint plausibility).
+          { du -sh out/soong out/combined-lineage_spinel.ninja 2>/dev/null; ls -lh out/soong/*.ninja out/soong/module-info.json 2>/dev/null; } | tee /tmp/logs/t0-analysis-du.txt
+          # Staging snapshot before slice build.
+          python3 - <<'PYEOF'
+          import hashlib, os
+          root = 'out/target/product/spinel/system'
+          rows = []
+          if os.path.isdir(root):
+              for dp, dns, fns in os.walk(root):
+                  for fn in sorted(fns):
+                      p = os.path.join(dp, fn)
+                      rel = os.path.relpath(p, 'out/target/product/spinel')
+                      if os.path.islink(p):
+                          rows.append(f"link {rel} -> {os.readlink(p)}")
+                      else:
+                          h = hashlib.sha256(open(p,'rb').read()).hexdigest()
+                          rows.append(f"file {rel} {os.path.getsize(p)} {h}")
+          open('/tmp/logs/t0-staging-before.txt','w').write('\n'.join(rows) + ('\n' if rows else ''))
+          print(f"staging_before_entries {len(rows)}")
+          PYEOF
           /tmp/heartbeat.sh &
           HEARTBEAT_PID=$!
           /tmp/evidence-uploader.sh >> /tmp/logs/evidence-uploader.log 2>&1 &
           EVIDENCE_PID=$!
-          echo "evidence uploader pid $EVIDENCE_PID interval_s=60 first_delay_s=15 timeout_k=5s tag evidence-$GITHUB_RUN_ID" | tee -a /tmp/logs/parts.txt
+          /tmp/sampler.sh &
+          SAMPLER_PID=$!
           trap 'kill $HEARTBEAT_PID $SAMPLER_PID $EVIDENCE_PID 2>/dev/null || true' EXIT
-          echo "heartbeat pid $HEARTBEAT_PID interval_s=30 compile_timeout_budget_s=16200" | tee -a /tmp/logs/parts.txt
-          du -sh prebuilts/clang/host/linux-x86/clang-* 2>/dev/null | tee -a /tmp/logs/parts.txt; grep -rn ClangDefaultVersion build/soong/cc/config/global.go | tee -a /tmp/logs/parts.txt; for PART in systemimage; do # v96 systemimage measurement chunk, abort<8G, GB/ninja + staging checkpoint for split design
-            AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' ')
-            echo "part $PART df avail_kb $AVAIL_KB" | tee -a /tmp/logs/parts.txt
-            if [ "$AVAIL_KB" -lt 8388608 ]; then echo "DISK GUARD fail-closed <8G before $PART"; exit 1; fi
-            /tmp/sampler.sh & SAMPLER_PID=$!
-            SECONDS=0
-            echo "part $PART start $(date -u +%FT%TZ) timeout_budget_s=16200" | tee -a /tmp/logs/parts.txt
-            NINJA_HIGHMEM_NUM_JOBS=1 GODEBUG=gctrace=1 nice -n 10 timeout -k 60s 16200s bash -c 'source build/envsetup.sh >/dev/null 2>&1; lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1; m -j2 "$1"' _ "$PART" > /tmp/part-$PART.log 2>&1
-            EC=$?
-            if [ "$EC" -eq 124 ] || [ "$EC" -eq 137 ]; then echo "abort_cause compile_timeout part=$PART budget_s=16200 exit=$EC ts=$(date -u +%FT%TZ)" > /tmp/logs/abort-cause.txt; echo "::error::compile timeout budget 16200s exceeded part $PART exit $EC"; fi
-            AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' '); echo "part $PART post avail_kb $AVAIL_KB" | tee -a /tmp/logs/parts.txt
-            if [ "$EC" -ne 0 ]; then echo "part $PART exit $EC seconds $SECONDS no retry v90 avail_kb $AVAIL_KB" | tee -a /tmp/logs/parts.txt; tail -30 /tmp/part-$PART.log; fi
-            kill $SAMPLER_PID 2>/dev/null || true
-            df -h / | tail -1; free -m | head -2; echo "part $PART final exit $EC seconds $SECONDS" | tee -a /tmp/logs/parts.txt
-            tail -20 /tmp/part-$PART.log
-            if [ "$EC" -ne 0 ]; then echo "PART FAIL $PART no retry v90"; exit $EC; fi
-            checkpoint $PART
-          done
-          kill $HEARTBEAT_PID 2>/dev/null || true
-          echo "compile exit 0 parts complete" | tee /tmp/logs/compile-result.txt
-          ls -lh out/target/product/spinel/ | head -40 | tee /tmp/logs/product-list.txt; du -sh out out/target/product/spinel/system out/host 2>/dev/null | tee -a /tmp/logs/parts.txt || true
-      - name: upload part checkpoints
+          echo "t0 slice start $(date -u +%FT%TZ) modules=$SLICE_MODULES timeout_budget_s=7200" | tee -a /tmp/logs/t0-manifest.txt
+          SECONDS=0
+          NINJA_HIGHMEM_NUM_JOBS=1 GODEBUG=gctrace=1 nice -n 10 timeout -k 60s 7200s bash -c 'source build/envsetup.sh >/dev/null 2>&1; lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1; m -j2 toybox PluginAnnotationProcessorLib' > /tmp/part-t0-slice.log 2>&1
+          EC=$?
+          echo "t0 slice exit $EC seconds $SECONDS" | tee -a /tmp/logs/t0-manifest.txt
+          tail -20 /tmp/part-t0-slice.log
+          if [ "$EC" -ne 0 ]; then echo "T0 SLICE FAIL exit $EC"; exit $EC; fi
+          # Bootclasspath/hollow checks: turbine gate + real installed toybox.
+          if grep -q 'Could not find java.lang on bootclasspath' /tmp/part-t0-slice.log; then echo "T0 BOOTCLASSPATH FAIL java.lang missing"; exit 1; fi
+          echo "bootclasspath_check PASS no-java-lang-error slice-exit0" | tee -a /tmp/logs/t0-manifest.txt
+          AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' ')
+          echo "t0 disk after slice avail_kb $AVAIL_KB" | tee -a /tmp/logs/t0-manifest.txt
+          grep -oE '\[[ 0-9]+% [0-9]+/[0-9]+\]' /tmp/part-t0-slice.log | tail -1 | tee -a /tmp/logs/t0-manifest.txt
+          # Staging diff after slice build; hollow = empty diff or zero bytes.
+          python3 - <<'PYEOF' | tee -a /tmp/logs/t0-manifest.txt
+          import hashlib, os, sys
+          root = 'out/target/product/spinel/system'
+          before = {}
+          for line in open('/tmp/logs/t0-staging-before.txt'):
+              parts = line.split()
+              if len(parts) >= 2:
+                  before[parts[1]] = line.strip()
+          rows, total = [], 0
+          for dp, dns, fns in os.walk(root):
+              for fn in sorted(fns):
+                  p = os.path.join(dp, fn)
+                  rel = os.path.relpath(p, 'out/target/product/spinel')
+                  if os.path.islink(p):
+                      row = f"link {rel} -> {os.readlink(p)}"
+                  else:
+                      h = hashlib.sha256(open(p,'rb').read()).hexdigest()
+                      row = f"file {rel} {os.path.getsize(p)} {h}"
+                      if before.get(rel) != row:
+                          total += os.path.getsize(p)
+                  if before.get(rel) != row:
+                      rows.append(row)
+          open('/tmp/logs/t0-staging-diff.txt','w').write('\n'.join(rows) + '\n')
+          paths = [r.split()[1] for r in rows]
+          print(f"staging_diff_entries {len(rows)}")
+          print(f"staging_diff_bytes {total}")
+          print(f"staging_diff_duplicate_paths {len(paths)-len(set(paths))}")
+          toy = [r for r in rows if r.split()[1].endswith('bin/toybox')]
+          print(f"toybox_installed {' '.join(toy) if toy else 'ABSENT'}")
+          ok = len(rows) > 0 and total > 0 and len(paths) == len(set(paths)) and bool(toy)
+          print(f"hollow_check {'PASS' if ok else 'FAIL'}")
+          sys.exit(0 if ok else 1)
+          PYEOF
+          if [ $? -ne 0 ]; then echo "T0 HOLLOW GATE FAIL"; exit 1; fi
+          # Fail-closed chunk budgets (Enzo): bounded actions/output/time/disk.
+          python3 - <<'PYEOF' | tee -a /tmp/logs/t0-manifest.txt
+          import re, sys
+          log=open('/tmp/part-t0-slice.log',errors='ignore').read()
+          acts=[int(x) for x in re.findall(r'\[\s*\d+%\s+(\d+)/(\d+)\]',log) for x in [x[1]]]
+          diff=open('/tmp/logs/t0-staging-diff.txt').read().splitlines()
+          total=sum(int(r.split()[2]) for r in diff if r.startswith('file '))
+          print(f"slice_action_total {max(acts) if acts else 0}")
+          print("chunk_budget_actions_max 30000")
+          print("chunk_budget_staging_bytes_max 2147483648")
+          ok=bool(acts) and max(acts)<=30000 and total<=2147483648
+          print(f"chunk_budget_check {'PASS' if ok else 'FAIL'}")
+          sys.exit(0 if ok else 1)
+          PYEOF
+          if [ $? -ne 0 ]; then echo "T0 CHUNK BUDGET FAIL"; exit 1; fi
+          # Assembly recipe capture only; do not build image on partial staging.
+          NINJA_BIN=$(command -v ninja || ls prebuilts/build-tools/linux-x86/bin/ninja 2>/dev/null || true)
+          echo "ninja_bin $NINJA_BIN" | tee /tmp/logs/t0-assembly-capture.txt
+          if [ -z "$NINJA_BIN" ]; then echo "T0 ASSEMBLY CAPTURE FAIL ninja absent"; exit 1; fi
+          "$NINJA_BIN" -f out/combined-lineage_spinel.ninja -t commands systemimage > /tmp/t0-systemimage-commands.txt 2>/tmp/t0-systemimage-commands.err
+          if [ $? -ne 0 ] || [ ! -s /tmp/t0-systemimage-commands.txt ]; then echo "T0 ASSEMBLY CAPTURE FAIL commands empty"; cat /tmp/t0-systemimage-commands.err; exit 1; fi
+          echo "systemimage_commands_lines $(wc -l < /tmp/t0-systemimage-commands.txt)" >> /tmp/logs/t0-assembly-capture.txt
+          echo "systemimage_commands_sha256 $(sha256sum /tmp/t0-systemimage-commands.txt | cut -d' ' -f1)" >> /tmp/logs/t0-assembly-capture.txt
+          tail -50 /tmp/t0-systemimage-commands.txt >> /tmp/logs/t0-assembly-capture.txt
+          find out/target/product/spinel -maxdepth 3 \( -name '*fs_config*' -o -name '*file_contexts*' -o -name 'build.prop' \) -type f -exec sha256sum {} \; 2>/dev/null | tee -a /tmp/logs/t0-assembly-capture.txt
+          echo "assembly_input_hash_lines $(grep -cE '^[0-9a-f]{64} ' /tmp/logs/t0-assembly-capture.txt || true)" >> /tmp/logs/t0-assembly-capture.txt
+          echo "assembly_capture_check PASS" | tee -a /tmp/logs/t0-manifest.txt
+          # Encrypted checkpoint round-trip: tar|zstd|age, upload, download,
+          # decrypt, restore to temp dir, hash-verify. No staging deletion.
+          # Binding certificate: manifest in shard binds head/workflow/PP plus
+          # exact staging ledger and assembly capture hashes. Certificate hashes manifest.
+          echo "staging_diff_sha256 $(sha256sum /tmp/logs/t0-staging-diff.txt | cut -d' ' -f1)" >> /tmp/logs/t0-manifest.txt
+          echo "assembly_capture_sha256 $(sha256sum /tmp/logs/t0-assembly-capture.txt | cut -d' ' -f1)" >> /tmp/logs/t0-manifest.txt
+          echo "binding_certificate PASS head+workflow+pp+staging-ledger+assembly-capture" >> /tmp/logs/t0-manifest.txt
+          cp /tmp/logs/t0-manifest.txt /tmp/T0-MANIFEST.txt
+          cp /tmp/logs/t0-staging-diff.txt /tmp/T0-STAGING-DIFF.txt
+          cp /tmp/logs/t0-assembly-capture.txt /tmp/T0-ASSEMBLY-CAPTURE.txt
+          echo "manifest_sha256 $(sha256sum /tmp/T0-MANIFEST.txt | cut -d' ' -f1)" > /tmp/T0-CERTIFICATE.txt
+          echo "staging_diff_sha256 $(sha256sum /tmp/T0-STAGING-DIFF.txt | cut -d' ' -f1)" >> /tmp/T0-CERTIFICATE.txt
+          echo "assembly_capture_sha256 $(sha256sum /tmp/T0-ASSEMBLY-CAPTURE.txt | cut -d' ' -f1)" >> /tmp/T0-CERTIFICATE.txt
+          cat /tmp/T0-CERTIFICATE.txt | tee -a /tmp/logs/t0-manifest.txt
+          awk '$1=="file" || $1=="link" {print $2}' /tmp/logs/t0-staging-diff.txt > /tmp/t0-file-list.txt
+          if command -v zstd >/dev/null 2>&1; then COMP="zstd -3 -q"; EXT="tar.zst.age"; else COMP="gzip -3"; EXT="tar.gz.age"; fi
+          echo "t0 compressor $COMP" | tee -a /tmp/logs/t0-manifest.txt
+          set -o pipefail
+          tar -cf - -C out/target/product/spinel -T /tmp/t0-file-list.txt -C /tmp T0-MANIFEST.txt T0-STAGING-DIFF.txt T0-ASSEMBLY-CAPTURE.txt T0-CERTIFICATE.txt | $COMP | age -r "$RECIPIENT" > /tmp/t0-shard.$EXT
+          EC=$?
+          set +o pipefail
+          if [ "$EC" -ne 0 ] || [ ! -s /tmp/t0-shard.$EXT ]; then echo "T0 SHARD FAIL exit $EC"; exit 1; fi
+          SHARD_BYTES=$(stat -c%s /tmp/t0-shard.$EXT); echo "shard_bytes $SHARD_BYTES budget_max 1610612736" | tee -a /tmp/logs/t0-manifest.txt
+          if [ "$SHARD_BYTES" -gt 1610612736 ]; then echo "T0 SHARD BUDGET FAIL"; exit 1; fi
+          sha256sum /tmp/t0-shard.$EXT | tee -a /tmp/logs/t0-manifest.txt
+          ls -lh /tmp/t0-shard.$EXT | tee -a /tmp/logs/t0-manifest.txt
+          TAG="split-t0-${GITHUB_RUN_ID}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --title "TB371FC split T0 run ${GITHUB_RUN_ID}" --notes "Age-encrypted T0 staging shard + manifest binding. Delete after scoring/assembly verified." || { echo "T0 RELEASE CREATE FAIL"; exit 1; }
+          gh release upload "$TAG" /tmp/t0-shard.$EXT --clobber || { echo "T0 SHARD UPLOAD FAIL"; exit 1; }
+          mkdir -p /tmp/t0-download
+          gh release download "$TAG" --pattern "t0-shard.$EXT" --dir /tmp/t0-download --clobber || { echo "T0 SHARD DOWNLOAD FAIL"; exit 1; }
+          cmp /tmp/t0-shard.$EXT /tmp/t0-download/t0-shard.$EXT && echo "shard_download_cmp PASS" | tee -a /tmp/logs/t0-manifest.txt || { echo "T0 SHARD DOWNLOAD CMP FAIL"; exit 1; }
+          umask 077
+          printf '%s' "$CHECKPOINT_AGE_KEY" > /tmp/t0-age.key
+          mkdir -p /tmp/t0-restore
+          if [ "$EXT" = "tar.zst.age" ]; then DECOMP="zstd -d -q"; else DECOMP="gzip -d"; fi
+          set -o pipefail
+          age -d -i /tmp/t0-age.key /tmp/t0-download/t0-shard.$EXT | $DECOMP | tar --no-same-owner -xf - -C /tmp/t0-restore
+          EC=$?
+          set +o pipefail
+          rm -f /tmp/t0-age.key
+          if [ "$EC" -ne 0 ]; then echo "T0 RESTORE FAIL exit $EC"; exit 1; fi
+          python3 - <<'PYEOF' | tee -a /tmp/logs/t0-manifest.txt
+          import hashlib, os, sys
+          ok, checked = True, 0
+          for line in open('/tmp/t0-restore/T0-STAGING-DIFF.txt'):
+              parts = line.split()
+              if not parts:
+                  continue
+              rel = parts[1]
+              p = os.path.join('/tmp/t0-restore', rel)
+              if parts[0] == 'link':
+                  good = os.path.islink(p) and os.readlink(p) == parts[3]
+              else:
+                  good = os.path.isfile(p) and os.path.getsize(p) == int(parts[2]) and hashlib.sha256(open(p,'rb').read()).hexdigest() == parts[3]
+              checked += 1
+              if not good:
+                  ok = False
+                  print(f"restore_mismatch {rel}")
+          expected={line.split()[1] for line in open('/tmp/t0-restore/T0-STAGING-DIFF.txt') if line.split()}
+          expected |= {'T0-MANIFEST.txt','T0-STAGING-DIFF.txt','T0-ASSEMBLY-CAPTURE.txt','T0-CERTIFICATE.txt'}
+          actual=set()
+          for dp,dns,fns in os.walk('/tmp/t0-restore'):
+              for fn in fns:
+                  actual.add(os.path.relpath(os.path.join(dp,fn),'/tmp/t0-restore'))
+          cert={}
+          for line in open('/tmp/t0-restore/T0-CERTIFICATE.txt'):
+              k,v=line.split(); cert[k]=v
+          cert_ok=(cert.get('manifest_sha256')==hashlib.sha256(open('/tmp/t0-restore/T0-MANIFEST.txt','rb').read()).hexdigest() and cert.get('staging_diff_sha256')==hashlib.sha256(open('/tmp/t0-restore/T0-STAGING-DIFF.txt','rb').read()).hexdigest() and cert.get('assembly_capture_sha256')==hashlib.sha256(open('/tmp/t0-restore/T0-ASSEMBLY-CAPTURE.txt','rb').read()).hexdigest())
+          print(f"restore_checked {checked}")
+          print(f"restore_missing {sorted(expected-actual)}")
+          print(f"restore_unexpected {sorted(actual-expected)}")
+          print(f"binding_certificate_restore {'PASS' if cert_ok else 'FAIL'}")
+          ok=ok and checked>0 and actual==expected and cert_ok
+          print(f"roundtrip_check {'PASS' if ok else 'FAIL'}")
+          sys.exit(0 if ok else 1)
+          PYEOF
+          if [ $? -ne 0 ]; then echo "T0 ROUNDTRIP GATE FAIL"; exit 1; fi
+          cp /tmp/part-t0-slice.log /tmp/logs/ 2>/dev/null || true
+          echo "t0 exit 0 bounded slice round-trip complete" | tee /tmp/logs/t0-result.txt
+          du -sh out out/target/product/spinel/system out/host 2>/dev/null | tee -a /tmp/logs/t0-manifest.txt || true
+      - name: upload T0 encrypted shard artifact
         timeout-minutes: 10
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: part-checkpoints
-          path: /tmp/checkpoint-*.tar.age*
+          name: t0-encrypted-shard
+          path: /tmp/t0-shard.*.age
           if-no-files-found: warn
           retention-days: 3
       - name: G10f capture selective images age-encrypted
