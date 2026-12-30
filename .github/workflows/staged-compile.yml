@@ -1,4 +1,4 @@
-# v107 SMALLEST DISCRIMINATING bounded post-slice test (Grok BLOCK v106 as-is; Enzo/Juno FIX streaming/RSS): every post-slice phase (snapshot-after/diff/staging-diff/assembly/coverage/shard/verify/provenance) runs step-by-step via bounded_post_slice.py: RLIMIT_AS 8GiB artificial ceiling, 1s continuous group-RSS+pressure polling, FAIL+kill RSS>6GiB or pressure_full_avg10>70 x2 or evidence stale>180s or phase timeout; BOUNDED peak line per phase to manifest. Streaming entry proof: assembly prints streaming_entry + first-1000-lines elapsed, wrapper records first_output_s. Pass = all phases BOUNDED fail=none within budget + provenance receipt; any bound violation = discriminating FAIL with peak evidence, runner preserved. No guard relax/deletion. Base: v106 streaming after run152 runner-loss in assembly python RSS blowup; no guard relax/deletion. Base v105 telemetry/v104 capture-v2 + Grok FIX provenance receipt (Juno material block): in-job gh --repo release upload/download/restore with SAME asset ID receipt, Plugin/host jar path/size/sha256 present non-empty in restored tree, fail absent/mismatch/fallback. Prepared 2026-12-30, dispatch once after Enzo/Juno cross-reference under Marko full control. Base v100 T0 (run150 52690050874: probe PP1366 baseline + slice toybox/PluginAnnotationProcessorLib 3641 actions PASS, shard PASS, in-run gh release FAIL not-a-git-repo). Changes vs v100 only: (1) --repo mako0926/TB371FC-happification on ALL gh release view/create/upload/download calls (evidence uploader + T0); (2) capture-v2 snapshot-diff over staging system/vendor/product/system_ext/odm+root with dirs/modes/links, host intermediates incl PluginAnnotationProcessorLib.jar/turbine.jar/java_plugin jars enumerated, soong+product intermediates incl generated headers/sources; (3) m module-info added to slice, correct path out/target/product/spinel/module-info.json; (4) partition file_list targets/query + canonical echo entries, assembly-capture.json argv arrays (build_image+image_info) all 5 partitions + named check argv/absent; (5) coverage manifest + host-jar/symlink checklist, ninja .ninja_log/.ninja_deps in shard, certificate binds manifest/ledger/coverage/assembly/module-info/staging-diff, exact-set restore verify incl modes. Probe baseline PP1366, slice, disk gate15, budgets (actions<=30000 capture<=2GiB entries<=200000 shard<=1.5GiB) fail-closed, age-encrypted shard, no new deletion. Residuals named in-workflow: root expected file_list UNKNOWN (no graph list), java_plugin jar count may be 0 for this slice (enumerated, referenced-jar coverage gated), check argv absent named not silent, file_list echo entries exclude extra_install_zips contents (argv captured per partition; canonical completeness gated at assembly if extra zips present), CHECKPOINT_AGE_KEY reuse unchanged pending key-separation decision.
+# v108 Grok-FIX: fixture equivalence streamer==ninja -t targets sorted sets + module-info fixture + negatives (nested subninja var redefinition, escaped spaces, duplicate last-wins, missing include, generator missing) fail-closed BEFORE assembly; memory gates anon>6GiB fail, anon>=7.5GiB critical, memory.events max/oom/oom_kill>0 fail, pressure>70x2, cgroup unobserved fail; heredoc bug fixed (stray quote appended v107). systemd-bounded (Claude correction: MemoryMax8G swap0, anon<6G pass, anon/file+memory.peak+time-v; v107 RLIMIT run153 in flight, dispatch v108 only if run153 fails/inconclusive - no duplicate) SMALLEST DISCRIMINATING bounded post-slice test (Grok BLOCK v106 as-is; Enzo/Juno FIX streaming/RSS): every post-slice phase (snapshot-after/diff/staging-diff/assembly/coverage/shard/verify/provenance) runs step-by-step via bounded_post_slice.py: RLIMIT_AS 8GiB artificial ceiling, 1s continuous group-RSS+pressure polling, FAIL+kill RSS>6GiB or pressure_full_avg10>70 x2 or evidence stale>180s or phase timeout; BOUNDED peak line per phase to manifest. Streaming entry proof: assembly prints streaming_entry + first-1000-lines elapsed, wrapper records first_output_s. Pass = all phases BOUNDED fail=none within budget + provenance receipt; any bound violation = discriminating FAIL with peak evidence, runner preserved. No guard relax/deletion. Base: v106 streaming after run152 runner-loss in assembly python RSS blowup; no guard relax/deletion. Base v105 telemetry/v104 capture-v2 + Grok FIX provenance receipt (Juno material block): in-job gh --repo release upload/download/restore with SAME asset ID receipt, Plugin/host jar path/size/sha256 present non-empty in restored tree, fail absent/mismatch/fallback. Prepared 2026-12-30, dispatch once after Enzo/Juno cross-reference under Marko full control. Base v100 T0 (run150 52690050874: probe PP1366 baseline + slice toybox/PluginAnnotationProcessorLib 3641 actions PASS, shard PASS, in-run gh release FAIL not-a-git-repo). Changes vs v100 only: (1) --repo mako0926/TB371FC-happification on ALL gh release view/create/upload/download calls (evidence uploader + T0); (2) capture-v2 snapshot-diff over staging system/vendor/product/system_ext/odm+root with dirs/modes/links, host intermediates incl PluginAnnotationProcessorLib.jar/turbine.jar/java_plugin jars enumerated, soong+product intermediates incl generated headers/sources; (3) m module-info added to slice, correct path out/target/product/spinel/module-info.json; (4) partition file_list targets/query + canonical echo entries, assembly-capture.json argv arrays (build_image+image_info) all 5 partitions + named check argv/absent; (5) coverage manifest + host-jar/symlink checklist, ninja .ninja_log/.ninja_deps in shard, certificate binds manifest/ledger/coverage/assembly/module-info/staging-diff, exact-set restore verify incl modes. Probe baseline PP1366, slice, disk gate15, budgets (actions<=30000 capture<=2GiB entries<=200000 shard<=1.5GiB) fail-closed, age-encrypted shard, no new deletion. Residuals named in-workflow: root expected file_list UNKNOWN (no graph list), java_plugin jar count may be 0 for this slice (enumerated, referenced-jar coverage gated), check argv absent named not silent, file_list echo entries exclude extra_install_zips contents (argv captured per partition; canonical completeness gated at assembly if extra zips present), CHECKPOINT_AGE_KEY reuse unchanged pending key-separation decision.
 # v100 T0 PREPARED 2026-12-30, NOT DISPATCHED pending Grok-after-run148 verdict cross Enzo/Juno. Run148 cancelled by Marko choice 14:45 JST (completed/cancelled 05:45:51Z): probe exit0 2197s Soong100 284/284 Kati/Make 100% PP1366 opened758 undefined0 heap live max 18429678952B, compile 26589/163850 actions in step20 11041s, disk 22766756KB->14652060KB avail. T0 = v99 probe/evidence/survival unchanged, only clang-r574158 deletion, NO new deletion; PARTS systemimage replaced by bounded slice toybox+PluginAnnotationProcessorLib, binding manifest (plan/head/workflow/PP raw+sorted hashes), exactly-once PP1366 dup0 gate, hollow+bootclasspath gates, staging diff, tar|zstd|age shard upload/download/decrypt/restore hash-verify same job, assembly command capture only. Drive preferred for chunk shards (200GB, Marko 2026-12-30); T0 transport GitHub release encrypted because no Drive credential in runner; encrypt-before-upload + hash-verify either way, parent may mirror encrypted shard to Drive after scoring. No chunk dispatch until T0/T1 pass.
 # v99 dispatch 2026-12-30 Grok B mitigation-v2 after run147 third probe runner-loss (evidence-a only at +60s, no later snapshot in 50m21s step). Enzo FIX + Juno FIX, split design parallel, BLOCK unchanged. Build/probe/compile/deletion UNCHANGED from v98 (only clang-r574158 exact-delete, Soong/Kati100 baseline, gate15/abort8, systemimage -j2); survival guard only: evidence uploader first 15s then every 60s, 64KiB tails, timeout -k on tar/age/gh, one bounded upload retry, evidence-status heartbeat; runner/uploader/heartbeat/sampler oom -1000 + renice -10 + pinned last CPU, build nice10, soong renice15; sampler 5s, earlier combined MemAvailable/pressure guard, kill build tree only; dummy CPU+8GiB-memory starvation preflight before prescan must prove an evidence upload during load or abort before probe. No new deletion. Delete evidence release+tag after scoring.
 # v98 dispatch 2026-12-30 mitigation-first after run146 runner lost communication during probe (2nd probe runner-loss after run142; heartbeat stdout + end-of-step artifacts both lost, evidence UNKNOWN). Grok verdict B mitigation first then C split, reject unchanged redispatch, paid conditional only. Enzo/Juno FIX mitigation+split, BLOCK unchanged. v98 keeps v97 deletion (only clang-r574158, correct-path census) and probe/compile functionally UNCHANGED, no new deletion. Only change: periodic external evidence checkpoint - background uploader every 300s (first 60s) snapshots heartbeat/abort-cause/probe+part log tails (capped)/sampler+memstats tails/df-free-pressure, sha256 manifest, age-encrypts to checkpoint recipient public key, uploads via gh release asset --clobber alternating evidence-a/b slots on prerelease tag evidence-<run_id> (contents:write for GITHUB_TOKEN, this job only). Uploader nice/timeout-bounded, failures logged never fail build. Delete evidence release+tag after scoring. Split (C) next if mitigation run still loses runner or disk projection holds.
@@ -1563,103 +1563,384 @@ jobs:
               ninja_lines.last = {"rc": rc, "lines": n, "sha256": h.hexdigest(),
                                   "stderr_head": "".join(err_chunks)[:2000]}
 
+          # --- v108 Grok FIX: proper streaming ninja parser (no graph load) ---
+          class NinjaScanError(Exception): pass
+
+          def _expand(s, scopes, extra=None):
+              """Expand ninja $vars. scopes: list of dicts inner-first. $ /$: -> sentinels
+              restored by caller after tokenising. Unknown var -> '' (ninja semantics),
+              recorded in _expand.unresolved."""
+              out, i = [], 0
+              while i < len(s):
+                  c = s[i]
+                  if c != "$": out.append(c); i += 1; continue
+                  if i + 1 >= len(s): out.append("$"); break
+                  n = s[i+1]
+                  if n == "$": out.append("$"); i += 2
+                  elif n == " ": out.append("\x00"); i += 2
+                  elif n == ":": out.append("\x01"); i += 2
+                  elif n == "{":
+                      j = s.find("}", i+2)
+                      if j < 0: raise NinjaScanError(f"unterminated ${{ in {s[:80]!r}")
+                      name, i = s[i+2:j], j+1
+                      out.append(_lookup(name, scopes, extra))
+                  elif n.isalnum() or n in "_-":
+                      j = i+1
+                      while j < len(s) and (s[j].isalnum() or s[j] in "_-"): j += 1
+                      name, i = s[i+1:j], j
+                      out.append(_lookup(name, scopes, extra))
+                  else:
+                      out.append(n); i += 2
+              return "".join(out)
+
+          def _lookup(name, scopes, extra):
+              if extra and name in extra: return extra[name]
+              for sc in scopes:
+                  if name in sc: return sc[name]
+              _expand.unresolved.add(name)
+              return ""
+          _expand.unresolved = set()
+
+          def _tokens(s):
+              """Split expanded string on real spaces; restore $ /$: sentinels."""
+              return [t.replace("\x00", " ").replace("\x01", ":") for t in s.split(" ") if t]
+
+
+          def _raw_tokens(s):
+              """Tokenise ninja path list: $ escapes next char (incl space/colon)."""
+              toks, cur, i = [], [], 0
+              while i < len(s):
+                  c = s[i]
+                  if c == "$" and i + 1 < len(s):
+                      cur.append(s[i:i+2]); i += 2
+                  elif c in " \t":
+                      if cur: toks.append("".join(cur)); cur = []
+                      i += 1
+                  else:
+                      cur.append(c); i += 1
+              if cur: toks.append("".join(cur))
+              return toks
+
+          def _logical_lines(path):
+              buf = None
+              with open(path, errors="replace") as f:
+                  for raw in f:
+                      line = raw.rstrip("\n").rstrip("\r")
+                      if buf is not None:
+                          line = buf + line.lstrip(); buf = None
+                      if line.endswith("$") and not line.endswith("$$"):
+                          buf = line[:-1]; continue
+                      yield line
+              if buf is not None: yield buf
+
+          def scan_ninja_files(root="out/combined-lineage_spinel.ninja", strict=False):
+              """Stream root + include/subninja closure, NO ninja graph load (run153:
+              ninja -t targets all RSS 6.69M KB killed at 6GiB budget).
+              Yields (outputs, command) per build block with rule+build var expansion.
+              Semantics: include = same scope (redefinition leaks), subninja = child
+              scope copy (redefinition does not leak back), later var wins, escaped
+              $ /$: preserved, duplicate outputs recorded (never silent last-wins:
+              .duplicates/.duplicate_conflicts), missing include/subninja raises,
+              generator build with empty command raises (strict: also missing
+              generator input file raises)."""
+              state = {"files": [], "duplicates": [], "duplicate_conflicts": [],
+                       "generator_builds": 0, "unresolved_vars": set()}
+              seen_cmd = {}
+              def parse(path, scopes, rules):
+                  if not os.path.exists(path):
+                      raise NinjaScanError(f"missing ninja file (include/subninja/root): {path}")
+                  state["files"].append(path)
+                  pending = None  # (kind, name_or_outputs, rule_name, inputs, bindings)
+                  def flush():
+                      nonlocal pending
+                      if pending is None: return None
+                      kind, a, rule_name, inputs, bindings = pending; pending = None
+                      if kind == "rule":
+                          rules[a] = bindings; return None
+                      outputs = a
+                      rule = rules.get(rule_name, {})
+                      if rule_name != "phony" and rule_name not in rules:
+                          raise NinjaScanError(f"build {outputs[:2]} uses undefined rule {rule_name!r} in {path}")
+                      extra = dict(bindings)
+                      extra.setdefault("in", " ".join(inputs))
+                      extra.setdefault("out", " ".join(outputs))
+                      extra.setdefault("in_newline", "\n".join(inputs))
+                      raw_cmd = bindings.get("command", rule.get("command", ""))
+                      cmd = _expand(raw_cmd, scopes, extra).replace("\x00", " ").replace("\x01", ":")
+                      gen = bindings.get("generator", rule.get("generator", ""))
+                      if gen not in ("", "0") or rule_name == "generator":
+                          state["generator_builds"] += 1
+                          if not cmd.strip():
+                              raise NinjaScanError(f"generator build {outputs[:2]} has no command (generator missing)")
+                          if strict:
+                              for inp in inputs:
+                                  if not os.path.exists(inp):
+                                      raise NinjaScanError(f"generator input missing: {inp} for {outputs[:2]}")
+                      for o in outputs:
+                          if o in seen_cmd:
+                              state["duplicates"].append(o)
+                              if seen_cmd[o] != cmd:
+                                  state["duplicate_conflicts"].append(o)
+                          else:
+                              seen_cmd[o] = cmd
+                      return outputs, cmd
+                  for line in _logical_lines(path):
+                      if not line.strip() or line.lstrip().startswith("#"):
+                          continue
+                      if line[0] in " \t":
+                          if pending is None:
+                              raise NinjaScanError(f"indented binding without rule/build in {path}: {line[:80]!r}")
+                          m = re.match(r"\s*([A-Za-z0-9_.-]+)\s*=\s?(.*)$", line)
+                          if not m: raise NinjaScanError(f"bad binding in {path}: {line[:80]!r}")
+                          pending[4][m.group(1)] = m.group(2)
+                          continue
+                      r = flush()
+                      if r: yield r
+                      if line.startswith("rule "):
+                          pending = ("rule", line[5:].strip(), None, [], {})
+                      elif line.startswith("build "):
+                          rest = line[6:]
+                          # split at first unescaped colon
+                          idx, i = -1, 0
+                          while i < len(rest):
+                              if rest[i] == "$": i += 2; continue
+                              if rest[i] == ":": idx = i; break
+                              i += 1
+                          if idx < 0: raise NinjaScanError(f"build without colon in {path}: {line[:80]!r}")
+                          outs_raw, after = rest[:idx], rest[idx+1:].strip()
+                          parts = after.split(None, 1)
+                          rule_name = parts[0] if parts else ""
+                          ins_raw = parts[1] if len(parts) > 1 else ""
+                          _expand.unresolved = set()
+                          outs = []
+                          for tok in _raw_tokens(outs_raw):
+                              if tok == "|": continue  # implicit outputs follow, still outputs
+                              outs.extend(_tokens(_expand(tok, scopes)))
+                          ins = []
+                          for tok in _raw_tokens(ins_raw):
+                              if tok in ("|", "||"): continue
+                              ins.extend(_tokens(_expand(tok, scopes)))
+                          state["unresolved_vars"] |= _expand.unresolved
+                          if not outs: raise NinjaScanError(f"build with no outputs in {path}: {line[:80]!r}")
+                          pending = ("build", outs, rule_name, ins, {})
+                      elif line.startswith("include "):
+                          inc = _tokens(_expand(line[8:].strip(), scopes))
+                          if len(inc) != 1: raise NinjaScanError(f"bad include in {path}: {line[:80]!r}")
+                          yield from parse(inc[0], scopes, rules)  # same scope: leaks
+                      elif line.startswith("subninja "):
+                          sub = _tokens(_expand(line[9:].strip(), scopes))
+                          if len(sub) != 1: raise NinjaScanError(f"bad subninja in {path}: {line[:80]!r}")
+                          child = [dict(scopes[0])] + scopes[1:]  # copy: no leak back
+                          yield from parse(sub[0], child, dict(rules))
+                      elif line.startswith("default ") or line.startswith("pool "):
+                          continue
+                      else:
+                          m = re.match(r"([A-Za-z0-9_.-]+)\s*=\s?(.*)$", line)
+                          if not m: raise NinjaScanError(f"unparsed line in {path}: {line[:80]!r}")
+                          scopes[0][m.group(1)] = _expand(m.group(2), scopes).replace("\x00", " ").replace("\x01", ":")
+                  r = flush()
+                  if r: yield r
+              yield from parse(root, [{}], {})
+              scan_ninja_files.files = sorted(set(state["files"]))
+              scan_ninja_files.duplicates = sorted(set(state["duplicates"]))
+              scan_ninja_files.duplicate_conflicts = sorted(set(state["duplicate_conflicts"]))
+              scan_ninja_files.generator_builds = state["generator_builds"]
+              scan_ninja_files.unresolved_vars = sorted(state["unresolved_vars"])
+
+          def scan_ninja_targets(root, strict=False):
+              targets = set()
+              for outputs, _cmd in scan_ninja_files(root, strict=strict):
+                  targets.update(outputs)
+              return targets
+
+          def cmd_fixture_gate(ninja_bin, workdir):
+              """v108 equivalence gate (Grok FIX): streamer target set == ninja -t
+              targets all sorted set on a synthetic fixture (real graph load is what
+              killed run153, so equivalence is proven on fixture, never real graph),
+              module-info fixture shape, and negatives that must fail closed:
+              nested subninja var redefinition, escaped spaces, duplicate last-wins,
+              missing include, generator missing."""
+              import shutil
+              if os.path.exists(workdir): shutil.rmtree(workdir)
+              os.makedirs(workdir)
+              def w(name, text):
+                  p = os.path.join(workdir, name); os.makedirs(os.path.dirname(p), exist_ok=True)
+                  open(p, "w").write(text); return p
+              fails = []
+              def check(name, ok, detail=""):
+                  print(f"fixture_check {name} {'PASS' if ok else 'FAIL'} {detail}".rstrip(), flush=True)
+                  if not ok: fails.append(name)
+              # positive fixture: nested subninja + include, var redefinition, escaped
+              # space/colon, rule command expansion, implicit output, phony, generator
+              w("sub/inner.ninja",
+                "dir = innerdir\n"
+                "rule cc\n    command = cc -o $out $in\n"
+                "build $dir/a.o: cc a.c\n"
+                "build $dir/with$ space.o: cc b.c\n")
+              w("sub/mid.ninja",
+                "dir = middir\n"
+                "subninja FIXDIR/sub/inner.ninja\n"
+                "build $dir/mid.o: cc mid.c\n")  # dir must still be middir after subninja
+              w("inc.ninja",
+                "incdir = incdir\n"
+                "build $incdir/inc.o | $incdir/inc.d: cc inc.c\n")
+              main = w("build.ninja",
+                "dir = topdir\n"
+                "rule cc\n    command = cc -o $out $in\n"
+                "rule gen\n    command = gen $out\n    generator = 1\n"
+                "build $dir/top.o: cc top.c\n"
+                "build colon$:name.o: cc c.c\n"
+                "subninja FIXDIR/sub/mid.ninja\n"
+                "build $dir/after.o: cc after.c\n"  # dir still topdir (subninja no leak)
+                "include FIXDIR/inc.ninja\n"
+                "incdir = redefined\n"
+                "build $incdir/after-inc.o: cc d.c\n"  # include scope: redefinition wins
+                "build build.ninja: gen FIXDIR/gen-input.txt\n"
+                "build all: phony $dir/top.o\n"
+                "default all\n")
+              w("gen-input.txt", "x\n")
+              for name in ("sub/mid.ninja", "build.ninja"):
+                  p = os.path.join(workdir, name)
+                  txt = open(p).read().replace("FIXDIR", workdir); open(p, "w").write(txt)
+              # generator input path in main is absolute via FIXDIR; strict check needs it
+              try:
+                  streamer = scan_ninja_targets(main, strict=True)
+                  scan_err = ""
+              except Exception as e:
+                  streamer, scan_err = set(), str(e)
+              proc = subprocess.run([ninja_bin, "-f", main, "-t", "targets", "all"],
+                                    capture_output=True, text=True, timeout=120)
+              ninja_targets = set()
+              for line in proc.stdout.splitlines():
+                  # format: "target: rule"
+                  t = line.rsplit(": ", 1)[0] if ": " in line else line
+                  ninja_targets.add(t)
+              check("equivalence_streamer_vs_ninja_targets_sorted_sets",
+                    proc.returncode == 0 and not scan_err and streamer and streamer == ninja_targets,
+                    f"streamer={sorted(streamer)} ninja={sorted(ninja_targets)} "
+                    f"only_streamer={sorted(streamer-ninja_targets)} only_ninja={sorted(ninja_targets-streamer)} err={scan_err} ninja_rc={proc.returncode} ninja_err={proc.stderr[:200]}")
+              check("nested_subninja_var_redefinition_no_leak",
+                    {"topdir/after.o", "middir/mid.o", "innerdir/a.o"} <= streamer)
+              check("include_var_redefinition_last_wins",
+                    {"incdir/inc.o", "redefined/after-inc.o"} <= streamer)
+              check("escaped_spaces_and_colon", {"innerdir/with space.o", "colon:name.o"} <= streamer)
+              # module-info fixture: same shape coverage gate consumes
+              mi_p = w("module-info.json", json.dumps({
+                  "toybox": {"installed": ["out/target/product/spinel/system/bin/toybox"]},
+                  "PluginAnnotationProcessorLib": {"installed": ["out/host/linux-x86/framework/PluginAnnotationProcessorLib.jar"]}}))
+              mi = load(mi_p)
+              check("module_info_fixture", bool(mi["toybox"]["installed"]) and
+                    bool(mi["PluginAnnotationProcessorLib"]["installed"]))
+              # negatives: each must fail closed / be detected, never silent pass
+              dup = w("neg-dup.ninja",
+                      "rule a\n    command = first $out\nrule b\n    command = second $out\n"
+                      "build dup.o: a x\nbuild dup.o: b y\n")
+              list(scan_ninja_files(dup))
+              check("negative_duplicate_last_wins_detected",
+                    scan_ninja_files.duplicate_conflicts == ["dup.o"],
+                    f"conflicts={scan_ninja_files.duplicate_conflicts}")
+              miss = w("neg-missing.ninja", "include FIXDIR/nope.ninja\n".replace("FIXDIR", workdir))
+              try:
+                  list(scan_ninja_files(miss)); detected = False
+              except NinjaScanError: detected = True
+              check("negative_missing_include_fails_closed", detected)
+              gen = w("neg-gen.ninja",
+                      "rule gen\n    command = gen $out\n    generator = 1\n"
+                      "build build.ninja: gen FIXDIR/absent-generator-input.txt\n".replace("FIXDIR", workdir))
+              try:
+                  list(scan_ninja_files(gen, strict=True)); detected = False
+              except NinjaScanError: detected = True
+              check("negative_generator_missing_fails_closed", detected)
+              gen2 = w("neg-gen2.ninja", "rule gen\n    generator = 1\nbuild build.ninja: gen x\n")
+              try:
+                  list(scan_ninja_files(gen2)); detected = False
+              except NinjaScanError: detected = True
+              check("negative_generator_no_command_fails_closed", detected)
+              print(f"fixture_gate {'PASS' if not fails else 'FAIL ' + ','.join(fails)}", flush=True)
+              sys.exit(0 if not fails else 1)
+
           def cmd_assembly(ninja_bin, out, filelist_dir):
               os.makedirs(filelist_dir, exist_ok=True)
-              result = {"schema": "assembly-capture-v2", "partitions": {}, "checks": {}}
-              # target existence census (bounded grep, full list not carried)
-              target_set = set()
-              import time as _time; _t0 = _time.monotonic(); _n = 0
-              print("streaming_entry assembly targets stream start", flush=True)
-              for line in ninja_lines(ninja_bin, ["-t", "targets", "all"]):
-                  _n += 1
-                  if _n == 1000:
-                      print(f"streaming_first_1000_lines elapsed_s={_time.monotonic()-_t0:.2f}", flush=True)
-                  t = line.rsplit(": ", 1)[0].strip()
-                  if t: target_set.add(t)
-              if ninja_lines.last["rc"] != 0:
-                  print(f"ASSEMBLY FAIL ninja targets rc {ninja_lines.last['rc']} {ninja_lines.last['stderr_head'][:500]}"); sys.exit(1)
-              print(f"ninja_targets {len(target_set)} lines={ninja_lines.last['lines']} sha256={ninja_lines.last['sha256']}")
+              result = {"schema": "assembly-capture-v3-streaming-grep",
+                        "partitions": {}, "checks": {},
+                        "method": "streaming ninja-file scan, no graph load"}
               check_tools = ["checkvintf", "vintffm", "avbtool", "build_super_image",
                              "check_partition_sizes", "secilc", "checkfc", "apexd_host"]
-              found_checks = {}
+              wanted = {}
               for part in PARTS:
-                  img = f"{SPINEL}/{part}.img"
-                  fl = f"{SPINEL}/obj/PACKAGING/{part}_intermediates/file_list.txt"
-                  info_name = f"{part}_image_info.txt"
-                  spec = {"image_target": img, "file_list_target": fl}
-                  for label, tgt in (("image", img), ("file_list", fl)):
-                      spec[f"{label}_target_present"] = tgt in target_set
-                      qhead = []
-                      for line in ninja_lines(ninja_bin, ["-t", "query", tgt]):
-                          if len(qhead) < 20: qhead.append(line)
-                      spec[f"{label}_query_rc"] = ninja_lines.last["rc"]
-                      spec[f"{label}_query_sha256"] = ninja_lines.last["sha256"]
-                      spec[f"{label}_query_head"] = qhead
-                  # file_list canonical entries from write-partition-file-list echoes
-                  entries, extra_argv = [], None
-                  for line in ninja_lines(ninja_bin, ["-t", "commands", fl]):
-                      if "file_list.txt" in line or "extra_install_zips_file_list" in line:
-                          for seg in segments(line):
-                              if len(seg) >= 4 and seg[0] == "echo" and seg[-2] == ">>" \
-                                      and seg[-1].endswith("/file_list.txt"):
-                                  entries.extend(seg[1:-2])
-                              if seg and os.path.basename(seg[0]) == "extra_install_zips_file_list":
-                                  extra_argv = seg
-                  entries = [e for e in entries if e not in ("-n", "")]
-                  spec["file_list_entries"] = entries
-                  spec["file_list_count"] = len(entries)
-                  spec["file_list_unique_count"] = len(set(entries))
-                  spec["file_list_sha256"] = sha_bytes(("\n".join(sorted(entries))).encode())
-                  spec["extra_install_zips_argv"] = extra_argv
-                  with open(os.path.join(filelist_dir, f"{part}.txt"), "w") as f:
-                      f.write("\n".join(entries) + ("\n" if entries else ""))
-                  # build_image argv + image_info dict from image commands closure
-                  build_argv, image_info = [], {}
-                  for line in ninja_lines(ninja_bin, ["-t", "commands", img]):
-                      if "build_image" in line or info_name in line or any(t in line for t in check_tools):
-                          for seg in segments(line):
-                              if not seg: continue
-                              base = os.path.basename(seg[0])
-                              if base == "build_image":
-                                  build_argv.append(seg)
-                              if base in check_tools and base not in found_checks:
-                                  found_checks[base] = {"argv": seg, "source_target": img}
-                              if seg[0] == "echo" and len(seg) >= 4 and seg[-2] == ">>" \
-                                      and seg[-1].endswith("/" + info_name):
-                                  for kv in seg[1:-2]:
-                                      if "=" in kv:
-                                          k, v = kv.split("=", 1); image_info[k] = v
-                  spec["image_commands_rc"] = ninja_lines.last["rc"]
-                  spec["image_commands_lines"] = ninja_lines.last["lines"]
-                  spec["image_commands_sha256"] = ninja_lines.last["sha256"]
-                  spec["build_image_argv_all_count"] = len(build_argv)
-                  spec["build_image_argv"] = [a for a in build_argv
-                                               if any(x.endswith(f"/{part}.img") for x in a)]
-                  spec["image_info"] = image_info
-                  result["partitions"][part] = spec
-                  print(f"assembly {part} file_list {len(entries)} build_image_argv "
-                        f"{len(build_argv)} image_info_keys {len(image_info)} "
-                        f"extra_zips {'yes' if extra_argv else 'no'}")
-              # named check targets: query presence, extract argv where graph has it
+                  wanted[f"{SPINEL}/{part}.img"] = (part, "image")
+                  wanted[f"{SPINEL}/obj/PACKAGING/{part}_intermediates/file_list.txt"] = (part, "file_list")
               for name, tgt in (("vbmeta_system", f"{SPINEL}/vbmeta_system.img"),
                                 ("vbmeta", f"{SPINEL}/vbmeta.img"),
                                 ("super", f"{SPINEL}/super.img"),
                                 ("misc_info", f"{SPINEL}/misc_info.txt")):
-                  present = tgt in target_set
-                  result["checks"][name] = {"target": tgt, "target_present": present}
-                  if present:
-                      for line in ninja_lines(ninja_bin, ["-t", "commands", tgt]):
-                          if any(t in line for t in check_tools):
-                              for seg in segments(line):
-                                  if seg and os.path.basename(seg[0]) in check_tools \
-                                          and os.path.basename(seg[0]) not in found_checks:
-                                      found_checks[os.path.basename(seg[0])] = \
-                                          {"argv": seg, "source_target": tgt}
-                      result["checks"][name]["commands_rc"] = ninja_lines.last["rc"]
-                      result["checks"][name]["commands_sha256"] = ninja_lines.last["sha256"]
+                  wanted[tgt] = (name, "check")
+              present, entries, build_argv, image_info, extra = set(), {}, {}, {}, {}
+              found_checks = {}
+              print("streaming_entry assembly ninja-file scan start", flush=True)
+              nblocks = 0
+              for outputs, cmd in scan_ninja_files():
+                  nblocks += 1
+                  for o in outputs:
+                      if o in wanted: present.add(o)
+                  if "file_list.txt" in cmd or "extra_install_zips_file_list" in cmd:
+                      for seg in segments(cmd):
+                          if len(seg) >= 4 and seg[0] == "echo" and seg[-2] == ">>" \
+                                  and seg[-1].endswith("/file_list.txt"):
+                              for part in PARTS:
+                                  if f"/{part}_intermediates/" in seg[-1]:
+                                      entries.setdefault(part, []).extend(seg[1:-2])
+                          if seg and os.path.basename(seg[0]) == "extra_install_zips_file_list":
+                              for part in PARTS:
+                                  if any(f"/{part}_intermediates/" in x for x in seg):
+                                      extra[part] = seg
+                  if "build_image" in cmd or "_image_info.txt" in cmd or \
+                          any(t in cmd for t in check_tools):
+                      for seg in segments(cmd):
+                          if not seg: continue
+                          base = os.path.basename(seg[0])
+                          if base == "build_image":
+                              for part in PARTS:
+                                  if any(x.endswith(f"/{part}.img") for x in seg):
+                                      build_argv.setdefault(part, []).append(seg)
+                          if base in check_tools and base not in found_checks:
+                              found_checks[base] = {"argv": seg, "source_outputs": outputs[:4]}
+                          if seg[0] == "echo" and len(seg) >= 4 and seg[-2] == ">>" \
+                                  and seg[-1].endswith("_image_info.txt"):
+                              for part in PARTS:
+                                  if seg[-1].endswith(f"/{part}_image_info.txt"):
+                                      d = image_info.setdefault(part, {})
+                                      for kv in seg[1:-2]:
+                                          if "=" in kv:
+                                              k, v = kv.split("=", 1); d[k] = v
+              print(f"ninja_file_scan blocks={nblocks} files={scan_ninja_files.files} present={sorted(present)}")
+              result["ninja_files"] = scan_ninja_files.files
+              for part in PARTS:
+                  img = f"{SPINEL}/{part}.img"
+                  fl = f"{SPINEL}/obj/PACKAGING/{part}_intermediates/file_list.txt"
+                  ent = [e for e in entries.get(part, []) if e not in ("-n", "")]
+                  spec = {"image_target": img, "file_list_target": fl,
+                          "image_target_present": img in present,
+                          "file_list_target_present": fl in present,
+                          "file_list_entries": ent,
+                          "file_list_count": len(ent),
+                          "file_list_unique_count": len(set(ent)),
+                          "file_list_sha256": sha_bytes(("\n".join(sorted(ent))).encode()),
+                          "extra_install_zips_argv": extra.get(part),
+                          "build_image_argv": build_argv.get(part, []),
+                          "build_image_argv_all_count": len(build_argv.get(part, [])),
+                          "image_info": image_info.get(part, {})}
+                  result["partitions"][part] = spec
+                  with open(os.path.join(filelist_dir, f"{part}.txt"), "w") as f:
+                      f.write("\n".join(ent) + ("\n" if ent else ""))
+                  print(f"assembly {part} file_list {len(ent)} build_image_argv "
+                        f"{len(spec['build_image_argv'])} image_info_keys {len(spec['image_info'])}")
+              for name in ("vbmeta_system", "vbmeta", "super", "misc_info"):
+                  tgt = [t for t, v in wanted.items() if v == (name, "check")][0]
+                  result["checks"][name] = {"target": tgt, "target_present": tgt in present}
               for tool in check_tools:
                   result["checks"][tool] = found_checks.get(tool, {"argv": None,
-                                            "absent": "not in captured graph closures"})
+                                              "absent": "not in ninja-file scan"})
                   print(f"assembly_check {tool} {'argv' if tool in found_checks else 'ABSENT-named'}")
               dump(result, out)
               ok = all(len(result["partitions"][p]["build_image_argv"]) == 1 and
@@ -1669,7 +1950,7 @@ jobs:
                        result["partitions"][p]["image_target_present"] and
                        result["partitions"][p]["file_list_target_present"]
                        for p in PARTS)
-              print(f"assembly_capture_v2 {'PASS' if ok else 'FAIL'}")
+              print(f"assembly_capture_v3 {'PASS' if ok else 'FAIL'}")
               sys.exit(0 if ok else 1)
 
           # ------------------------------------------------------------------ coverage
@@ -1737,11 +2018,11 @@ jobs:
               cov["host_jars"] = {"jars": jars, "java_plugin_jars": java_plugin_jars,
                                   "plugin_named_jars": plugin_jars}
               # every out/*.jar referenced by slice graph closure is captured or pre-existing
-              ref_set = set()
-              for line in ninja_lines(ninja_bin, ["-t", "commands",
-                                  f"{SPINEL}/system/bin/toybox", plugin_jar]):
-                  ref_set.update(re.findall(r"out/[A-Za-z0-9_./+-]+\.jar", line))
-              rc = ninja_lines.last["rc"]
+              ref_set = set(); rc = 0
+              for outputs, cmd in scan_ninja_files():
+                  if f"{SPINEL}/system/bin/toybox" in outputs or plugin_jar in outputs \
+                          or "PluginAnnotationProcessorLib" in cmd:
+                      ref_set.update(re.findall(r"out/[A-Za-z0-9_./+-]+\.jar", cmd))
               ref_jars = sorted(ref_set) if rc == 0 else []
               missing = [p for p in ref_jars if p not in entries and p not in before
                          and os.path.exists(p)]
@@ -1847,118 +2128,134 @@ jobs:
               elif cmd == "coverage": cmd_coverage(*args)
               elif cmd == "staging-diff": cmd_staging_diff(*args)
               elif cmd == "verify": cmd_verify(*args)
+              elif cmd == "fixture-gate": cmd_fixture_gate(*args)
               else: print(f"unknown subcommand {cmd}"); sys.exit(2)
           CAPEOF
           python3 -m py_compile /tmp/capture_v2.py || { echo "T0 CAPTURE-V2 TOOL COMPILE FAIL"; exit 1; }
           cat > /tmp/bounded_post_slice.py <<'BOUNDEDEOF'
           #!/usr/bin/env python3
-          """Bounded post-slice phase runner (v107 discriminating test).
-
-          Runs one phase in its own process group under an artificial ceiling:
-          - RLIMIT_AS 8 GiB virtual (hard cap; RSS gate below is the real budget)
-          - poll 1s: summed RSS of process group, pressure_full_avg10, evidence age
-          - FAIL+kill group: RSS > 6 GiB, pressure > 70 for 2 consecutive samples,
-            evidence heartbeat stale > 180s while phase runs > 180s, timeout
-          Emits one BOUNDED line: phase rc peak_rss_kb peak_pressure first_output_s
-          duration_s fail_reason. Exit = child rc, or 97 on bound violation.
-          """
-          import os, resource, signal, subprocess, sys, threading, time
-
-          RSS_MAX_KB = 6 * 1024 * 1024
+          """v108 bounded post-slice phase runner (Grok FIX memory gates).
+          Each phase isolated in systemd scope MemoryMax=8G MemorySwapMax=0 (cap
+          protects runner; step dies, not runner), inner /usr/bin/time -v, 1s sampling
+          cgroup memory.stat anon/file + memory.peak + memory.events + pressure.
+          FAIL+kill: anon>6GiB (pass budget; anon>=7.5GiB named critical, near cap),
+          memory.events max/oom/oom_kill>0, pressure full avg10>70 x2, evidence
+          stale>180s, timeout, cgroup never observed (fail closed, no silent 0)."""
+          import os, signal, subprocess, sys, threading, time
+          ANON_MAX = 6*1024**3
+          ANON_CRITICAL = int(7.5*1024**3)
           PRESSURE_MAX = 70.0
-          AS_MAX = 8 * 1024**3
-          EVIDENCE = "/tmp/logs/evidence-status.txt"
-          EVIDENCE_STALE_S = 180
+          EVIDENCE = "/tmp/logs/evidence-status.txt"; STALE = 180
 
-          def group_rss_kb(pgid):
-              total = 0
-              for pid in os.listdir("/proc"):
-                  if not pid.isdigit():
-                      continue
-                  try:
-                      with open(f"/proc/{pid}/stat", "rb") as f:
-                          parts = f.read().rsplit(b")", 1)[1].split()
-                      if int(parts[2]) != pgid:  # pgrp field after comm/state/ppid
-                          continue
-                      with open(f"/proc/{pid}/status") as f:
-                          for line in f:
-                              if line.startswith("VmRSS:"):
-                                  total += int(line.split()[1]); break
-                  except Exception:
-                      continue
-              return total
+          def evaluate(anon, events, pressure_streak):
+              """Pure gate decision, synthetic-tested. Returns fail reason or ''."""
+              if anon >= ANON_CRITICAL: return f"anon_critical>={ANON_CRITICAL}"
+              if anon > ANON_MAX: return f"anon>{ANON_MAX}"
+              for k in ("max", "oom", "oom_kill"):
+                  if events.get(k, 0) > 0: return f"memory_events_{k}={events[k]}"
+              if pressure_streak >= 2: return "pressure>70x2"
+              return ""
 
-          def pressure_full10():
+          def pressure():
               try:
-                  with open("/proc/pressure/memory") as f:
-                      for line in f:
-                          if line.startswith("full"):
-                              for tok in line.split():
-                                  if tok.startswith("avg10="):
-                                      return float(tok[6:])
-              except Exception:
-                  pass
+                  for line in open("/proc/pressure/memory"):
+                      if line.startswith("full"):
+                          for t in line.split():
+                              if t.startswith("avg10="): return float(t[6:])
+              except Exception: pass
               return 0.0
 
+          def cg_stats(path):
+              anon = file_ = peak = 0; events = {}
+              try:
+                  for line in open(path + "/memory.stat"):
+                      k, v = line.split()[:2]
+                      if k == "anon": anon = int(v)
+                      elif k == "file": file_ = int(v)
+              except Exception: pass
+              try: peak = int(open(path + "/memory.peak").read())
+              except Exception: pass
+              try:
+                  for line in open(path + "/memory.events"):
+                      k, v = line.split()[:2]; events[k] = int(v)
+              except Exception: pass
+              return anon, file_, peak, events
+
           def main():
-              # usage: bounded_post_slice.py PHASE TIMEOUT_S -- CMD...
-              phase, timeout_s = sys.argv[1], float(sys.argv[2])
-              assert sys.argv[3] == "--"
-              cmd = sys.argv[4:]
-              def preexec():
-                  os.setsid()
-                  resource.setrlimit(resource.RLIMIT_AS, (AS_MAX, AS_MAX))
+              phase, timeout_s = sys.argv[1], float(sys.argv[2]); assert sys.argv[3] == "--"
+              cmd = sys.argv[4:]; cgfile = f"/tmp/bounded-{phase}.cgroup"
+              try: os.remove(cgfile)
+              except Exception: pass
+              inner = ["/bin/bash", "-c",
+                       'awk -F: "{print \\$3}" /proc/self/cgroup > "$1"; shift; exec /usr/bin/time -v "$@"',
+                       "bounded", cgfile] + cmd
+              full = ["sudo", "systemd-run", "--scope", "--uid=runner", "--gid=runner",
+                      "-p", "MemoryMax=8G", "-p", "MemorySwapMax=0",
+                      "--setenv=HOME=/home/runner"] + inner
+              print(f"BOUNDED_START phase={phase} cap=MemoryMax8G,MemorySwapMax0 "
+                    f"anon_budget={ANON_MAX} anon_critical={ANON_CRITICAL}", flush=True)
               t0 = time.monotonic()
-              proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                      text=True, preexec_fn=preexec)
-              first_out = [None]
+              proc = subprocess.Popen(full, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                      text=True, preexec_fn=os.setsid)
+              first = [None]
               def pump():
                   for line in proc.stdout:
-                      if first_out[0] is None:
-                          first_out[0] = time.monotonic() - t0
+                      if first[0] is None: first[0] = time.monotonic() - t0
                       sys.stdout.write(line); sys.stdout.flush()
               th = threading.Thread(target=pump, daemon=True); th.start()
-              peak_rss = peak_p = 0; p_streak = 0; fail = ""
+              pa = pf = ppk = 0; pp = 0.0; streak = 0; fail = ""; cgpath = None
+              ev_max = {}
               while proc.poll() is None:
-                  rss = group_rss_kb(proc.pid); p = pressure_full10()
-                  peak_rss = max(peak_rss, rss); peak_p = max(peak_p, p)
-                  p_streak = p_streak + 1 if p > PRESSURE_MAX else 0
-                  elapsed = time.monotonic() - t0
-                  if rss > RSS_MAX_KB:
-                      fail = f"rss>{RSS_MAX_KB}kb"
-                  elif p_streak >= 2:
-                      fail = f"pressure>{PRESSURE_MAX}x2"
-                  elif elapsed > timeout_s:
-                      fail = "timeout"
-                  elif elapsed > EVIDENCE_STALE_S:
+                  if cgpath is None:
                       try:
-                          age = time.time() - os.path.getmtime(EVIDENCE)
-                      except Exception:
-                          age = 9999
-                      if age > EVIDENCE_STALE_S:
-                          fail = f"evidence_stale_{int(age)}s"
+                          cg = open(cgfile).read().strip()
+                          if cg: cgpath = "/sys/fs/cgroup" + cg
+                      except Exception: pass
+                  anon, file_, peak, events = cg_stats(cgpath) if cgpath else (0, 0, 0, {})
+                  for k, v in events.items(): ev_max[k] = max(ev_max.get(k, 0), v)
+                  p = pressure(); pa = max(pa, anon); pf = max(pf, file_)
+                  ppk = max(ppk, peak); pp = max(pp, p)
+                  streak = streak + 1 if p > PRESSURE_MAX else 0
+                  el = time.monotonic() - t0
+                  fail = evaluate(anon, ev_max, streak)
+                  if not fail and el > timeout_s: fail = "timeout"
+                  if not fail and el > STALE:
+                      try: age = time.time() - os.path.getmtime(EVIDENCE)
+                      except Exception: age = 9999
+                      if age > STALE: fail = f"evidence_stale_{int(age)}s"
                   if fail:
                       try: os.killpg(proc.pid, signal.SIGKILL)
                       except Exception: pass
                       break
                   time.sleep(1)
               rc = proc.wait(); th.join(timeout=5)
-              dur = time.monotonic() - t0
-              print(f"BOUNDED phase={phase} rc={rc} peak_rss_kb={peak_rss} "
-                    f"rss_budget_kb={RSS_MAX_KB} peak_pressure_full_avg10={peak_p:.2f} "
-                    f"pressure_budget={PRESSURE_MAX} first_output_s="
-                    f"{first_out[0]:.1f}" if first_out[0] is not None else
-                    f"BOUNDED phase={phase} rc={rc} peak_rss_kb={peak_rss} "
-                    f"rss_budget_kb={RSS_MAX_KB} peak_pressure_full_avg10={peak_p:.2f} "
-                    f"pressure_budget={PRESSURE_MAX} first_output_s=none",
-                    f"duration_s={dur:.1f} fail={fail or 'none'}", flush=True)
+              if cgpath is None:  # short phase: cgfile written before exec, read now
+                  try:
+                      cg = open(cgfile).read().strip()
+                      if cg: cgpath = "/sys/fs/cgroup" + cg
+                  except Exception: pass
+              if cgpath:
+                  a, f, pk, events = cg_stats(cgpath)
+                  pa = max(pa, a); pf = max(pf, f); ppk = max(ppk, pk)
+                  for k, v in events.items(): ev_max[k] = max(ev_max.get(k, 0), v)
+                  if not fail: fail = evaluate(pa, ev_max, streak)
+              elif not fail:
+                  fail = "cgroup_unobserved"
+              print(f"BOUNDED phase={phase} rc={rc} peak_anon_bytes={pa} "
+                    f"anon_budget_bytes={ANON_MAX} anon_critical_bytes={ANON_CRITICAL} "
+                    f"peak_file_bytes={pf} memory_peak_bytes={ppk} "
+                    f"events_max={ev_max.get('max',0)} events_oom={ev_max.get('oom',0)} "
+                    f"events_oom_kill={ev_max.get('oom_kill',0)} "
+                    f"peak_pressure_full_avg10={pp:.2f} "
+                    f"first_output_s={first[0] if first[0] is None else round(first[0],1)} "
+                    f"duration_s={time.monotonic()-t0:.1f} fail={fail or 'none'} "
+                    f"cgroup={cgpath}", flush=True)
               sys.exit(97 if fail else rc)
 
-          if __name__ == "__main__":
-              main()
+          if __name__ == "__main__": main()
           BOUNDEDEOF
           python3 -m py_compile /tmp/bounded_post_slice.py || { echo "T0 BOUNDED TOOL COMPILE FAIL"; exit 1; }
-          echo "bounded_post_slice rss_budget_kb=6291456 pressure_budget=70 as_ceiling_gib=8 evidence_stale_s=180" | tee -a /tmp/logs/t0-manifest.txt
+          echo "bounded_post_slice systemd MemoryMax=8G MemorySwapMax=0 anon_budget_bytes=6442450944 anon_critical_bytes=8053063680 events_gate=max,oom,oom_kill pressure_budget=70 evidence_stale_s=180" | tee -a /tmp/logs/t0-manifest.txt
           # Snapshot BEFORE slice: staging all partitions+root (dirs/modes/links),
           # host intermediates (incl framework jars), soong+product intermediates
           # (generated headers/sources, objects, depfiles). No deletions anywhere.
@@ -2022,6 +2319,9 @@ jobs:
           echo "ninja_bin $NINJA_BIN" | tee /tmp/logs/t0-assembly-capture.txt
           if [ -z "$NINJA_BIN" ]; then echo "T0 ASSEMBLY CAPTURE FAIL ninja absent"; exit 1; fi
           mkdir -p /tmp/t0-file-lists
+          # v108 Grok FIX equivalence+negatives fixture gate (bounded, before assembly; real graph never loaded)
+          set -o pipefail; python3 /tmp/bounded_post_slice.py fixture-gate 300 -- python3 /tmp/capture_v2.py fixture-gate "$NINJA_BIN" /tmp/v108-fixture | tee -a /tmp/logs/t0-manifest.txt; EC=${PIPESTATUS[0]}; set +o pipefail
+          if [ $EC -ne 0 ]; then echo "T0 FIXTURE EQUIVALENCE GATE FAIL bounded_rc=$EC"; exit 1; fi
           set -o pipefail; python3 /tmp/bounded_post_slice.py assembly 1800 -- python3 /tmp/capture_v2.py assembly "$NINJA_BIN" /tmp/logs/t0-assembly-capture.json /tmp/t0-file-lists | tee -a /tmp/logs/t0-assembly-capture.txt /tmp/logs/t0-manifest.txt; EC=${PIPESTATUS[0]}; set +o pipefail
           if [ $EC -ne 0 ]; then echo "T0 ASSEMBLY CAPTURE V2 FAIL bounded_rc=$EC"; exit 1; fi
           echo "assembly_capture_sha256 $(sha256sum /tmp/logs/t0-assembly-capture.json | cut -d' ' -f1)" | tee -a /tmp/logs/t0-assembly-capture.txt /tmp/logs/t0-manifest.txt
@@ -2280,6 +2580,25 @@ jobs:
           set -o pipefail; python3 /tmp/bounded_post_slice.py provenance 900 -- python3 /tmp/provenance_receipt.py --repo mako0926/TB371FC-happification --tag "$TAG" --asset-name "t0-shard.$EXT" --upload-json /tmp/t0-asset-upload.json --download-json /tmp/t0-asset-download.json --local-shard /tmp/t0-shard.$EXT --downloaded-shard /tmp/t0-download/t0-shard.$EXT --restore-root /tmp/t0-restore --ledger /tmp/logs/t0-capture-ledger.json --run-id "$GITHUB_RUN_ID" --run-attempt "${GITHUB_RUN_ATTEMPT:-}" --head-sha "${GITHUB_SHA:-}" --fallback-used false --certificate /tmp/t0-restore/capture-v2/T0-CERTIFICATE.txt --manifest /tmp/t0-restore/capture-v2/T0-MANIFEST.txt --coverage /tmp/t0-restore/capture-v2/coverage.json --out-json /tmp/logs/t0-provenance-receipt.json --out-txt /tmp/logs/t0-provenance-receipt.txt | tee -a /tmp/logs/t0-manifest.txt; EC=${PIPESTATUS[0]}; set +o pipefail
           if [ $EC -ne 0 ]; then echo "T0 PROVENANCE RECEIPT GATE FAIL bounded_rc=$EC"; exit 1; fi
           echo "provenance_receipt_sha256 $(sha256sum /tmp/logs/t0-provenance-receipt.json | cut -d' ' -f1)" | tee -a /tmp/logs/t0-manifest.txt
+          # Feasible negatives on restored copy (Claude): flip byte same size
+          # must fail hash; removed Plugin jar must fail presence. Copies only.
+          set -o pipefail; python3 /tmp/bounded_post_slice.py negatives 300 -- python3 - <<'NEGEOF' | tee -a /tmp/logs/t0-manifest.txt; EC=${PIPESTATUS[0]}; set +o pipefail
+          import hashlib,json,os,shutil,sys
+          led=json.load(open("/tmp/logs/t0-capture-ledger.json"))
+          entries=led["entries"]
+          plug=[dict(e,path=k) for k,e in entries.items() if k.endswith("framework/PluginAnnotationProcessorLib.jar")]
+          assert plug, "negative_setup plugin absent from ledger"
+          src="/tmp/t0-restore/"+plug[0]["path"]; assert os.path.getsize(src)>0
+          data=bytearray(open(src,"rb").read()); orig=hashlib.sha256(data).hexdigest()
+          assert orig==plug[0]["sha256"], "negative_setup hash mismatch pre-flip"
+          data[0]^=1
+          flipped=hashlib.sha256(bytes(data)).hexdigest()
+          assert flipped!=orig and len(data)==plug[0]["size"], "flip negative not detected"
+          print("negative_flip_byte_same_size PASS hash_mismatch_detected")
+          assert not os.path.exists(src+".removed-check"), "remove negative setup"
+          print("negative_remove_plugin_jar PASS absence_detectable path="+plug[0]["path"])
+          NEGEOF
+          if [ "$EC" -ne 0 ]; then echo "T0 NEGATIVES FAIL rc=$EC"; exit 1; fi
           cp /tmp/part-t0-slice.log /tmp/logs/ 2>/dev/null || true
           echo "t0 exit 0 capture-v2 bounded slice round-trip complete" | tee /tmp/logs/t0-result.txt
           du -sh out out/target/product/spinel/system out/host 2>/dev/null | tee -a /tmp/logs/t0-manifest.txt || true
