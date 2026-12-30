@@ -1,4 +1,4 @@
-# v109 run157 mitigation/baseline reprove: units explicit KiB/MiB, evidence age epoch-correct, evidence interval 45s, guard trajectory fields; probe thresholds/build unchanged (successful 152/153 lower MemAvailable/higher pressure than 157, tightening would abort healthy). Base v108 Grok-FIX: fixture equivalence streamer==ninja -t targets sorted sets + module-info fixture + negatives (nested subninja var redefinition, escaped spaces, duplicate last-wins, missing include, generator missing) fail-closed BEFORE assembly; memory gates anon>6GiB fail, anon>=7.5GiB critical, memory.events max/oom/oom_kill>0 fail, pressure>70x2, cgroup unobserved fail; heredoc bug fixed (stray quote appended v107). systemd-bounded (Claude correction: MemoryMax8G swap0, anon<6G pass, anon/file+memory.peak+time-v; v107 RLIMIT run153 in flight, dispatch v108 only if run153 fails/inconclusive - no duplicate) SMALLEST DISCRIMINATING bounded post-slice test (Grok BLOCK v106 as-is; Enzo/Juno FIX streaming/RSS): every post-slice phase (snapshot-after/diff/staging-diff/assembly/coverage/shard/verify/provenance) runs step-by-step via bounded_post_slice.py: RLIMIT_AS 8GiB artificial ceiling, 1s continuous group-RSS+pressure polling, FAIL+kill RSS>6GiB or pressure_full_avg10>70 x2 or evidence stale>180s or phase timeout; BOUNDED peak line per phase to manifest. Streaming entry proof: assembly prints streaming_entry + first-1000-lines elapsed, wrapper records first_output_s. Pass = all phases BOUNDED fail=none within budget + provenance receipt; any bound violation = discriminating FAIL with peak evidence, runner preserved. No guard relax/deletion. Base: v106 streaming after run152 runner-loss in assembly python RSS blowup; no guard relax/deletion. Base v105 telemetry/v104 capture-v2 + Grok FIX provenance receipt (Juno material block): in-job gh --repo release upload/download/restore with SAME asset ID receipt, Plugin/host jar path/size/sha256 present non-empty in restored tree, fail absent/mismatch/fallback. Prepared 2026-12-30, dispatch once after Enzo/Juno cross-reference under Marko full control. Base v100 T0 (run150 52690050874: probe PP1366 baseline + slice toybox/PluginAnnotationProcessorLib 3641 actions PASS, shard PASS, in-run gh release FAIL not-a-git-repo). Changes vs v100 only: (1) --repo mako0926/TB371FC-happification on ALL gh release view/create/upload/download calls (evidence uploader + T0); (2) capture-v2 snapshot-diff over staging system/vendor/product/system_ext/odm+root with dirs/modes/links, host intermediates incl PluginAnnotationProcessorLib.jar/turbine.jar/java_plugin jars enumerated, soong+product intermediates incl generated headers/sources; (3) m module-info added to slice, correct path out/target/product/spinel/module-info.json; (4) partition file_list targets/query + canonical echo entries, assembly-capture.json argv arrays (build_image+image_info) all 5 partitions + named check argv/absent; (5) coverage manifest + host-jar/symlink checklist, ninja .ninja_log/.ninja_deps in shard, certificate binds manifest/ledger/coverage/assembly/module-info/staging-diff, exact-set restore verify incl modes. Probe baseline PP1366, slice, disk gate15, budgets (actions<=30000 capture<=2GiB entries<=200000 shard<=1.5GiB) fail-closed, age-encrypted shard, no new deletion. Residuals named in-workflow: root expected file_list UNKNOWN (no graph list), java_plugin jar count may be 0 for this slice (enumerated, referenced-jar coverage gated), check argv absent named not silent, file_list echo entries exclude extra_install_zips contents (argv captured per partition; canonical completeness gated at assembly if extra zips present), CHECKPOINT_AGE_KEY reuse unchanged pending key-separation decision.
+# v110 pool-parser fix (run159 assembly NinjaScanError pool depth; Grok/Enzo/Juno FIX): explicit pool blocks depth-only, duplicate/non-integer/extra pool bindings fail, default no-body stray indent fails, edge pool bindings recorded, pool fixture equivalence+negatives gate before assembly, assembly records ninja_pools/unknown/defaults. Real-graph fragment equivalence residual: fixture vs ninja on runner + real assembly scan pools printed, no graph load. Base: v109 run157 mitigation/baseline reprove: units explicit KiB/MiB, evidence age epoch-correct, evidence interval 45s, guard trajectory fields; probe thresholds/build unchanged (successful 152/153 lower MemAvailable/higher pressure than 157, tightening would abort healthy). Base v108 Grok-FIX: fixture equivalence streamer==ninja -t targets sorted sets + module-info fixture + negatives (nested subninja var redefinition, escaped spaces, duplicate last-wins, missing include, generator missing) fail-closed BEFORE assembly; memory gates anon>6GiB fail, anon>=7.5GiB critical, memory.events max/oom/oom_kill>0 fail, pressure>70x2, cgroup unobserved fail; heredoc bug fixed (stray quote appended v107). systemd-bounded (Claude correction: MemoryMax8G swap0, anon<6G pass, anon/file+memory.peak+time-v; v107 RLIMIT run153 in flight, dispatch v108 only if run153 fails/inconclusive - no duplicate) SMALLEST DISCRIMINATING bounded post-slice test (Grok BLOCK v106 as-is; Enzo/Juno FIX streaming/RSS): every post-slice phase (snapshot-after/diff/staging-diff/assembly/coverage/shard/verify/provenance) runs step-by-step via bounded_post_slice.py: RLIMIT_AS 8GiB artificial ceiling, 1s continuous group-RSS+pressure polling, FAIL+kill RSS>6GiB or pressure_full_avg10>70 x2 or evidence stale>180s or phase timeout; BOUNDED peak line per phase to manifest. Streaming entry proof: assembly prints streaming_entry + first-1000-lines elapsed, wrapper records first_output_s. Pass = all phases BOUNDED fail=none within budget + provenance receipt; any bound violation = discriminating FAIL with peak evidence, runner preserved. No guard relax/deletion. Base: v106 streaming after run152 runner-loss in assembly python RSS blowup; no guard relax/deletion. Base v105 telemetry/v104 capture-v2 + Grok FIX provenance receipt (Juno material block): in-job gh --repo release upload/download/restore with SAME asset ID receipt, Plugin/host jar path/size/sha256 present non-empty in restored tree, fail absent/mismatch/fallback. Prepared 2026-12-30, dispatch once after Enzo/Juno cross-reference under Marko full control. Base v100 T0 (run150 52690050874: probe PP1366 baseline + slice toybox/PluginAnnotationProcessorLib 3641 actions PASS, shard PASS, in-run gh release FAIL not-a-git-repo). Changes vs v100 only: (1) --repo mako0926/TB371FC-happification on ALL gh release view/create/upload/download calls (evidence uploader + T0); (2) capture-v2 snapshot-diff over staging system/vendor/product/system_ext/odm+root with dirs/modes/links, host intermediates incl PluginAnnotationProcessorLib.jar/turbine.jar/java_plugin jars enumerated, soong+product intermediates incl generated headers/sources; (3) m module-info added to slice, correct path out/target/product/spinel/module-info.json; (4) partition file_list targets/query + canonical echo entries, assembly-capture.json argv arrays (build_image+image_info) all 5 partitions + named check argv/absent; (5) coverage manifest + host-jar/symlink checklist, ninja .ninja_log/.ninja_deps in shard, certificate binds manifest/ledger/coverage/assembly/module-info/staging-diff, exact-set restore verify incl modes. Probe baseline PP1366, slice, disk gate15, budgets (actions<=30000 capture<=2GiB entries<=200000 shard<=1.5GiB) fail-closed, age-encrypted shard, no new deletion. Residuals named in-workflow: root expected file_list UNKNOWN (no graph list), java_plugin jar count may be 0 for this slice (enumerated, referenced-jar coverage gated), check argv absent named not silent, file_list echo entries exclude extra_install_zips contents (argv captured per partition; canonical completeness gated at assembly if extra zips present), CHECKPOINT_AGE_KEY reuse unchanged pending key-separation decision.
 # v100 T0 PREPARED 2026-12-30, NOT DISPATCHED pending Grok-after-run148 verdict cross Enzo/Juno. Run148 cancelled by Marko choice 14:45 JST (completed/cancelled 05:45:51Z): probe exit0 2197s Soong100 284/284 Kati/Make 100% PP1366 opened758 undefined0 heap live max 18429678952B, compile 26589/163850 actions in step20 11041s, disk 22766756KB->14652060KB avail. T0 = v99 probe/evidence/survival unchanged, only clang-r574158 deletion, NO new deletion; PARTS systemimage replaced by bounded slice toybox+PluginAnnotationProcessorLib, binding manifest (plan/head/workflow/PP raw+sorted hashes), exactly-once PP1366 dup0 gate, hollow+bootclasspath gates, staging diff, tar|zstd|age shard upload/download/decrypt/restore hash-verify same job, assembly command capture only. Drive preferred for chunk shards (200GB, Marko 2026-12-30); T0 transport GitHub release encrypted because no Drive credential in runner; encrypt-before-upload + hash-verify either way, parent may mirror encrypted shard to Drive after scoring. No chunk dispatch until T0/T1 pass.
 # v99 dispatch 2026-12-30 Grok B mitigation-v2 after run147 third probe runner-loss (evidence-a only at +60s, no later snapshot in 50m21s step). Enzo FIX + Juno FIX, split design parallel, BLOCK unchanged. Build/probe/compile/deletion UNCHANGED from v98 (only clang-r574158 exact-delete, Soong/Kati100 baseline, gate15/abort8, systemimage -j2); survival guard only: evidence uploader first 15s then every 60s, 64KiB tails, timeout -k on tar/age/gh, one bounded upload retry, evidence-status heartbeat; runner/uploader/heartbeat/sampler oom -1000 + renice -10 + pinned last CPU, build nice10, soong renice15; sampler 5s, earlier combined MemAvailable/pressure guard, kill build tree only; dummy CPU+8GiB-memory starvation preflight before prescan must prove an evidence upload during load or abort before probe. No new deletion. Delete evidence release+tag after scoring.
 # v98 dispatch 2026-12-30 mitigation-first after run146 runner lost communication during probe (2nd probe runner-loss after run142; heartbeat stdout + end-of-step artifacts both lost, evidence UNKNOWN). Grok verdict B mitigation first then C split, reject unchanged redispatch, paid conditional only. Enzo/Juno FIX mitigation+split, BLOCK unchanged. v98 keeps v97 deletion (only clang-r574158, correct-path census) and probe/compile functionally UNCHANGED, no new deletion. Only change: periodic external evidence checkpoint - background uploader every 300s (first 60s) snapshots heartbeat/abort-cause/probe+part log tails (capped)/sampler+memstats tails/df-free-pressure, sha256 manifest, age-encrypts to checkpoint recipient public key, uploads via gh release asset --clobber alternating evidence-a/b slots on prerelease tag evidence-<run_id> (contents:write for GITHUB_TOKEN, this job only). Uploader nice/timeout-bounded, failures logged never fail build. Delete evidence release+tag after scoring. Split (C) next if mitigation run still loses runner or disk projection holds.
@@ -1647,7 +1647,9 @@ jobs:
               generator build with empty command raises (strict: also missing
               generator input file raises)."""
               state = {"files": [], "duplicates": [], "duplicate_conflicts": [],
-                       "generator_builds": 0, "unresolved_vars": set()}
+                       "generator_builds": 0, "unresolved_vars": set(),
+                       "pools": {"console": 1}, "defaults": [], "edge_pools": {},
+                       "unknown_pools": set()}
               seen_cmd = {}
               def parse(path, scopes, rules):
                   if not os.path.exists(path):
@@ -1660,6 +1662,18 @@ jobs:
                       kind, a, rule_name, inputs, bindings = pending; pending = None
                       if kind == "rule":
                           rules[a] = bindings; return None
+                      if kind == "pool":
+                          # v110: pool blocks explicit, depth-only (run159: ' depth = 1'
+                          # after pool line failed as indented binding without rule/build)
+                          extra_keys = sorted(set(bindings) - {"depth"})
+                          if extra_keys:
+                              raise NinjaScanError(f"pool {a} has non-depth bindings {extra_keys} in {path}")
+                          depth = bindings.get("depth", "")
+                          if not re.fullmatch(r"[0-9]+", depth.strip()):
+                              raise NinjaScanError(f"pool {a} depth missing/non-integer {depth!r} in {path}")
+                          if a in state["pools"] and not (a == "console" and state["pools"][a] == int(depth)):
+                              raise NinjaScanError(f"duplicate pool {a} in {path}")
+                          state["pools"][a] = int(depth); return None
                       outputs = a
                       rule = rules.get(rule_name, {})
                       if rule_name != "phony" and rule_name not in rules:
@@ -1679,7 +1693,11 @@ jobs:
                               for inp in inputs:
                                   if not os.path.exists(inp):
                                       raise NinjaScanError(f"generator input missing: {inp} for {outputs[:2]}")
+                      pool_name = bindings.get("pool", rule.get("pool", "")).strip()
+                      if pool_name and pool_name not in state["pools"]:
+                          state["unknown_pools"].add(pool_name)
                       for o in outputs:
+                          state["edge_pools"][o] = pool_name
                           if o in seen_cmd:
                               state["duplicates"].append(o)
                               if seen_cmd[o] != cmd:
@@ -1692,9 +1710,11 @@ jobs:
                           continue
                       if line[0] in " \t":
                           if pending is None:
-                              raise NinjaScanError(f"indented binding without rule/build in {path}: {line[:80]!r}")
+                              raise NinjaScanError(f"indented binding without rule/build/pool in {path}: {line[:80]!r}")
                           m = re.match(r"\s*([A-Za-z0-9_.-]+)\s*=\s?(.*)$", line)
                           if not m: raise NinjaScanError(f"bad binding in {path}: {line[:80]!r}")
+                          if pending[0] == "pool" and m.group(1) in pending[4]:
+                              raise NinjaScanError(f"duplicate pool binding {m.group(1)} in {path}")
                           pending[4][m.group(1)] = m.group(2)
                           continue
                       r = flush()
@@ -1735,8 +1755,17 @@ jobs:
                           if len(sub) != 1: raise NinjaScanError(f"bad subninja in {path}: {line[:80]!r}")
                           child = [dict(scopes[0])] + scopes[1:]  # copy: no leak back
                           yield from parse(sub[0], child, dict(rules))
-                      elif line.startswith("default ") or line.startswith("pool "):
-                          continue
+                      elif line.startswith("pool "):
+                          name = line[5:].strip()
+                          if not re.fullmatch(r"[A-Za-z0-9_.-]+", name):
+                              raise NinjaScanError(f"bad pool name in {path}: {line[:80]!r}")
+                          pending = ("pool", name, None, [], {})
+                      elif line.startswith("default "):
+                          # default has NO indented body: pending stays None, so a stray
+                          # indented binding after default fails closed above.
+                          tgts = _tokens(_expand(line[8:].strip(), scopes))
+                          if not tgts: raise NinjaScanError(f"default with no targets in {path}: {line[:80]!r}")
+                          state["defaults"].extend(tgts)
                       else:
                           m = re.match(r"([A-Za-z0-9_.-]+)\s*=\s?(.*)$", line)
                           if not m: raise NinjaScanError(f"unparsed line in {path}: {line[:80]!r}")
@@ -1749,6 +1778,10 @@ jobs:
               scan_ninja_files.duplicate_conflicts = sorted(set(state["duplicate_conflicts"]))
               scan_ninja_files.generator_builds = state["generator_builds"]
               scan_ninja_files.unresolved_vars = sorted(state["unresolved_vars"])
+              scan_ninja_files.pools = dict(state["pools"])
+              scan_ninja_files.defaults = list(state["defaults"])
+              scan_ninja_files.edge_pools = dict(state["edge_pools"])
+              scan_ninja_files.unknown_pools = sorted(state["unknown_pools"])
 
           def scan_ninja_targets(root, strict=False):
               targets = set()
@@ -1859,6 +1892,70 @@ jobs:
                   list(scan_ninja_files(gen2)); detected = False
               except NinjaScanError: detected = True
               check("negative_generator_no_command_fails_closed", detected)
+              # v110 pool fixture (Grok FIX run159): exact failing shape pool + single-
+              # space ' depth = 1', indented comment in pool, second pool diff depth,
+              # NO blank line pool->rule, rule pool=, build override pool=, empty pool=,
+              # $-newline continuation, default with no body.
+              pool_main = w("pool.ninja",
+                "pool heavy_pool\n"
+                " depth = 1\n"
+                " # indented comment inside pool\n"
+                "pool wide_pool\n"
+                "    depth = 4\n"
+                "rule cc\n"
+                "    command = cc -o $out $\n"
+                "        $in\n"
+                "    pool = heavy_pool\n"
+                "build a.o: cc a.c\n"
+                "build b.o: cc b.c\n"
+                "    pool = wide_pool\n"
+                "build c.o: cc c.c\n"
+                "    pool =\n"
+                "build d.o: cc d.c\n"
+                "    pool = console\n"
+                "default a.o b.o\n")
+              try:
+                  pool_targets = scan_ninja_targets(pool_main)
+                  pools, edge_pools = scan_ninja_files.pools, scan_ninja_files.edge_pools
+                  defaults, unknown = scan_ninja_files.defaults, scan_ninja_files.unknown_pools
+                  pool_err = ""
+              except Exception as e:
+                  pool_targets, pools, edge_pools, defaults, unknown, pool_err = set(), {}, {}, [], [], str(e)
+              proc = subprocess.run([ninja_bin, "-f", pool_main, "-t", "targets", "all"],
+                                    capture_output=True, text=True, timeout=120)
+              ninja_pool_targets = set()
+              for line in proc.stdout.splitlines():
+                  ninja_pool_targets.add(line.rsplit(": ", 1)[0] if ": " in line else line)
+              check("pool_equivalence_streamer_vs_ninja_targets",
+                    proc.returncode == 0 and not pool_err and pool_targets == ninja_pool_targets == {"a.o", "b.o", "c.o", "d.o"},
+                    f"streamer={sorted(pool_targets)} ninja={sorted(ninja_pool_targets)} err={pool_err} ninja_rc={proc.returncode} ninja_err={proc.stderr[:200]}")
+              check("pool_depth_recorded_on_pool_not_following",
+                    pools == {"console": 1, "heavy_pool": 1, "wide_pool": 4},
+                    f"pools={pools}")
+              check("pool_edge_bindings_preserved_override_empty_console",
+                    edge_pools == {"a.o": "heavy_pool", "b.o": "wide_pool", "c.o": "", "d.o": "console"}
+                    and defaults == ["a.o", "b.o"] and unknown == [],
+                    f"edge_pools={edge_pools} defaults={defaults} unknown={unknown}")
+              for name, text in (
+                  ("negative_duplicate_pool_fails_closed",
+                   "pool p\n depth = 1\npool p\n depth = 2\n"),
+                  ("negative_pool_noninteger_depth_fails_closed",
+                   "pool p\n depth = one\n"),
+                  ("negative_pool_missing_depth_fails_closed",
+                   "pool p\nrule cc\n    command = cc $out\n"),
+                  ("negative_pool_extra_binding_fails_closed",
+                   "pool p\n depth = 1\n extra = 2\n"),
+                  ("negative_pool_duplicate_depth_fails_closed",
+                   "pool p\n depth = 1\n depth = 2\n"),
+                  ("negative_indented_binding_after_default_fails_closed",
+                   "rule cc\n    command = cc $out\nbuild a.o: cc a.c\ndefault a.o\n    depth = 1\n"),
+                  ("negative_stray_indented_binding_fails_closed",
+                   "    depth = 1\n")):
+                  neg = w(name + ".ninja", text)
+                  try:
+                      list(scan_ninja_files(neg)); detected = False
+                  except NinjaScanError: detected = True
+                  check(name, detected)
               print(f"fixture_gate {'PASS' if not fails else 'FAIL ' + ','.join(fails)}", flush=True)
               sys.exit(0 if not fails else 1)
 
@@ -1917,7 +2014,11 @@ jobs:
                                           if "=" in kv:
                                               k, v = kv.split("=", 1); d[k] = v
               print(f"ninja_file_scan blocks={nblocks} files={scan_ninja_files.files} present={sorted(present)}")
+              print(f"ninja_pools {scan_ninja_files.pools} unknown_pools={scan_ninja_files.unknown_pools} defaults={len(scan_ninja_files.defaults)}")
               result["ninja_files"] = scan_ninja_files.files
+              result["ninja_pools"] = scan_ninja_files.pools
+              result["ninja_unknown_pools"] = scan_ninja_files.unknown_pools
+              result["ninja_defaults_count"] = len(scan_ninja_files.defaults)
               for part in PARTS:
                   img = f"{SPINEL}/{part}.img"
                   fl = f"{SPINEL}/obj/PACKAGING/{part}_intermediates/file_list.txt"
