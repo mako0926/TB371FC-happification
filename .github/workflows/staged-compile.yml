@@ -1,4 +1,4 @@
-# v112 probe guard (run161 second consecutive probe runner-loss, marker present evidence stopped ~6min; Grok/Enzo/Juno FIX): evidence snapshots 45s->30s MemAvailable KiB/GiB+pressure+heap-live+RSS+swap; early-abort ONLY beyond successful envelope (MemAvailable<0.6GiB AND pressure>=55)x2 5s OR pressure>=70x2 (Grok <1GiB/heap>=16 rejected inside successful lows0.82-0.86/heap17.3); abort PROBE_ABORTED_MEMORY marker+final snapshot+dmesg/journal tail upload, kill build tree preserving runner. No heap/GC/swap/split/deletion/permissive. Base v111 PROBE_STARTED marker (run160 runner lost probe 0 artifacts; Grok/Enzo/Juno FIX mitigation): synchronous tiny marker asset to evidence-<run> release at probe step start before heavy work + included in evidence snapshots; ignored downstream. Base v110 pool-parser fix (run159 assembly NinjaScanError pool depth; Grok/Enzo/Juno FIX): explicit pool blocks depth-only, duplicate/non-integer/extra pool bindings fail, default no-body stray indent fails, edge pool bindings recorded, pool fixture equivalence+negatives gate before assembly, assembly records ninja_pools/unknown/defaults. Real-graph fragment equivalence residual: fixture vs ninja on runner + real assembly scan pools printed, no graph load. Base: v109 run157 mitigation/baseline reprove: units explicit KiB/MiB, evidence age epoch-correct, evidence interval 45s, guard trajectory fields; probe thresholds/build unchanged (successful 152/153 lower MemAvailable/higher pressure than 157, tightening would abort healthy). Base v108 Grok-FIX: fixture equivalence streamer==ninja -t targets sorted sets + module-info fixture + negatives (nested subninja var redefinition, escaped spaces, duplicate last-wins, missing include, generator missing) fail-closed BEFORE assembly; memory gates anon>6GiB fail, anon>=7.5GiB critical, memory.events max/oom/oom_kill>0 fail, pressure>70x2, cgroup unobserved fail; heredoc bug fixed (stray quote appended v107). systemd-bounded (Claude correction: MemoryMax8G swap0, anon<6G pass, anon/file+memory.peak+time-v; v107 RLIMIT run153 in flight, dispatch v108 only if run153 fails/inconclusive - no duplicate) SMALLEST DISCRIMINATING bounded post-slice test (Grok BLOCK v106 as-is; Enzo/Juno FIX streaming/RSS): every post-slice phase (snapshot-after/diff/staging-diff/assembly/coverage/shard/verify/provenance) runs step-by-step via bounded_post_slice.py: RLIMIT_AS 8GiB artificial ceiling, 1s continuous group-RSS+pressure polling, FAIL+kill RSS>6GiB or pressure_full_avg10>70 x2 or evidence stale>180s or phase timeout; BOUNDED peak line per phase to manifest. Streaming entry proof: assembly prints streaming_entry + first-1000-lines elapsed, wrapper records first_output_s. Pass = all phases BOUNDED fail=none within budget + provenance receipt; any bound violation = discriminating FAIL with peak evidence, runner preserved. No guard relax/deletion. Base: v106 streaming after run152 runner-loss in assembly python RSS blowup; no guard relax/deletion. Base v105 telemetry/v104 capture-v2 + Grok FIX provenance receipt (Juno material block): in-job gh --repo release upload/download/restore with SAME asset ID receipt, Plugin/host jar path/size/sha256 present non-empty in restored tree, fail absent/mismatch/fallback. Prepared 2026-12-30, dispatch once after Enzo/Juno cross-reference under Marko full control. Base v100 T0 (run150 52690050874: probe PP1366 baseline + slice toybox/PluginAnnotationProcessorLib 3641 actions PASS, shard PASS, in-run gh release FAIL not-a-git-repo). Changes vs v100 only: (1) --repo mako0926/TB371FC-happification on ALL gh release view/create/upload/download calls (evidence uploader + T0); (2) capture-v2 snapshot-diff over staging system/vendor/product/system_ext/odm+root with dirs/modes/links, host intermediates incl PluginAnnotationProcessorLib.jar/turbine.jar/java_plugin jars enumerated, soong+product intermediates incl generated headers/sources; (3) m module-info added to slice, correct path out/target/product/spinel/module-info.json; (4) partition file_list targets/query + canonical echo entries, assembly-capture.json argv arrays (build_image+image_info) all 5 partitions + named check argv/absent; (5) coverage manifest + host-jar/symlink checklist, ninja .ninja_log/.ninja_deps in shard, certificate binds manifest/ledger/coverage/assembly/module-info/staging-diff, exact-set restore verify incl modes. Probe baseline PP1366, slice, disk gate15, budgets (actions<=30000 capture<=2GiB entries<=200000 shard<=1.5GiB) fail-closed, age-encrypted shard, no new deletion. Residuals named in-workflow: root expected file_list UNKNOWN (no graph list), java_plugin jar count may be 0 for this slice (enumerated, referenced-jar coverage gated), check argv absent named not silent, file_list echo entries exclude extra_install_zips contents (argv captured per partition; canonical completeness gated at assembly if extra zips present), CHECKPOINT_AGE_KEY reuse unchanged pending key-separation decision.
+# v113 assembly diag (run162 assembly rc1: file_list system/vendor/system_ext=0 product459 odm18, build_image_argv 4-5 incl duplicates across combined+soong ninja files, ok-invariant demanded file_list>0 all parts + argv==1; Grok BLOCK downstream until rc0, Enzo/Juno FIX empty manifest): surface fail_reasons per partition, phase counters, file_list/build_image event counters + raw segment samples, dedupe argv + canonical packaging argv exactly1, capture printf file_list entries, pre-scan fail-fast ledger invariant toybox->system Plugin->host module-info present + staging counts before 840s scan, synthetic empty-scope negative+positive in fixture gate. No widen/accept-empty/deletion/permissive. Base v112 probe guard (run161 second consecutive probe runner-loss, marker present evidence stopped ~6min; Grok/Enzo/Juno FIX): evidence snapshots 45s->30s MemAvailable KiB/GiB+pressure+heap-live+RSS+swap; early-abort ONLY beyond successful envelope (MemAvailable<0.6GiB AND pressure>=55)x2 5s OR pressure>=70x2 (Grok <1GiB/heap>=16 rejected inside successful lows0.82-0.86/heap17.3); abort PROBE_ABORTED_MEMORY marker+final snapshot+dmesg/journal tail upload, kill build tree preserving runner. No heap/GC/swap/split/deletion/permissive. Base v111 PROBE_STARTED marker (run160 runner lost probe 0 artifacts; Grok/Enzo/Juno FIX mitigation): synchronous tiny marker asset to evidence-<run> release at probe step start before heavy work + included in evidence snapshots; ignored downstream. Base v110 pool-parser fix (run159 assembly NinjaScanError pool depth; Grok/Enzo/Juno FIX): explicit pool blocks depth-only, duplicate/non-integer/extra pool bindings fail, default no-body stray indent fails, edge pool bindings recorded, pool fixture equivalence+negatives gate before assembly, assembly records ninja_pools/unknown/defaults. Real-graph fragment equivalence residual: fixture vs ninja on runner + real assembly scan pools printed, no graph load. Base: v109 run157 mitigation/baseline reprove: units explicit KiB/MiB, evidence age epoch-correct, evidence interval 45s, guard trajectory fields; probe thresholds/build unchanged (successful 152/153 lower MemAvailable/higher pressure than 157, tightening would abort healthy). Base v108 Grok-FIX: fixture equivalence streamer==ninja -t targets sorted sets + module-info fixture + negatives (nested subninja var redefinition, escaped spaces, duplicate last-wins, missing include, generator missing) fail-closed BEFORE assembly; memory gates anon>6GiB fail, anon>=7.5GiB critical, memory.events max/oom/oom_kill>0 fail, pressure>70x2, cgroup unobserved fail; heredoc bug fixed (stray quote appended v107). systemd-bounded (Claude correction: MemoryMax8G swap0, anon<6G pass, anon/file+memory.peak+time-v; v107 RLIMIT run153 in flight, dispatch v108 only if run153 fails/inconclusive - no duplicate) SMALLEST DISCRIMINATING bounded post-slice test (Grok BLOCK v106 as-is; Enzo/Juno FIX streaming/RSS): every post-slice phase (snapshot-after/diff/staging-diff/assembly/coverage/shard/verify/provenance) runs step-by-step via bounded_post_slice.py: RLIMIT_AS 8GiB artificial ceiling, 1s continuous group-RSS+pressure polling, FAIL+kill RSS>6GiB or pressure_full_avg10>70 x2 or evidence stale>180s or phase timeout; BOUNDED peak line per phase to manifest. Streaming entry proof: assembly prints streaming_entry + first-1000-lines elapsed, wrapper records first_output_s. Pass = all phases BOUNDED fail=none within budget + provenance receipt; any bound violation = discriminating FAIL with peak evidence, runner preserved. No guard relax/deletion. Base: v106 streaming after run152 runner-loss in assembly python RSS blowup; no guard relax/deletion. Base v105 telemetry/v104 capture-v2 + Grok FIX provenance receipt (Juno material block): in-job gh --repo release upload/download/restore with SAME asset ID receipt, Plugin/host jar path/size/sha256 present non-empty in restored tree, fail absent/mismatch/fallback. Prepared 2026-12-30, dispatch once after Enzo/Juno cross-reference under Marko full control. Base v100 T0 (run150 52690050874: probe PP1366 baseline + slice toybox/PluginAnnotationProcessorLib 3641 actions PASS, shard PASS, in-run gh release FAIL not-a-git-repo). Changes vs v100 only: (1) --repo mako0926/TB371FC-happification on ALL gh release view/create/upload/download calls (evidence uploader + T0); (2) capture-v2 snapshot-diff over staging system/vendor/product/system_ext/odm+root with dirs/modes/links, host intermediates incl PluginAnnotationProcessorLib.jar/turbine.jar/java_plugin jars enumerated, soong+product intermediates incl generated headers/sources; (3) m module-info added to slice, correct path out/target/product/spinel/module-info.json; (4) partition file_list targets/query + canonical echo entries, assembly-capture.json argv arrays (build_image+image_info) all 5 partitions + named check argv/absent; (5) coverage manifest + host-jar/symlink checklist, ninja .ninja_log/.ninja_deps in shard, certificate binds manifest/ledger/coverage/assembly/module-info/staging-diff, exact-set restore verify incl modes. Probe baseline PP1366, slice, disk gate15, budgets (actions<=30000 capture<=2GiB entries<=200000 shard<=1.5GiB) fail-closed, age-encrypted shard, no new deletion. Residuals named in-workflow: root expected file_list UNKNOWN (no graph list), java_plugin jar count may be 0 for this slice (enumerated, referenced-jar coverage gated), check argv absent named not silent, file_list echo entries exclude extra_install_zips contents (argv captured per partition; canonical completeness gated at assembly if extra zips present), CHECKPOINT_AGE_KEY reuse unchanged pending key-separation decision.
 # v100 T0 PREPARED 2026-12-30, NOT DISPATCHED pending Grok-after-run148 verdict cross Enzo/Juno. Run148 cancelled by Marko choice 14:45 JST (completed/cancelled 05:45:51Z): probe exit0 2197s Soong100 284/284 Kati/Make 100% PP1366 opened758 undefined0 heap live max 18429678952B, compile 26589/163850 actions in step20 11041s, disk 22766756KB->14652060KB avail. T0 = v99 probe/evidence/survival unchanged, only clang-r574158 deletion, NO new deletion; PARTS systemimage replaced by bounded slice toybox+PluginAnnotationProcessorLib, binding manifest (plan/head/workflow/PP raw+sorted hashes), exactly-once PP1366 dup0 gate, hollow+bootclasspath gates, staging diff, tar|zstd|age shard upload/download/decrypt/restore hash-verify same job, assembly command capture only. Drive preferred for chunk shards (200GB, Marko 2026-12-30); T0 transport GitHub release encrypted because no Drive credential in runner; encrypt-before-upload + hash-verify either way, parent may mirror encrypted shard to Drive after scoring. No chunk dispatch until T0/T1 pass.
 # v99 dispatch 2026-12-30 Grok B mitigation-v2 after run147 third probe runner-loss (evidence-a only at +60s, no later snapshot in 50m21s step). Enzo FIX + Juno FIX, split design parallel, BLOCK unchanged. Build/probe/compile/deletion UNCHANGED from v98 (only clang-r574158 exact-delete, Soong/Kati100 baseline, gate15/abort8, systemimage -j2); survival guard only: evidence uploader first 15s then every 60s, 64KiB tails, timeout -k on tar/age/gh, one bounded upload retry, evidence-status heartbeat; runner/uploader/heartbeat/sampler oom -1000 + renice -10 + pinned last CPU, build nice10, soong renice15; sampler 5s, earlier combined MemAvailable/pressure guard, kill build tree only; dummy CPU+8GiB-memory starvation preflight before prescan must prove an evidence upload during load or abort before probe. No new deletion. Delete evidence release+tag after scoring.
 # v98 dispatch 2026-12-30 mitigation-first after run146 runner lost communication during probe (2nd probe runner-loss after run142; heartbeat stdout + end-of-step artifacts both lost, evidence UNKNOWN). Grok verdict B mitigation first then C split, reject unchanged redispatch, paid conditional only. Enzo/Juno FIX mitigation+split, BLOCK unchanged. v98 keeps v97 deletion (only clang-r574158, correct-path census) and probe/compile functionally UNCHANGED, no new deletion. Only change: periodic external evidence checkpoint - background uploader every 300s (first 60s) snapshots heartbeat/abort-cause/probe+part log tails (capped)/sampler+memstats tails/df-free-pressure, sha256 manifest, age-encrypts to checkpoint recipient public key, uploads via gh release asset --clobber alternating evidence-a/b slots on prerelease tag evidence-<run_id> (contents:write for GITHUB_TOKEN, this job only). Uploader nice/timeout-bounded, failures logged never fail build. Delete evidence release+tag after scoring. Split (C) next if mitigation run still loses runner or disk projection holds.
@@ -1971,6 +1971,17 @@ jobs:
                       list(scan_ninja_files(neg)); detected = False
                   except NinjaScanError: detected = True
                   check(name, detected)
+              # v113 synthetic assembly-scope: empty partition must FAIL, full must PASS
+              def _asm_ok(parts):
+                  return all(len(v["canonical"]) == 1 and v["file_list"] > 0 and
+                             v["file_list"] == v["unique"] and v["img"] and v["fl"]
+                             for v in parts.values())
+              _full = {p: {"canonical": [1], "file_list": 3, "unique": 3, "img": True, "fl": True}
+                       for p in PARTS}
+              _empty = {p: dict(v) for p, v in _full.items()}; _empty["system"]["file_list"] = 0
+              _empty["system"]["unique"] = 0
+              check("assembly_scope_positive_passes", _asm_ok(_full))
+              check("assembly_scope_empty_partition_negative_fails", not _asm_ok(_empty))
               print(f"fixture_gate {'PASS' if not fails else 'FAIL ' + ','.join(fails)}", flush=True)
               sys.exit(0 if not fails else 1)
 
@@ -1992,19 +2003,32 @@ jobs:
                   wanted[tgt] = (name, "check")
               present, entries, build_argv, image_info, extra = set(), {}, {}, {}, {}
               found_checks = {}
+              counters = {part: {"file_list_events": 0, "build_image_events": 0,
+                                 "file_list_samples": []} for part in PARTS}
+              import time as _time; _t0 = _time.time()
               print("streaming_entry assembly ninja-file scan start", flush=True)
               nblocks = 0
               for outputs, cmd in scan_ninja_files():
                   nblocks += 1
+                  if nblocks % 500000 == 0:
+                      print(f"assembly_phase_counter blocks={nblocks} elapsed_s={_time.time()-_t0:.1f} "
+                            f"file_list_events={ {k: v['file_list_events'] for k, v in counters.items()} }", flush=True)
                   for o in outputs:
                       if o in wanted: present.add(o)
                   if "file_list.txt" in cmd or "extra_install_zips_file_list" in cmd:
                       for seg in segments(cmd):
-                          if len(seg) >= 4 and seg[0] == "echo" and seg[-2] == ">>" \
+                          if len(seg) >= 4 and seg[0] in ("echo", "printf") and seg[-2] in (">>", ">") \
                                   and seg[-1].endswith("/file_list.txt"):
                               for part in PARTS:
                                   if f"/{part}_intermediates/" in seg[-1]:
-                                      entries.setdefault(part, []).extend(seg[1:-2])
+                                      counters[part]["file_list_events"] += 1
+                                      entries.setdefault(part, []).extend(
+                                          [x for x in seg[1:-2] if x not in ("-n", "-e", "%s\\n", "%s")])
+                          elif seg and any(x.endswith("/file_list.txt") for x in seg):
+                              for part in PARTS:
+                                  if any(f"/{part}_intermediates/" in x for x in seg) and \
+                                          len(counters[part]["file_list_samples"]) < 3:
+                                      counters[part]["file_list_samples"].append(" ".join(seg)[:300])
                           if seg and os.path.basename(seg[0]) == "extra_install_zips_file_list":
                               for part in PARTS:
                                   if any(f"/{part}_intermediates/" in x for x in seg):
@@ -2017,7 +2041,9 @@ jobs:
                           if base == "build_image":
                               for part in PARTS:
                                   if any(x.endswith(f"/{part}.img") for x in seg):
-                                      build_argv.setdefault(part, []).append(seg)
+                                      counters[part]["build_image_events"] += 1
+                                      if seg not in build_argv.setdefault(part, []):
+                                          build_argv[part].append(seg)
                           if base in check_tools and base not in found_checks:
                               found_checks[base] = {"argv": seg, "source_outputs": outputs[:4]}
                           if seg[0] == "echo" and len(seg) >= 4 and seg[-2] == ">>" \
@@ -2052,8 +2078,17 @@ jobs:
                   result["partitions"][part] = spec
                   with open(os.path.join(filelist_dir, f"{part}.txt"), "w") as f:
                       f.write("\n".join(ent) + ("\n" if ent else ""))
-                  print(f"assembly {part} file_list {len(ent)} build_image_argv "
-                        f"{len(spec['build_image_argv'])} image_info_keys {len(spec['image_info'])}")
+                  canon = [a for a in spec["build_image_argv"]
+                           if "--input-directory-filter-file" in a and f"{SPINEL}/{part}.img" in a]
+                  spec["canonical_build_image_argv"] = canon
+                  spec["counters"] = counters[part]
+                  print(f"assembly {part} file_list {len(ent)} build_image_argv_unique "
+                        f"{len(spec['build_image_argv'])} canonical {len(canon)} "
+                        f"file_list_events {counters[part]['file_list_events']} "
+                        f"build_image_events {counters[part]['build_image_events']} "
+                        f"image_info_keys {len(spec['image_info'])}")
+                  for smp in counters[part]["file_list_samples"]:
+                      print(f"assembly {part} file_list_sample {smp}")
               for name in ("vbmeta_system", "vbmeta", "super", "misc_info"):
                   tgt = [t for t, v in wanted.items() if v == (name, "check")][0]
                   result["checks"][name] = {"target": tgt, "target_present": tgt in present}
@@ -2061,16 +2096,23 @@ jobs:
                   result["checks"][tool] = found_checks.get(tool, {"argv": None,
                                               "absent": "not in ninja-file scan"})
                   print(f"assembly_check {tool} {'argv' if tool in found_checks else 'ABSENT-named'}")
+              reasons = []
+              for p in PARTS:
+                  sp = result["partitions"][p]
+                  if len(sp["canonical_build_image_argv"]) != 1:
+                      reasons.append(f"{p}:canonical_build_image_argv={len(sp['canonical_build_image_argv'])}!=1")
+                  if sp["file_list_count"] == 0:
+                      reasons.append(f"{p}:file_list_count=0 events={sp['counters']['file_list_events']}")
+                  if sp["file_list_count"] != sp["file_list_unique_count"]:
+                      reasons.append(f"{p}:file_list_dup count={sp['file_list_count']} unique={sp['file_list_unique_count']}")
+                  if not sp["image_target_present"]: reasons.append(f"{p}:image_target_absent")
+                  if not sp["file_list_target_present"]: reasons.append(f"{p}:file_list_target_absent")
+              result["fail_reasons"] = reasons
+              result["counters"] = counters
               dump(result, out)
-              ok = all(len(result["partitions"][p]["build_image_argv"]) == 1 and
-                       result["partitions"][p]["file_list_count"] > 0 and
-                       result["partitions"][p]["file_list_count"] ==
-                       result["partitions"][p]["file_list_unique_count"] and
-                       result["partitions"][p]["image_target_present"] and
-                       result["partitions"][p]["file_list_target_present"]
-                       for p in PARTS)
-              print(f"assembly_capture_v3 {'PASS' if ok else 'FAIL'}")
-              sys.exit(0 if ok else 1)
+              for r in reasons: print(f"assembly_fail_reason {r}", flush=True)
+              print(f"assembly_capture_v3 {'PASS' if not reasons else 'FAIL'} reasons={len(reasons)}")
+              sys.exit(0 if not reasons else 1)
 
           # ------------------------------------------------------------------ coverage
           def cmd_coverage(ledger_p, before_p, assembly_p, module_info_p, pp_p,
@@ -2441,6 +2483,26 @@ jobs:
           # v108 Grok FIX equivalence+negatives fixture gate (bounded, before assembly; real graph never loaded)
           set -o pipefail; python3 /tmp/bounded_post_slice.py fixture-gate 300 -- python3 /tmp/capture_v2.py fixture-gate "$NINJA_BIN" /tmp/v108-fixture | tee -a /tmp/logs/t0-manifest.txt; EC=${PIPESTATUS[0]}; set +o pipefail
           if [ $EC -ne 0 ]; then echo "T0 FIXTURE EQUIVALENCE GATE FAIL bounded_rc=$EC"; exit 1; fi
+          # v113 pre-scan fail-fast invariant (before expensive assembly scan)
+          python3 - <<'PYEOF' | tee -a /tmp/logs/t0-manifest.txt
+          import json, os, sys
+          led = json.load(open('/tmp/logs/t0-capture-ledger.json'))['entries']
+          targets = {"toybox": "out/target/product/spinel/system/bin/toybox",
+                     "PluginAnnotationProcessorLib": "out/host/linux-x86/framework/PluginAnnotationProcessorLib.jar",
+                     "module-info": "out/target/product/spinel/module-info.json"}
+          ok = True
+          for name, path in targets.items():
+              present = path in led or os.path.exists(path)
+              part = path.split('/spinel/')[1].split('/')[0] if '/spinel/' in path else 'host'
+              print(f"prescan_target {name} path={path} install_partition={part} present={present}")
+              ok = ok and present
+          for part in ["system","vendor","product","system_ext","odm","root"]:
+              n = sum(1 for p in led if p.startswith(f"out/target/product/spinel/{part}/"))
+              print(f"prescan_staging {part} entries={n}")
+          print(f"prescan_invariant {'PASS' if ok else 'FAIL'}")
+          sys.exit(0 if ok else 1)
+          PYEOF
+          if [ $? -ne 0 ]; then echo "T0 PRESCAN INVARIANT FAIL"; exit 1; fi
           set -o pipefail; python3 /tmp/bounded_post_slice.py assembly 1800 -- python3 /tmp/capture_v2.py assembly "$NINJA_BIN" /tmp/logs/t0-assembly-capture.json /tmp/t0-file-lists | tee -a /tmp/logs/t0-assembly-capture.txt /tmp/logs/t0-manifest.txt; EC=${PIPESTATUS[0]}; set +o pipefail
           if [ $EC -ne 0 ]; then echo "T0 ASSEMBLY CAPTURE V2 FAIL bounded_rc=$EC"; exit 1; fi
           echo "assembly_capture_sha256 $(sha256sum /tmp/logs/t0-assembly-capture.json | cut -d' ' -f1)" | tee -a /tmp/logs/t0-assembly-capture.txt /tmp/logs/t0-manifest.txt
