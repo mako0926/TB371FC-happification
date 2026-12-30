@@ -1,4 +1,4 @@
-# v104 T0 capture-v2 + Grok FIX provenance receipt (Juno material block): in-job gh --repo release upload/download/restore with SAME asset ID receipt, Plugin/host jar path/size/sha256 present non-empty in restored tree, fail absent/mismatch/fallback. Prepared 2026-12-30, dispatch once after Enzo/Juno cross-reference under Marko full control. Base v100 T0 (run150 52690050874: probe PP1366 baseline + slice toybox/PluginAnnotationProcessorLib 3641 actions PASS, shard PASS, in-run gh release FAIL not-a-git-repo). Changes vs v100 only: (1) --repo mako0926/TB371FC-happification on ALL gh release view/create/upload/download calls (evidence uploader + T0); (2) capture-v2 snapshot-diff over staging system/vendor/product/system_ext/odm+root with dirs/modes/links, host intermediates incl PluginAnnotationProcessorLib.jar/turbine.jar/java_plugin jars enumerated, soong+product intermediates incl generated headers/sources; (3) m module-info added to slice, correct path out/target/product/spinel/module-info.json; (4) partition file_list targets/query + canonical echo entries, assembly-capture.json argv arrays (build_image+image_info) all 5 partitions + named check argv/absent; (5) coverage manifest + host-jar/symlink checklist, ninja .ninja_log/.ninja_deps in shard, certificate binds manifest/ledger/coverage/assembly/module-info/staging-diff, exact-set restore verify incl modes. Probe baseline PP1366, slice, disk gate15, budgets (actions<=30000 capture<=2GiB entries<=200000 shard<=1.5GiB) fail-closed, age-encrypted shard, no new deletion. Residuals named in-workflow: root expected file_list UNKNOWN (no graph list), java_plugin jar count may be 0 for this slice (enumerated, referenced-jar coverage gated), check argv absent named not silent, file_list echo entries exclude extra_install_zips contents (argv captured per partition; canonical completeness gated at assembly if extra zips present), CHECKPOINT_AGE_KEY reuse unchanged pending key-separation decision.
+# v107 SMALLEST DISCRIMINATING bounded post-slice test (Grok BLOCK v106 as-is; Enzo/Juno FIX streaming/RSS): every post-slice phase (snapshot-after/diff/staging-diff/assembly/coverage/shard/verify/provenance) runs step-by-step via bounded_post_slice.py: RLIMIT_AS 8GiB artificial ceiling, 1s continuous group-RSS+pressure polling, FAIL+kill RSS>6GiB or pressure_full_avg10>70 x2 or evidence stale>180s or phase timeout; BOUNDED peak line per phase to manifest. Streaming entry proof: assembly prints streaming_entry + first-1000-lines elapsed, wrapper records first_output_s. Pass = all phases BOUNDED fail=none within budget + provenance receipt; any bound violation = discriminating FAIL with peak evidence, runner preserved. No guard relax/deletion. Base: v106 streaming after run152 runner-loss in assembly python RSS blowup; no guard relax/deletion. Base v105 telemetry/v104 capture-v2 + Grok FIX provenance receipt (Juno material block): in-job gh --repo release upload/download/restore with SAME asset ID receipt, Plugin/host jar path/size/sha256 present non-empty in restored tree, fail absent/mismatch/fallback. Prepared 2026-12-30, dispatch once after Enzo/Juno cross-reference under Marko full control. Base v100 T0 (run150 52690050874: probe PP1366 baseline + slice toybox/PluginAnnotationProcessorLib 3641 actions PASS, shard PASS, in-run gh release FAIL not-a-git-repo). Changes vs v100 only: (1) --repo mako0926/TB371FC-happification on ALL gh release view/create/upload/download calls (evidence uploader + T0); (2) capture-v2 snapshot-diff over staging system/vendor/product/system_ext/odm+root with dirs/modes/links, host intermediates incl PluginAnnotationProcessorLib.jar/turbine.jar/java_plugin jars enumerated, soong+product intermediates incl generated headers/sources; (3) m module-info added to slice, correct path out/target/product/spinel/module-info.json; (4) partition file_list targets/query + canonical echo entries, assembly-capture.json argv arrays (build_image+image_info) all 5 partitions + named check argv/absent; (5) coverage manifest + host-jar/symlink checklist, ninja .ninja_log/.ninja_deps in shard, certificate binds manifest/ledger/coverage/assembly/module-info/staging-diff, exact-set restore verify incl modes. Probe baseline PP1366, slice, disk gate15, budgets (actions<=30000 capture<=2GiB entries<=200000 shard<=1.5GiB) fail-closed, age-encrypted shard, no new deletion. Residuals named in-workflow: root expected file_list UNKNOWN (no graph list), java_plugin jar count may be 0 for this slice (enumerated, referenced-jar coverage gated), check argv absent named not silent, file_list echo entries exclude extra_install_zips contents (argv captured per partition; canonical completeness gated at assembly if extra zips present), CHECKPOINT_AGE_KEY reuse unchanged pending key-separation decision.
 # v100 T0 PREPARED 2026-12-30, NOT DISPATCHED pending Grok-after-run148 verdict cross Enzo/Juno. Run148 cancelled by Marko choice 14:45 JST (completed/cancelled 05:45:51Z): probe exit0 2197s Soong100 284/284 Kati/Make 100% PP1366 opened758 undefined0 heap live max 18429678952B, compile 26589/163850 actions in step20 11041s, disk 22766756KB->14652060KB avail. T0 = v99 probe/evidence/survival unchanged, only clang-r574158 deletion, NO new deletion; PARTS systemimage replaced by bounded slice toybox+PluginAnnotationProcessorLib, binding manifest (plan/head/workflow/PP raw+sorted hashes), exactly-once PP1366 dup0 gate, hollow+bootclasspath gates, staging diff, tar|zstd|age shard upload/download/decrypt/restore hash-verify same job, assembly command capture only. Drive preferred for chunk shards (200GB, Marko 2026-12-30); T0 transport GitHub release encrypted because no Drive credential in runner; encrypt-before-upload + hash-verify either way, parent may mirror encrypted shard to Drive after scoring. No chunk dispatch until T0/T1 pass.
 # v99 dispatch 2026-12-30 Grok B mitigation-v2 after run147 third probe runner-loss (evidence-a only at +60s, no later snapshot in 50m21s step). Enzo FIX + Juno FIX, split design parallel, BLOCK unchanged. Build/probe/compile/deletion UNCHANGED from v98 (only clang-r574158 exact-delete, Soong/Kati100 baseline, gate15/abort8, systemimage -j2); survival guard only: evidence uploader first 15s then every 60s, 64KiB tails, timeout -k on tar/age/gh, one bounded upload retry, evidence-status heartbeat; runner/uploader/heartbeat/sampler oom -1000 + renice -10 + pinned last CPU, build nice10, soong renice15; sampler 5s, earlier combined MemAvailable/pressure guard, kill build tree only; dummy CPU+8GiB-memory starvation preflight before prescan must prove an evidence upload during load or abort before probe. No new deletion. Delete evidence release+tag after scoring.
 # v98 dispatch 2026-12-30 mitigation-first after run146 runner lost communication during probe (2nd probe runner-loss after run142; heartbeat stdout + end-of-step artifacts both lost, evidence UNKNOWN). Grok verdict B mitigation first then C split, reject unchanged redispatch, paid conditional only. Enzo/Juno FIX mitigation+split, BLOCK unchanged. v98 keeps v97 deletion (only clang-r574158, correct-path census) and probe/compile functionally UNCHANGED, no new deletion. Only change: periodic external evidence checkpoint - background uploader every 300s (first 60s) snapshots heartbeat/abort-cause/probe+part log tails (capped)/sampler+memstats tails/df-free-pressure, sha256 manifest, age-encrypts to checkpoint recipient public key, uploads via gh release asset --clobber alternating evidence-a/b slots on prerelease tag evidence-<run_id> (contents:write for GITHUB_TOKEN, this job only). Uploader nice/timeout-bounded, failures logged never fail build. Delete evidence release+tag after scoring. Split (C) next if mitigation run still loses runner or disk projection holds.
@@ -1536,22 +1536,49 @@ jobs:
               return out
 
           def ninja(ninja_bin, args, timeout=600):
-              r = subprocess.run([ninja_bin, "-f", "out/combined-lineage_spinel.ninja"] + args,
-                                 capture_output=True, text=True, timeout=timeout)
-              return r.returncode, r.stdout, r.stderr
+              # v106: stream stdout line-by-line; never hold whole closure in RAM.
+              # Returns (rc, lines_generator_consumed_by_caller_via_ninja_lines, err_head)
+              raise RuntimeError("use ninja_lines")
+
+          def ninja_lines(ninja_bin, args, timeout=900):
+              proc = subprocess.Popen([ninja_bin, "-f", "out/combined-lineage_spinel.ninja"] + args,
+                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+              import threading
+              err_chunks = []
+              def drain_err():
+                  try:
+                      for line in proc.stderr:
+                          if sum(len(x) for x in err_chunks) < 8192: err_chunks.append(line)
+                  except Exception: pass
+              t = threading.Thread(target=drain_err, daemon=True); t.start()
+              h = hashlib.sha256(); n = 0
+              try:
+                  for line in proc.stdout:
+                      h.update(line.encode()); n += 1
+                      yield line.rstrip("\n")
+                  rc = proc.wait(timeout=timeout)
+              except Exception:
+                  proc.kill(); raise
+              t.join(timeout=5)
+              ninja_lines.last = {"rc": rc, "lines": n, "sha256": h.hexdigest(),
+                                  "stderr_head": "".join(err_chunks)[:2000]}
 
           def cmd_assembly(ninja_bin, out, filelist_dir):
               os.makedirs(filelist_dir, exist_ok=True)
               result = {"schema": "assembly-capture-v2", "partitions": {}, "checks": {}}
               # target existence census (bounded grep, full list not carried)
-              rc, targets, err = ninja(ninja_bin, ["-t", "targets", "all"], timeout=900)
-              if rc != 0:
-                  print(f"ASSEMBLY FAIL ninja targets rc {rc} {err[:500]}"); sys.exit(1)
               target_set = set()
-              for line in targets.splitlines():
+              import time as _time; _t0 = _time.monotonic(); _n = 0
+              print("streaming_entry assembly targets stream start", flush=True)
+              for line in ninja_lines(ninja_bin, ["-t", "targets", "all"]):
+                  _n += 1
+                  if _n == 1000:
+                      print(f"streaming_first_1000_lines elapsed_s={_time.monotonic()-_t0:.2f}", flush=True)
                   t = line.rsplit(": ", 1)[0].strip()
                   if t: target_set.add(t)
-              print(f"ninja_targets {len(target_set)}")
+              if ninja_lines.last["rc"] != 0:
+                  print(f"ASSEMBLY FAIL ninja targets rc {ninja_lines.last['rc']} {ninja_lines.last['stderr_head'][:500]}"); sys.exit(1)
+              print(f"ninja_targets {len(target_set)} lines={ninja_lines.last['lines']} sha256={ninja_lines.last['sha256']}")
               check_tools = ["checkvintf", "vintffm", "avbtool", "build_super_image",
                              "check_partition_sizes", "secilc", "checkfc", "apexd_host"]
               found_checks = {}
@@ -1562,15 +1589,16 @@ jobs:
                   spec = {"image_target": img, "file_list_target": fl}
                   for label, tgt in (("image", img), ("file_list", fl)):
                       spec[f"{label}_target_present"] = tgt in target_set
-                      rc, q, qerr = ninja(ninja_bin, ["-t", "query", tgt])
-                      spec[f"{label}_query_rc"] = rc
-                      spec[f"{label}_query_sha256"] = sha_bytes(q.encode())
-                      spec[f"{label}_query_head"] = q.splitlines()[:20]
+                      qhead = []
+                      for line in ninja_lines(ninja_bin, ["-t", "query", tgt]):
+                          if len(qhead) < 20: qhead.append(line)
+                      spec[f"{label}_query_rc"] = ninja_lines.last["rc"]
+                      spec[f"{label}_query_sha256"] = ninja_lines.last["sha256"]
+                      spec[f"{label}_query_head"] = qhead
                   # file_list canonical entries from write-partition-file-list echoes
-                  rc, cmds, cerr = ninja(ninja_bin, ["-t", "commands", fl])
                   entries, extra_argv = [], None
-                  if rc == 0:
-                      for line in cmds.splitlines():
+                  for line in ninja_lines(ninja_bin, ["-t", "commands", fl]):
+                      if "file_list.txt" in line or "extra_install_zips_file_list" in line:
                           for seg in segments(line):
                               if len(seg) >= 4 and seg[0] == "echo" and seg[-2] == ">>" \
                                       and seg[-1].endswith("/file_list.txt"):
@@ -1586,16 +1614,9 @@ jobs:
                   with open(os.path.join(filelist_dir, f"{part}.txt"), "w") as f:
                       f.write("\n".join(entries) + ("\n" if entries else ""))
                   # build_image argv + image_info dict from image commands closure
-                  rc, cmds, cerr = ninja(ninja_bin, ["-t", "commands", img], timeout=900)
-                  spec["image_commands_rc"] = rc
-                  spec["image_commands_lines"] = len(cmds.splitlines())
-                  spec["image_commands_sha256"] = sha_bytes(cmds.encode())
                   build_argv, image_info = [], {}
-                  if rc == 0:
-                      for line in cmds.splitlines():
-                          if "build_image" not in line and info_name not in line \
-                                  and not any(t in line for t in check_tools):
-                              continue
+                  for line in ninja_lines(ninja_bin, ["-t", "commands", img]):
+                      if "build_image" in line or info_name in line or any(t in line for t in check_tools):
                           for seg in segments(line):
                               if not seg: continue
                               base = os.path.basename(seg[0])
@@ -1608,6 +1629,9 @@ jobs:
                                   for kv in seg[1:-2]:
                                       if "=" in kv:
                                           k, v = kv.split("=", 1); image_info[k] = v
+                  spec["image_commands_rc"] = ninja_lines.last["rc"]
+                  spec["image_commands_lines"] = ninja_lines.last["lines"]
+                  spec["image_commands_sha256"] = ninja_lines.last["sha256"]
                   spec["build_image_argv_all_count"] = len(build_argv)
                   spec["build_image_argv"] = [a for a in build_argv
                                                if any(x.endswith(f"/{part}.img") for x in a)]
@@ -1624,16 +1648,15 @@ jobs:
                   present = tgt in target_set
                   result["checks"][name] = {"target": tgt, "target_present": present}
                   if present:
-                      rc, cmds, _ = ninja(ninja_bin, ["-t", "commands", tgt], timeout=900)
-                      result["checks"][name]["commands_rc"] = rc
-                      result["checks"][name]["commands_sha256"] = sha_bytes(cmds.encode())
-                      if rc == 0:
-                          for line in cmds.splitlines():
+                      for line in ninja_lines(ninja_bin, ["-t", "commands", tgt]):
+                          if any(t in line for t in check_tools):
                               for seg in segments(line):
                                   if seg and os.path.basename(seg[0]) in check_tools \
                                           and os.path.basename(seg[0]) not in found_checks:
                                       found_checks[os.path.basename(seg[0])] = \
                                           {"argv": seg, "source_target": tgt}
+                      result["checks"][name]["commands_rc"] = ninja_lines.last["rc"]
+                      result["checks"][name]["commands_sha256"] = ninja_lines.last["sha256"]
               for tool in check_tools:
                   result["checks"][tool] = found_checks.get(tool, {"argv": None,
                                             "absent": "not in captured graph closures"})
@@ -1714,9 +1737,12 @@ jobs:
               cov["host_jars"] = {"jars": jars, "java_plugin_jars": java_plugin_jars,
                                   "plugin_named_jars": plugin_jars}
               # every out/*.jar referenced by slice graph closure is captured or pre-existing
-              rc, cmds, _ = ninja(ninja_bin, ["-t", "commands",
-                                  f"{SPINEL}/system/bin/toybox", plugin_jar], timeout=900)
-              ref_jars = sorted(set(re.findall(r"out/[A-Za-z0-9_./+-]+\.jar", cmds))) if rc == 0 else []
+              ref_set = set()
+              for line in ninja_lines(ninja_bin, ["-t", "commands",
+                                  f"{SPINEL}/system/bin/toybox", plugin_jar]):
+                  ref_set.update(re.findall(r"out/[A-Za-z0-9_./+-]+\.jar", line))
+              rc = ninja_lines.last["rc"]
+              ref_jars = sorted(ref_set) if rc == 0 else []
               missing = [p for p in ref_jars if p not in entries and p not in before
                          and os.path.exists(p)]
               check("slice_referenced_jars_covered", rc == 0 and not missing,
@@ -1824,6 +1850,115 @@ jobs:
               else: print(f"unknown subcommand {cmd}"); sys.exit(2)
           CAPEOF
           python3 -m py_compile /tmp/capture_v2.py || { echo "T0 CAPTURE-V2 TOOL COMPILE FAIL"; exit 1; }
+          cat > /tmp/bounded_post_slice.py <<'BOUNDEDEOF'
+          #!/usr/bin/env python3
+          """Bounded post-slice phase runner (v107 discriminating test).
+
+          Runs one phase in its own process group under an artificial ceiling:
+          - RLIMIT_AS 8 GiB virtual (hard cap; RSS gate below is the real budget)
+          - poll 1s: summed RSS of process group, pressure_full_avg10, evidence age
+          - FAIL+kill group: RSS > 6 GiB, pressure > 70 for 2 consecutive samples,
+            evidence heartbeat stale > 180s while phase runs > 180s, timeout
+          Emits one BOUNDED line: phase rc peak_rss_kb peak_pressure first_output_s
+          duration_s fail_reason. Exit = child rc, or 97 on bound violation.
+          """
+          import os, resource, signal, subprocess, sys, threading, time
+
+          RSS_MAX_KB = 6 * 1024 * 1024
+          PRESSURE_MAX = 70.0
+          AS_MAX = 8 * 1024**3
+          EVIDENCE = "/tmp/logs/evidence-status.txt"
+          EVIDENCE_STALE_S = 180
+
+          def group_rss_kb(pgid):
+              total = 0
+              for pid in os.listdir("/proc"):
+                  if not pid.isdigit():
+                      continue
+                  try:
+                      with open(f"/proc/{pid}/stat", "rb") as f:
+                          parts = f.read().rsplit(b")", 1)[1].split()
+                      if int(parts[2]) != pgid:  # pgrp field after comm/state/ppid
+                          continue
+                      with open(f"/proc/{pid}/status") as f:
+                          for line in f:
+                              if line.startswith("VmRSS:"):
+                                  total += int(line.split()[1]); break
+                  except Exception:
+                      continue
+              return total
+
+          def pressure_full10():
+              try:
+                  with open("/proc/pressure/memory") as f:
+                      for line in f:
+                          if line.startswith("full"):
+                              for tok in line.split():
+                                  if tok.startswith("avg10="):
+                                      return float(tok[6:])
+              except Exception:
+                  pass
+              return 0.0
+
+          def main():
+              # usage: bounded_post_slice.py PHASE TIMEOUT_S -- CMD...
+              phase, timeout_s = sys.argv[1], float(sys.argv[2])
+              assert sys.argv[3] == "--"
+              cmd = sys.argv[4:]
+              def preexec():
+                  os.setsid()
+                  resource.setrlimit(resource.RLIMIT_AS, (AS_MAX, AS_MAX))
+              t0 = time.monotonic()
+              proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                      text=True, preexec_fn=preexec)
+              first_out = [None]
+              def pump():
+                  for line in proc.stdout:
+                      if first_out[0] is None:
+                          first_out[0] = time.monotonic() - t0
+                      sys.stdout.write(line); sys.stdout.flush()
+              th = threading.Thread(target=pump, daemon=True); th.start()
+              peak_rss = peak_p = 0; p_streak = 0; fail = ""
+              while proc.poll() is None:
+                  rss = group_rss_kb(proc.pid); p = pressure_full10()
+                  peak_rss = max(peak_rss, rss); peak_p = max(peak_p, p)
+                  p_streak = p_streak + 1 if p > PRESSURE_MAX else 0
+                  elapsed = time.monotonic() - t0
+                  if rss > RSS_MAX_KB:
+                      fail = f"rss>{RSS_MAX_KB}kb"
+                  elif p_streak >= 2:
+                      fail = f"pressure>{PRESSURE_MAX}x2"
+                  elif elapsed > timeout_s:
+                      fail = "timeout"
+                  elif elapsed > EVIDENCE_STALE_S:
+                      try:
+                          age = time.time() - os.path.getmtime(EVIDENCE)
+                      except Exception:
+                          age = 9999
+                      if age > EVIDENCE_STALE_S:
+                          fail = f"evidence_stale_{int(age)}s"
+                  if fail:
+                      try: os.killpg(proc.pid, signal.SIGKILL)
+                      except Exception: pass
+                      break
+                  time.sleep(1)
+              rc = proc.wait(); th.join(timeout=5)
+              dur = time.monotonic() - t0
+              print(f"BOUNDED phase={phase} rc={rc} peak_rss_kb={peak_rss} "
+                    f"rss_budget_kb={RSS_MAX_KB} peak_pressure_full_avg10={peak_p:.2f} "
+                    f"pressure_budget={PRESSURE_MAX} first_output_s="
+                    f"{first_out[0]:.1f}" if first_out[0] is not None else
+                    f"BOUNDED phase={phase} rc={rc} peak_rss_kb={peak_rss} "
+                    f"rss_budget_kb={RSS_MAX_KB} peak_pressure_full_avg10={peak_p:.2f} "
+                    f"pressure_budget={PRESSURE_MAX} first_output_s=none",
+                    f"duration_s={dur:.1f} fail={fail or 'none'}", flush=True)
+              sys.exit(97 if fail else rc)
+
+          if __name__ == "__main__":
+              main()
+          BOUNDEDEOF
+          python3 -m py_compile /tmp/bounded_post_slice.py || { echo "T0 BOUNDED TOOL COMPILE FAIL"; exit 1; }
+          echo "bounded_post_slice rss_budget_kb=6291456 pressure_budget=70 as_ceiling_gib=8 evidence_stale_s=180" | tee -a /tmp/logs/t0-manifest.txt
           # Snapshot BEFORE slice: staging all partitions+root (dirs/modes/links),
           # host intermediates (incl framework jars), soong+product intermediates
           # (generated headers/sources, objects, depfiles). No deletions anywhere.
@@ -1857,11 +1992,12 @@ jobs:
           echo "t0 disk after slice avail_kb $AVAIL_KB" | tee -a /tmp/logs/t0-manifest.txt
           grep -oE '\[[ 0-9]+% [0-9]+/[0-9]+\]' /tmp/part-t0-slice.log | tail -1 | tee -a /tmp/logs/t0-manifest.txt
           # Snapshot AFTER + capture diff (new/changed only; deletions named, gated).
-          python3 /tmp/capture_v2.py snapshot /tmp/logs/t0-snapshot-after.json $CAPTURE_ROOTS | tee -a /tmp/logs/t0-manifest.txt
-          if [ $? -ne 0 ]; then echo "T0 SNAPSHOT AFTER FAIL"; exit 1; fi
-          python3 /tmp/capture_v2.py diff /tmp/logs/t0-snapshot-before.json /tmp/logs/t0-snapshot-after.json /tmp/logs/t0-capture-ledger.json | tee -a /tmp/logs/t0-manifest.txt
-          if [ $? -ne 0 ]; then echo "T0 CAPTURE DIFF FAIL"; exit 1; fi
-          python3 /tmp/capture_v2.py staging-diff /tmp/logs/t0-capture-ledger.json /tmp/logs/t0-staging-diff.txt | tee -a /tmp/logs/t0-manifest.txt
+          set -o pipefail; python3 /tmp/bounded_post_slice.py snapshot-after 900 -- python3 /tmp/capture_v2.py snapshot /tmp/logs/t0-snapshot-after.json $CAPTURE_ROOTS | tee -a /tmp/logs/t0-manifest.txt; EC=${PIPESTATUS[0]}; set +o pipefail
+          if [ $EC -ne 0 ]; then echo "T0 SNAPSHOT AFTER FAIL bounded_rc=$EC"; exit 1; fi
+          set -o pipefail; python3 /tmp/bounded_post_slice.py diff 900 -- python3 /tmp/capture_v2.py diff /tmp/logs/t0-snapshot-before.json /tmp/logs/t0-snapshot-after.json /tmp/logs/t0-capture-ledger.json | tee -a /tmp/logs/t0-manifest.txt; EC=${PIPESTATUS[0]}; set +o pipefail
+          if [ $EC -ne 0 ]; then echo "T0 CAPTURE DIFF FAIL bounded_rc=$EC"; exit 1; fi
+          set -o pipefail; python3 /tmp/bounded_post_slice.py staging-diff 600 -- python3 /tmp/capture_v2.py staging-diff /tmp/logs/t0-capture-ledger.json /tmp/logs/t0-staging-diff.txt | tee -a /tmp/logs/t0-manifest.txt; EC=${PIPESTATUS[0]}; set +o pipefail
+          if [ $EC -ne 0 ]; then echo "T0 STAGING-DIFF FAIL bounded_rc=$EC"; exit 1; fi
           # Hollow + fail-closed budgets: actions/output/capture/shard/time/disk.
           python3 - <<'PYEOF' | tee -a /tmp/logs/t0-manifest.txt
           import json, re, sys
@@ -1886,12 +2022,12 @@ jobs:
           echo "ninja_bin $NINJA_BIN" | tee /tmp/logs/t0-assembly-capture.txt
           if [ -z "$NINJA_BIN" ]; then echo "T0 ASSEMBLY CAPTURE FAIL ninja absent"; exit 1; fi
           mkdir -p /tmp/t0-file-lists
-          python3 /tmp/capture_v2.py assembly "$NINJA_BIN" /tmp/logs/t0-assembly-capture.json /tmp/t0-file-lists | tee -a /tmp/logs/t0-assembly-capture.txt
-          if [ $? -ne 0 ]; then echo "T0 ASSEMBLY CAPTURE V2 FAIL"; exit 1; fi
+          set -o pipefail; python3 /tmp/bounded_post_slice.py assembly 1800 -- python3 /tmp/capture_v2.py assembly "$NINJA_BIN" /tmp/logs/t0-assembly-capture.json /tmp/t0-file-lists | tee -a /tmp/logs/t0-assembly-capture.txt /tmp/logs/t0-manifest.txt; EC=${PIPESTATUS[0]}; set +o pipefail
+          if [ $EC -ne 0 ]; then echo "T0 ASSEMBLY CAPTURE V2 FAIL bounded_rc=$EC"; exit 1; fi
           echo "assembly_capture_sha256 $(sha256sum /tmp/logs/t0-assembly-capture.json | cut -d' ' -f1)" | tee -a /tmp/logs/t0-assembly-capture.txt /tmp/logs/t0-manifest.txt
           # Coverage manifest + host-jar/symlink checklist (fail-closed).
-          python3 /tmp/capture_v2.py coverage /tmp/logs/t0-capture-ledger.json /tmp/logs/t0-snapshot-before.json /tmp/logs/t0-assembly-capture.json "$MODULE_INFO" /tmp/logs/ab-PRODUCT_PACKAGES.txt "$NINJA_BIN" /tmp/logs/t0-coverage.json /tmp/logs/t0-checklist.txt | tee -a /tmp/logs/t0-manifest.txt
-          if [ $? -ne 0 ]; then echo "T0 COVERAGE GATE FAIL"; exit 1; fi
+          set -o pipefail; python3 /tmp/bounded_post_slice.py coverage 1800 -- python3 /tmp/capture_v2.py coverage /tmp/logs/t0-capture-ledger.json /tmp/logs/t0-snapshot-before.json /tmp/logs/t0-assembly-capture.json "$MODULE_INFO" /tmp/logs/ab-PRODUCT_PACKAGES.txt "$NINJA_BIN" /tmp/logs/t0-coverage.json /tmp/logs/t0-checklist.txt | tee -a /tmp/logs/t0-manifest.txt; EC=${PIPESTATUS[0]}; set +o pipefail
+          if [ $EC -ne 0 ]; then echo "T0 COVERAGE GATE FAIL bounded_rc=$EC"; exit 1; fi
           # Ninja state: log/deps carried in shard, combined graph hash bound.
           for F in out/.ninja_log out/.ninja_deps; do
             if [ ! -s "$F" ]; then echo "T0 NINJA STATE FAIL absent $F"; exit 1; fi
@@ -1942,10 +2078,9 @@ jobs:
           PYEOF
           if command -v zstd >/dev/null 2>&1; then COMP="zstd -3 -q"; EXT="tar.zst.age"; else COMP="gzip -3"; EXT="tar.gz.age"; fi
           echo "t0 compressor $COMP" | tee -a /tmp/logs/t0-manifest.txt
-          set -o pipefail
-          tar --no-recursion -cf - -T /tmp/t0-file-list.txt -C /tmp/t0-meta -T /tmp/t0-meta-list.txt | $COMP | age -r "$RECIPIENT" > /tmp/t0-shard.$EXT
-          EC=$?
-          set +o pipefail
+          export COMP EXT RECIPIENT
+          python3 /tmp/bounded_post_slice.py shard 1800 -- bash -c 'set -o pipefail; tar --no-recursion -cf - -T /tmp/t0-file-list.txt -C /tmp/t0-meta -T /tmp/t0-meta-list.txt | $COMP | age -r "$RECIPIENT" > /tmp/t0-shard.$EXT' | tee -a /tmp/logs/t0-manifest.txt
+          EC=${PIPESTATUS[0]}
           if [ "$EC" -ne 0 ] || [ ! -s /tmp/t0-shard.$EXT ]; then echo "T0 SHARD FAIL exit $EC"; exit 1; fi
           SHARD_BYTES=$(stat -c%s /tmp/t0-shard.$EXT); echo "shard_bytes $SHARD_BYTES budget_max 1610612736" | tee -a /tmp/logs/t0-manifest.txt
           if [ "$SHARD_BYTES" -gt 1610612736 ]; then echo "T0 SHARD BUDGET FAIL"; exit 1; fi
@@ -2139,10 +2274,11 @@ jobs:
           set +o pipefail
           rm -f /tmp/t0-age.key
           if [ "$EC" -ne 0 ]; then echo "T0 RESTORE FAIL exit $EC"; exit 1; fi
-          python3 /tmp/capture_v2.py verify /tmp/t0-restore | tee -a /tmp/logs/t0-manifest.txt
+          set -o pipefail; python3 /tmp/bounded_post_slice.py verify 900 -- python3 /tmp/capture_v2.py verify /tmp/t0-restore | tee -a /tmp/logs/t0-manifest.txt; EC=${PIPESTATUS[0]}; set +o pipefail
+          if [ $EC -ne 0 ]; then echo "T0 VERIFY FAIL bounded_rc=$EC"; exit 1; fi
           if [ $? -ne 0 ]; then echo "T0 ROUNDTRIP GATE FAIL"; exit 1; fi
-          python3 /tmp/provenance_receipt.py --repo mako0926/TB371FC-happification --tag "$TAG" --asset-name "t0-shard.$EXT" --upload-json /tmp/t0-asset-upload.json --download-json /tmp/t0-asset-download.json --local-shard /tmp/t0-shard.$EXT --downloaded-shard /tmp/t0-download/t0-shard.$EXT --restore-root /tmp/t0-restore --ledger /tmp/logs/t0-capture-ledger.json --run-id "$GITHUB_RUN_ID" --run-attempt "${GITHUB_RUN_ATTEMPT:-}" --head-sha "${GITHUB_SHA:-}" --fallback-used false --certificate /tmp/t0-restore/capture-v2/T0-CERTIFICATE.txt --manifest /tmp/t0-restore/capture-v2/T0-MANIFEST.txt --coverage /tmp/t0-restore/capture-v2/coverage.json --out-json /tmp/logs/t0-provenance-receipt.json --out-txt /tmp/logs/t0-provenance-receipt.txt | tee -a /tmp/logs/t0-manifest.txt
-          if [ $? -ne 0 ]; then echo "T0 PROVENANCE RECEIPT GATE FAIL"; exit 1; fi
+          set -o pipefail; python3 /tmp/bounded_post_slice.py provenance 900 -- python3 /tmp/provenance_receipt.py --repo mako0926/TB371FC-happification --tag "$TAG" --asset-name "t0-shard.$EXT" --upload-json /tmp/t0-asset-upload.json --download-json /tmp/t0-asset-download.json --local-shard /tmp/t0-shard.$EXT --downloaded-shard /tmp/t0-download/t0-shard.$EXT --restore-root /tmp/t0-restore --ledger /tmp/logs/t0-capture-ledger.json --run-id "$GITHUB_RUN_ID" --run-attempt "${GITHUB_RUN_ATTEMPT:-}" --head-sha "${GITHUB_SHA:-}" --fallback-used false --certificate /tmp/t0-restore/capture-v2/T0-CERTIFICATE.txt --manifest /tmp/t0-restore/capture-v2/T0-MANIFEST.txt --coverage /tmp/t0-restore/capture-v2/coverage.json --out-json /tmp/logs/t0-provenance-receipt.json --out-txt /tmp/logs/t0-provenance-receipt.txt | tee -a /tmp/logs/t0-manifest.txt; EC=${PIPESTATUS[0]}; set +o pipefail
+          if [ $EC -ne 0 ]; then echo "T0 PROVENANCE RECEIPT GATE FAIL bounded_rc=$EC"; exit 1; fi
           echo "provenance_receipt_sha256 $(sha256sum /tmp/logs/t0-provenance-receipt.json | cut -d' ' -f1)" | tee -a /tmp/logs/t0-manifest.txt
           cp /tmp/part-t0-slice.log /tmp/logs/ 2>/dev/null || true
           echo "t0 exit 0 capture-v2 bounded slice round-trip complete" | tee /tmp/logs/t0-result.txt
