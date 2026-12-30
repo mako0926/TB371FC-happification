@@ -1,3 +1,4 @@
+# v104 T0 capture-v2 + Grok FIX provenance receipt (Juno material block): in-job gh --repo release upload/download/restore with SAME asset ID receipt, Plugin/host jar path/size/sha256 present non-empty in restored tree, fail absent/mismatch/fallback. Prepared 2026-12-30, dispatch once after Enzo/Juno cross-reference under Marko full control. Base v100 T0 (run150 52690050874: probe PP1366 baseline + slice toybox/PluginAnnotationProcessorLib 3641 actions PASS, shard PASS, in-run gh release FAIL not-a-git-repo). Changes vs v100 only: (1) --repo mako0926/TB371FC-happification on ALL gh release view/create/upload/download calls (evidence uploader + T0); (2) capture-v2 snapshot-diff over staging system/vendor/product/system_ext/odm+root with dirs/modes/links, host intermediates incl PluginAnnotationProcessorLib.jar/turbine.jar/java_plugin jars enumerated, soong+product intermediates incl generated headers/sources; (3) m module-info added to slice, correct path out/target/product/spinel/module-info.json; (4) partition file_list targets/query + canonical echo entries, assembly-capture.json argv arrays (build_image+image_info) all 5 partitions + named check argv/absent; (5) coverage manifest + host-jar/symlink checklist, ninja .ninja_log/.ninja_deps in shard, certificate binds manifest/ledger/coverage/assembly/module-info/staging-diff, exact-set restore verify incl modes. Probe baseline PP1366, slice, disk gate15, budgets (actions<=30000 capture<=2GiB entries<=200000 shard<=1.5GiB) fail-closed, age-encrypted shard, no new deletion. Residuals named in-workflow: root expected file_list UNKNOWN (no graph list), java_plugin jar count may be 0 for this slice (enumerated, referenced-jar coverage gated), check argv absent named not silent, file_list echo entries exclude extra_install_zips contents (argv captured per partition; canonical completeness gated at assembly if extra zips present), CHECKPOINT_AGE_KEY reuse unchanged pending key-separation decision.
 # v100 T0 PREPARED 2026-12-30, NOT DISPATCHED pending Grok-after-run148 verdict cross Enzo/Juno. Run148 cancelled by Marko choice 14:45 JST (completed/cancelled 05:45:51Z): probe exit0 2197s Soong100 284/284 Kati/Make 100% PP1366 opened758 undefined0 heap live max 18429678952B, compile 26589/163850 actions in step20 11041s, disk 22766756KB->14652060KB avail. T0 = v99 probe/evidence/survival unchanged, only clang-r574158 deletion, NO new deletion; PARTS systemimage replaced by bounded slice toybox+PluginAnnotationProcessorLib, binding manifest (plan/head/workflow/PP raw+sorted hashes), exactly-once PP1366 dup0 gate, hollow+bootclasspath gates, staging diff, tar|zstd|age shard upload/download/decrypt/restore hash-verify same job, assembly command capture only. Drive preferred for chunk shards (200GB, Marko 2026-12-30); T0 transport GitHub release encrypted because no Drive credential in runner; encrypt-before-upload + hash-verify either way, parent may mirror encrypted shard to Drive after scoring. No chunk dispatch until T0/T1 pass.
 # v99 dispatch 2026-12-30 Grok B mitigation-v2 after run147 third probe runner-loss (evidence-a only at +60s, no later snapshot in 50m21s step). Enzo FIX + Juno FIX, split design parallel, BLOCK unchanged. Build/probe/compile/deletion UNCHANGED from v98 (only clang-r574158 exact-delete, Soong/Kati100 baseline, gate15/abort8, systemimage -j2); survival guard only: evidence uploader first 15s then every 60s, 64KiB tails, timeout -k on tar/age/gh, one bounded upload retry, evidence-status heartbeat; runner/uploader/heartbeat/sampler oom -1000 + renice -10 + pinned last CPU, build nice10, soong renice15; sampler 5s, earlier combined MemAvailable/pressure guard, kill build tree only; dummy CPU+8GiB-memory starvation preflight before prescan must prove an evidence upload during load or abort before probe. No new deletion. Delete evidence release+tag after scoring.
 # v98 dispatch 2026-12-30 mitigation-first after run146 runner lost communication during probe (2nd probe runner-loss after run142; heartbeat stdout + end-of-step artifacts both lost, evidence UNKNOWN). Grok verdict B mitigation first then C split, reject unchanged redispatch, paid conditional only. Enzo/Juno FIX mitigation+split, BLOCK unchanged. v98 keeps v97 deletion (only clang-r574158, correct-path census) and probe/compile functionally UNCHANGED, no new deletion. Only change: periodic external evidence checkpoint - background uploader every 300s (first 60s) snapshots heartbeat/abort-cause/probe+part log tails (capped)/sampler+memstats tails/df-free-pressure, sha256 manifest, age-encrypts to checkpoint recipient public key, uploads via gh release asset --clobber alternating evidence-a/b slots on prerelease tag evidence-<run_id> (contents:write for GITHUB_TOKEN, this job only). Uploader nice/timeout-bounded, failures logged never fail build. Delete evidence release+tag after scoring. Split (C) next if mitigation run still loses runner or disk projection holds.
@@ -685,7 +686,7 @@ jobs:
               df -h /; free -m; cat /proc/loadavg; cat /proc/pressure/memory 2>/dev/null
               echo "dmesg_oom_lines $(timeout -k 2s 10s sudo -n dmesg 2>/dev/null | grep -ciE 'oom-kill|out of memory')"
             } > "$SNAP/system.txt" 2>&1
-            for F in /tmp/logs/abort-cause.txt /tmp/logs/probe-result.txt /tmp/logs/parts.txt /tmp/logs/ab-metrics.txt /tmp/logs/root-capture.txt /tmp/logs/guard-status.txt /tmp/logs/evidence-status.txt; do
+            for F in /tmp/logs/abort-cause.txt /tmp/logs/probe-result.txt /tmp/logs/parts.txt /tmp/logs/ab-metrics.txt /tmp/logs/root-capture.txt /tmp/logs/guard-status.txt /tmp/logs/evidence-status.txt /tmp/logs/t0-manifest.txt /tmp/logs/t0-coverage.json /tmp/logs/t0-checklist.txt; do
               [ -f "$F" ] && timeout -k 2s 10s cp "$F" "$SNAP/" 2>/dev/null
             done
             for F in /tmp/logs/heartbeat.txt /tmp/probe.log /tmp/part-systemimage.log /tmp/sampler.log /tmp/memstats.log /tmp/logs/evidence-uploader.log; do
@@ -703,10 +704,10 @@ jobs:
             if [ "$SNAP_OK" -eq 1 ]; then
               BYTES=$(stat -c%s "$OUT"); SHA=$(timeout -k 2s 20s sha256sum "$OUT" | cut -d' ' -f1)
               echo "evidence $TAG seq $SEQ slot $SLOT bytes $BYTES sha256 $SHA utc $(date -u +%FT%TZ)"
-              timeout -k 5s 30s gh release view "$TAG" >/dev/null 2>&1 || timeout -k 5s 45s gh release create "$TAG" --prerelease --title "TB371FC evidence run ${GITHUB_RUN_ID:-}" --notes "Age-encrypted periodic evidence snapshots (v99 mitigation-v2). Delete after scoring." >/dev/null 2>&1
+              timeout -k 5s 30s gh release view --repo mako0926/TB371FC-happification "$TAG" >/dev/null 2>&1 || timeout -k 5s 45s gh release create --repo mako0926/TB371FC-happification "$TAG" --prerelease --title "TB371FC evidence run ${GITHUB_RUN_ID:-}" --notes "Age-encrypted periodic evidence snapshots (v99 mitigation-v2). Delete after scoring." >/dev/null 2>&1
               timeout -k 2s 20s cp "$OUT" "/tmp/evidence-upload/evidence-$SLOT.tar.gz.age" 2>/dev/null
               for TRY in 1 2; do
-                if timeout -k 5s ${EVIDENCE_UPLOAD_TIMEOUT:-60}s gh release upload "$TAG" "/tmp/evidence-upload/evidence-$SLOT.tar.gz.age" --clobber >/dev/null 2>&1; then UPLOAD_OK=1; break; fi
+                if timeout -k 5s ${EVIDENCE_UPLOAD_TIMEOUT:-60}s gh release upload --repo mako0926/TB371FC-happification "$TAG" "/tmp/evidence-upload/evidence-$SLOT.tar.gz.age" --clobber >/dev/null 2>&1; then UPLOAD_OK=1; break; fi
                 echo "evidence upload try $TRY FAILED seq $SEQ $TAG evidence-$SLOT utc $(date -u +%FT%TZ)"
                 [ "$TRY" -eq 1 ] && sleep 5
               done
@@ -1352,7 +1353,7 @@ jobs:
           path: /tmp/logs/
           if-no-files-found: warn
           retention-days: 3
-      - name: T0 split measurement bounded slice checkpoint round-trip
+      - name: T0 capture-v2 bounded slice checkpoint round-trip
         timeout-minutes: 170
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         env:
@@ -1360,19 +1361,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set +e
-          # T0 gates: probe baseline re-proven in THIS job or no slice compile.
+          set -o pipefail
+          # v104 T0 capture-v2 gates: probe baseline re-proven in THIS job or no slice.
           if ! grep -q 'probe m nothing exit 0' /tmp/logs/probe-result.txt 2>/dev/null; then echo "T0 GATE probe not exit0"; exit 1; fi
           if ! grep -qF '[100% 284/284] analyzing Android.bp files' /tmp/probe.log 2>/dev/null; then echo "T0 GATE Soong100 line absent"; exit 1; fi
           if ! grep -q 'undefined_errors 0' /tmp/logs/ab-metrics.txt 2>/dev/null; then echo "T0 GATE undefined not 0"; cat /tmp/logs/ab-metrics.txt; exit 1; fi
           export BUILD_USERNAME=root BUILD_HOSTNAME=htch-runtime
           RECIPIENT="age1k9jxdlt58nzs3jpcpgjwkxtlgpva0nf0j39vpnyaypt588xydssq38zdhr"
-          PLAN_ID="t0-split-20261230"
+          PLAN_ID="t0-capture-v2-20261230"
           SLICE_MODULES="toybox PluginAnnotationProcessorLib"
+          PARTS="system vendor product system_ext odm"
           source build/envsetup.sh >/dev/null 2>&1
           lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1
           unset ALLOW_MISSING_DEPENDENCIES
-          # Binding manifest + exactly-once PP enumeration (Enzo/Juno FIX):
-          # PP count exact, duplicates zero, independent recount, hashes bound.
+          # Binding manifest + exactly-once PP enumeration (unchanged from v100 T0).
           python3 - "$PLAN_ID" "$SLICE_MODULES" <<'PYEOF' | tee /tmp/logs/t0-manifest.txt
           import hashlib, os, sys
           plan, slice_mods = sys.argv[1], sys.argv[2].split()
@@ -1393,6 +1395,7 @@ jobs:
           print(f"slice_modules {' '.join(slice_mods)}")
           print(f"slice_module_count {len(slice_mods)}")
           print(f"slice_duplicate_count {len(slice_mods)-len(set(slice_mods))}")
+          print("capture_schema capture-v2 staging-all-partitions+root host+intermediates+generated ninja-log-deps module-info file-list-query assembly-argv-v2")
           print("transport github-release-encrypted-t0 drive-preferred-for-chunks encrypt-before-upload hash-verify")
           ok = len(pp) == 1366 and len(set(pp)) == 1366 and not dups and len(slice_mods) == len(set(slice_mods))
           print(f"exactly_once_pp {'PASS' if ok else 'FAIL'}")
@@ -1402,26 +1405,431 @@ jobs:
           AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' ')
           echo "t0 disk gate15 avail_kb $AVAIL_KB" | tee -a /tmp/logs/t0-manifest.txt
           if [ "$AVAIL_KB" -lt 15728640 ]; then echo "T0 DISK GUARD free<15G"; exit 1; fi
-          # Analysis-output sizes (decides analysis-checkpoint plausibility).
-          { du -sh out/soong out/combined-lineage_spinel.ninja 2>/dev/null; ls -lh out/soong/*.ninja out/soong/module-info.json 2>/dev/null; } | tee /tmp/logs/t0-analysis-du.txt
-          # Staging snapshot before slice build.
-          python3 - <<'PYEOF'
-          import hashlib, os
-          root = 'out/target/product/spinel/system'
-          rows = []
-          if os.path.isdir(root):
-              for dp, dns, fns in os.walk(root):
-                  for fn in sorted(fns):
-                      p = os.path.join(dp, fn)
-                      rel = os.path.relpath(p, 'out/target/product/spinel')
-                      if os.path.islink(p):
-                          rows.append(f"link {rel} -> {os.readlink(p)}")
+          { du -sh out/soong out/combined-lineage_spinel.ninja 2>/dev/null; ls -lh out/soong/*.ninja out/target/product/spinel/module-info.json out/soong/module-info-lineage_spinel.json 2>/dev/null; } | tee /tmp/logs/t0-analysis-du.txt
+          # Capture-v2 tool (snapshot/diff/assembly/coverage/verify; parse-only argv).
+          cat > /tmp/capture_v2.py <<'CAPEOF'
+          #!/usr/bin/env python3
+          """TB371FC v104 capture-v2 tool (embedded in workflow step, local draft).
+
+          Subcommands:
+            snapshot OUT.json ROOT...        record dirs/files/links+modes+hashes
+            diff BEFORE.json AFTER.json OUT.json
+                                             capture set = new/changed, deleted named
+            assembly NINJA OUT.json FILELIST_DIR
+                                             per-partition build_image argv arrays,
+                                             image_info dict, file_list echo entries,
+                                             ninja query, named check argv (or absent)
+            coverage LEDGER BEFORE ASSEMBLY MODULE_INFO PP_TXT OUT.json CHECKLIST.txt
+                                             exactly-once/coverage/host-jar+symlink gates
+            staging-diff LEDGER OUT.txt      human staging ledger (continuity with T0)
+            verify RESTORE_DIR               exact-set+hash+mode+link+certificate check
+          No deletions, no shell evaluation of captured argv (parse only).
+          """
+          import hashlib, json, os, re, shlex, stat, subprocess, sys
+
+          PARTS = ["system", "vendor", "product", "system_ext", "odm"]
+          SPINEL = "out/target/product/spinel"
+          GEN_EXT = {".h", ".hh", ".hpp", ".hxx", ".java", ".kt", ".aidl", ".rs",
+                     ".proto", ".py", ".inc", ".inl", ".S", ".s"}
+
+          def sha_bytes(b): return hashlib.sha256(b).hexdigest()
+          def sha_file(p):
+              h = hashlib.sha256()
+              with open(p, "rb") as f:
+                  for c in iter(lambda: f.read(1 << 20), b""): h.update(c)
+              return h.hexdigest()
+          def dump(obj, path):
+              with open(path, "w") as f: json.dump(obj, f, indent=1, sort_keys=True); f.write("\n")
+          def load(path):
+              with open(path) as f: return json.load(f)
+
+          # ------------------------------------------------------------------ snapshot
+          def entry(p):
+              st = os.lstat(p)
+              e = {"mode": oct(stat.S_IMODE(st.st_mode)), "uid": st.st_uid,
+                   "gid": st.st_gid, "nlink": st.st_nlink}
+              if stat.S_ISLNK(st.st_mode):
+                  e.update(type="link", target=os.readlink(p), size=st.st_size)
+              elif stat.S_ISDIR(st.st_mode):
+                  e.update(type="dir", size=0)
+              elif stat.S_ISREG(st.st_mode):
+                  e.update(type="file", size=st.st_size, sha256=sha_file(p))
+                  if st.st_nlink > 1:
+                      e["hardlink_group"] = sha_bytes(f"{st.st_dev}:{st.st_ino}".encode())[:16]
+              else:
+                  e.update(type="other", size=st.st_size)
+              return e
+
+          def cmd_snapshot(out, roots):
+              entries, absent = {}, []
+              for root in roots:
+                  if not os.path.lexists(root):
+                      absent.append(root); continue
+                  entries[root] = entry(root)
+                  if os.path.isdir(root) and not os.path.islink(root):
+                      for dp, dns, fns in os.walk(root):
+                          dns.sort()
+                          for name in sorted(dns + fns):
+                              p = os.path.join(dp, name)
+                              entries[p] = entry(p)
+                          # do not descend into symlinked dirs (os.walk default)
+              dump({"roots": roots, "absent_roots": absent, "entries": entries}, out)
+              print(f"snapshot_entries {len(entries)} absent_roots {absent}")
+
+          def classify(p):
+              for part in PARTS + ["root"]:
+                  if p == f"{SPINEL}/{part}" or p.startswith(f"{SPINEL}/{part}/"):
+                      return f"staging_{part}"
+              if p.startswith("out/host/") or p == "out/host": return "host"
+              if p.startswith("out/soong/.intermediates") or "/obj/" in p or p.endswith("/obj"):
+                  if "/gen/" in p or "generated" in p or os.path.splitext(p)[1] in GEN_EXT:
+                      return "generated"
+                  return "intermediate"
+              return "other"
+
+          def cmd_diff(before_p, after_p, out):
+              before, after = load(before_p)["entries"], load(after_p)["entries"]
+              cap = {p: e for p, e in after.items() if before.get(p) != e}
+              deleted = sorted(p for p in before if p not in after)
+              by_class = {}
+              for p, e in cap.items():
+                  c = classify(p); s = by_class.setdefault(c, {"entries": 0, "bytes": 0})
+                  s["entries"] += 1
+                  if e["type"] == "file": s["bytes"] += e["size"]
+              total = sum(e["size"] for e in cap.values() if e["type"] == "file")
+              dump({"entries": cap, "deleted": deleted, "by_class": by_class,
+                    "capture_bytes": total}, out)
+              print(f"capture_entries {len(cap)} capture_bytes {total} deleted {len(deleted)}")
+              for c in sorted(by_class):
+                  print(f"capture_class {c} entries {by_class[c]['entries']} bytes {by_class[c]['bytes']}")
+              for p in deleted: print(f"capture_deleted {p}")
+
+          # ------------------------------------------------------------------ assembly
+          def segments(line):
+              """Split one ninja command line into argv segments (no evaluation)."""
+              try: toks = shlex.split(line)
+              except ValueError: return []
+              if len(toks) >= 3 and os.path.basename(toks[0]) in ("bash", "sh") and toks[1] == "-c":
+                  script = toks[2]
+                  try:
+                      lex = shlex.shlex(script, posix=True, punctuation_chars=";&|()")
+                      lex.whitespace_split = True
+                      toks = list(lex)
+                  except ValueError:
+                      return []
+              segs, cur = [], []
+              for t in toks:
+                  if t in ("&&", "||", ";", "|", "&", "(", ")"):
+                      if cur: segs.append(cur); cur = []
+                  else:
+                      cur.append(t)
+              if cur: segs.append(cur)
+              out = []
+              for s in segs:
+                  while s and (s[0] in ("true", ":", "exec") or
+                               re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", s[0])):
+                      if "=" in s[0] and not s[0].startswith("="):
+                          s = s[1:]
                       else:
-                          h = hashlib.sha256(open(p,'rb').read()).hexdigest()
-                          rows.append(f"file {rel} {os.path.getsize(p)} {h}")
-          open('/tmp/logs/t0-staging-before.txt','w').write('\n'.join(rows) + ('\n' if rows else ''))
-          print(f"staging_before_entries {len(rows)}")
-          PYEOF
+                          s = s[1:]
+                  if s: out.append(s)
+              return out
+
+          def ninja(ninja_bin, args, timeout=600):
+              r = subprocess.run([ninja_bin, "-f", "out/combined-lineage_spinel.ninja"] + args,
+                                 capture_output=True, text=True, timeout=timeout)
+              return r.returncode, r.stdout, r.stderr
+
+          def cmd_assembly(ninja_bin, out, filelist_dir):
+              os.makedirs(filelist_dir, exist_ok=True)
+              result = {"schema": "assembly-capture-v2", "partitions": {}, "checks": {}}
+              # target existence census (bounded grep, full list not carried)
+              rc, targets, err = ninja(ninja_bin, ["-t", "targets", "all"], timeout=900)
+              if rc != 0:
+                  print(f"ASSEMBLY FAIL ninja targets rc {rc} {err[:500]}"); sys.exit(1)
+              target_set = set()
+              for line in targets.splitlines():
+                  t = line.rsplit(": ", 1)[0].strip()
+                  if t: target_set.add(t)
+              print(f"ninja_targets {len(target_set)}")
+              check_tools = ["checkvintf", "vintffm", "avbtool", "build_super_image",
+                             "check_partition_sizes", "secilc", "checkfc", "apexd_host"]
+              found_checks = {}
+              for part in PARTS:
+                  img = f"{SPINEL}/{part}.img"
+                  fl = f"{SPINEL}/obj/PACKAGING/{part}_intermediates/file_list.txt"
+                  info_name = f"{part}_image_info.txt"
+                  spec = {"image_target": img, "file_list_target": fl}
+                  for label, tgt in (("image", img), ("file_list", fl)):
+                      spec[f"{label}_target_present"] = tgt in target_set
+                      rc, q, qerr = ninja(ninja_bin, ["-t", "query", tgt])
+                      spec[f"{label}_query_rc"] = rc
+                      spec[f"{label}_query_sha256"] = sha_bytes(q.encode())
+                      spec[f"{label}_query_head"] = q.splitlines()[:20]
+                  # file_list canonical entries from write-partition-file-list echoes
+                  rc, cmds, cerr = ninja(ninja_bin, ["-t", "commands", fl])
+                  entries, extra_argv = [], None
+                  if rc == 0:
+                      for line in cmds.splitlines():
+                          for seg in segments(line):
+                              if len(seg) >= 4 and seg[0] == "echo" and seg[-2] == ">>" \
+                                      and seg[-1].endswith("/file_list.txt"):
+                                  entries.extend(seg[1:-2])
+                              if seg and os.path.basename(seg[0]) == "extra_install_zips_file_list":
+                                  extra_argv = seg
+                  entries = [e for e in entries if e not in ("-n", "")]
+                  spec["file_list_entries"] = entries
+                  spec["file_list_count"] = len(entries)
+                  spec["file_list_unique_count"] = len(set(entries))
+                  spec["file_list_sha256"] = sha_bytes(("\n".join(sorted(entries))).encode())
+                  spec["extra_install_zips_argv"] = extra_argv
+                  with open(os.path.join(filelist_dir, f"{part}.txt"), "w") as f:
+                      f.write("\n".join(entries) + ("\n" if entries else ""))
+                  # build_image argv + image_info dict from image commands closure
+                  rc, cmds, cerr = ninja(ninja_bin, ["-t", "commands", img], timeout=900)
+                  spec["image_commands_rc"] = rc
+                  spec["image_commands_lines"] = len(cmds.splitlines())
+                  spec["image_commands_sha256"] = sha_bytes(cmds.encode())
+                  build_argv, image_info = [], {}
+                  if rc == 0:
+                      for line in cmds.splitlines():
+                          if "build_image" not in line and info_name not in line \
+                                  and not any(t in line for t in check_tools):
+                              continue
+                          for seg in segments(line):
+                              if not seg: continue
+                              base = os.path.basename(seg[0])
+                              if base == "build_image":
+                                  build_argv.append(seg)
+                              if base in check_tools and base not in found_checks:
+                                  found_checks[base] = {"argv": seg, "source_target": img}
+                              if seg[0] == "echo" and len(seg) >= 4 and seg[-2] == ">>" \
+                                      and seg[-1].endswith("/" + info_name):
+                                  for kv in seg[1:-2]:
+                                      if "=" in kv:
+                                          k, v = kv.split("=", 1); image_info[k] = v
+                  spec["build_image_argv_all_count"] = len(build_argv)
+                  spec["build_image_argv"] = [a for a in build_argv
+                                               if any(x.endswith(f"/{part}.img") for x in a)]
+                  spec["image_info"] = image_info
+                  result["partitions"][part] = spec
+                  print(f"assembly {part} file_list {len(entries)} build_image_argv "
+                        f"{len(build_argv)} image_info_keys {len(image_info)} "
+                        f"extra_zips {'yes' if extra_argv else 'no'}")
+              # named check targets: query presence, extract argv where graph has it
+              for name, tgt in (("vbmeta_system", f"{SPINEL}/vbmeta_system.img"),
+                                ("vbmeta", f"{SPINEL}/vbmeta.img"),
+                                ("super", f"{SPINEL}/super.img"),
+                                ("misc_info", f"{SPINEL}/misc_info.txt")):
+                  present = tgt in target_set
+                  result["checks"][name] = {"target": tgt, "target_present": present}
+                  if present:
+                      rc, cmds, _ = ninja(ninja_bin, ["-t", "commands", tgt], timeout=900)
+                      result["checks"][name]["commands_rc"] = rc
+                      result["checks"][name]["commands_sha256"] = sha_bytes(cmds.encode())
+                      if rc == 0:
+                          for line in cmds.splitlines():
+                              for seg in segments(line):
+                                  if seg and os.path.basename(seg[0]) in check_tools \
+                                          and os.path.basename(seg[0]) not in found_checks:
+                                      found_checks[os.path.basename(seg[0])] = \
+                                          {"argv": seg, "source_target": tgt}
+              for tool in check_tools:
+                  result["checks"][tool] = found_checks.get(tool, {"argv": None,
+                                            "absent": "not in captured graph closures"})
+                  print(f"assembly_check {tool} {'argv' if tool in found_checks else 'ABSENT-named'}")
+              dump(result, out)
+              ok = all(len(result["partitions"][p]["build_image_argv"]) == 1 and
+                       result["partitions"][p]["file_list_count"] > 0 and
+                       result["partitions"][p]["file_list_count"] ==
+                       result["partitions"][p]["file_list_unique_count"] and
+                       result["partitions"][p]["image_target_present"] and
+                       result["partitions"][p]["file_list_target_present"]
+                       for p in PARTS)
+              print(f"assembly_capture_v2 {'PASS' if ok else 'FAIL'}")
+              sys.exit(0 if ok else 1)
+
+          # ------------------------------------------------------------------ coverage
+          def cmd_coverage(ledger_p, before_p, assembly_p, module_info_p, pp_p,
+                           ninja_bin, out, checklist_p):
+              led, before = load(ledger_p), load(before_p)["entries"]
+              asm, entries = load(assembly_p), led["entries"]
+              lines, fails = [], []
+              def check(name, ok, detail=""):
+                  lines.append(f"check {name} {'PASS' if ok else 'FAIL'} {detail}".rstrip())
+                  if not ok: fails.append(name)
+              pp = open(pp_p).read().split()
+              check("pp1366_exactly_once", len(pp) == 1366 and len(set(pp)) == 1366,
+                    f"count={len(pp)} unique={len(set(pp))}")
+              check("no_other_type_capture_paths",
+                    not [p for p, e in entries.items() if e["type"] == "other"])
+              check("no_deleted_capture_paths", not led["deleted"],
+                    f"deleted={len(led['deleted'])}")
+              # staging subset of canonical file_list, per partition; root named separately
+              cov = {"partitions": {}}
+              for part in PARTS + ["root"]:
+                  prefix = f"{SPINEL}/{part}/"
+                  cap = sorted(p[len(prefix):] for p, e in entries.items()
+                               if p.startswith(prefix) and e["type"] in ("file", "link"))
+                  dirs = sorted(p[len(prefix):] for p, e in entries.items()
+                                if p.startswith(prefix) and e["type"] == "dir")
+                  spec = {"captured_files_links": len(cap), "captured_dirs": len(dirs)}
+                  if part in PARTS:
+                      fl = asm["partitions"][part]["file_list_entries"]
+                      spec["file_list_count"] = len(fl)
+                      spec["captured_not_in_file_list"] = sorted(set(cap) - set(fl))
+                      check(f"staging_{part}_subset_file_list",
+                            not spec["captured_not_in_file_list"],
+                            f"captured={len(cap)} file_list={len(fl)} "
+                            f"outside={len(spec['captured_not_in_file_list'])}")
+                  else:
+                      spec["root_expected_list"] = "UNKNOWN-no-graph-file-list; captured named"
+                      lines.append(f"check staging_root_captured_named PASS captured={len(cap)}")
+                  cov["partitions"][part] = spec
+              check("staging_system_nonempty", cov["partitions"]["system"]["captured_files_links"] > 0)
+              # symlink checklist
+              links = {p: e for p, e in entries.items() if e["type"] == "link"}
+              toy_links = {p: e for p, e in links.items()
+                           if p.startswith(f"{SPINEL}/system/bin/") and e["target"] == "toybox"}
+              check("toybox_installed", f"{SPINEL}/system/bin/toybox" in entries and
+                    entries[f"{SPINEL}/system/bin/toybox"]["type"] == "file")
+              check("symlink_targets_recorded", all(e.get("target") for e in links.values()),
+                    f"links={len(links)} toybox_applet_links={len(toy_links)}")
+              check("toybox_applet_links_nonempty", len(toy_links) > 0, f"count={len(toy_links)}")
+              cov["symlinks"] = {"total": len(links), "toybox_applet": len(toy_links),
+                                 "map_sha256": sha_bytes("\n".join(
+                                     f"{p} -> {links[p]['target']}" for p in sorted(links)).encode())}
+              # host-jar checklist
+              jars = sorted(p for p in entries if p.endswith(".jar"))
+              plugin_jar = "out/host/linux-x86/framework/PluginAnnotationProcessorLib.jar"
+              check("plugin_annotation_processor_jar_captured", plugin_jar in entries,
+                    plugin_jar)
+              check("turbine_jar_captured",
+                    "out/host/linux-x86/framework/turbine.jar" in entries)
+              java_plugin_jars = [p for p in jars if "java_plugin" in p]
+              plugin_jars = [p for p in jars if "plugin" in p.lower()]
+              lines.append(f"check java_plugin_jars_enumerated PASS count={len(java_plugin_jars)} "
+                           f"plugin_named_jars={len(plugin_jars)} jars_total={len(jars)}")
+              for p in jars: lines.append(f"host_jar {p} {entries[p]['size']} {entries[p]['sha256']}")
+              cov["host_jars"] = {"jars": jars, "java_plugin_jars": java_plugin_jars,
+                                  "plugin_named_jars": plugin_jars}
+              # every out/*.jar referenced by slice graph closure is captured or pre-existing
+              rc, cmds, _ = ninja(ninja_bin, ["-t", "commands",
+                                  f"{SPINEL}/system/bin/toybox", plugin_jar], timeout=900)
+              ref_jars = sorted(set(re.findall(r"out/[A-Za-z0-9_./+-]+\.jar", cmds))) if rc == 0 else []
+              missing = [p for p in ref_jars if p not in entries and p not in before
+                         and os.path.exists(p)]
+              check("slice_referenced_jars_covered", rc == 0 and not missing,
+                    f"referenced={len(ref_jars)} missing={missing[:10]}")
+              cov["slice_referenced_jars"] = ref_jars
+              # generated / intermediate / host classes nonempty
+              for cls in ("host", "intermediate", "generated"):
+                  n = led["by_class"].get(cls, {}).get("entries", 0)
+                  check(f"capture_class_{cls}_nonempty", n > 0, f"entries={n}")
+              # module-info (correct path out/target/product/spinel/module-info.json)
+              mi = load(module_info_p)
+              check("module_info_modules_nonempty", len(mi) > 0, f"modules={len(mi)}")
+              for mod in ("toybox", "PluginAnnotationProcessorLib"):
+                  inst = mi.get(mod, {}).get("installed", [])
+                  check(f"module_info_{mod}", mod in mi and bool(inst),
+                        f"installed={inst[:4]}")
+              cov["module_info"] = {"modules": len(mi),
+                                    "toybox_installed": mi.get("toybox", {}).get("installed", []),
+                                    "plugin_installed": mi.get("PluginAnnotationProcessorLib", {}).get("installed", [])}
+              cov["by_class"] = led["by_class"]; cov["capture_bytes"] = led["capture_bytes"]
+              cov["capture_entries"] = len(entries)
+              dump(cov, out)
+              with open(checklist_p, "w") as f: f.write("\n".join(lines) + "\n")
+              for l in lines: print(l)
+              print(f"coverage_check {'PASS' if not fails else 'FAIL ' + ','.join(fails)}")
+              sys.exit(0 if not fails else 1)
+
+          def cmd_staging_diff(ledger_p, out):
+              entries = load(ledger_p)["entries"]
+              rows = []
+              for p in sorted(entries):
+                  if classify(p).startswith("staging_"):
+                      e = entries[p]
+                      if e["type"] == "link": rows.append(f"link {p} -> {e['target']} mode {e['mode']}")
+                      elif e["type"] == "dir": rows.append(f"dir {p} mode {e['mode']}")
+                      else: rows.append(f"file {p} {e['size']} {e['sha256']} mode {e['mode']}")
+              with open(out, "w") as f: f.write("\n".join(rows) + "\n")
+              print(f"staging_diff_entries {len(rows)}")
+
+          # ------------------------------------------------------------------ verify
+          def cmd_verify(root):
+              meta = os.path.join(root, "capture-v2")
+              led = load(os.path.join(meta, "capture-ledger.json"))
+              entries = led["entries"]
+              ok, checked = True, 0
+              for rel, e in sorted(entries.items()):
+                  p = os.path.join(root, rel); checked += 1
+                  if e["type"] == "link":
+                      good = os.path.islink(p) and os.readlink(p) == e["target"]
+                  elif e["type"] == "dir":
+                      good = os.path.isdir(p) and not os.path.islink(p) and \
+                          oct(stat.S_IMODE(os.lstat(p).st_mode)) == e["mode"]
+                  elif e["type"] == "file":
+                      good = os.path.isfile(p) and not os.path.islink(p) and \
+                          os.path.getsize(p) == e["size"] and sha_file(p) == e["sha256"] and \
+                          oct(stat.S_IMODE(os.lstat(p).st_mode)) == e["mode"]
+                  else:
+                      good = os.path.lexists(p)
+                  if not good:
+                      ok = False; print(f"restore_mismatch {rel}")
+              expected = set(entries)
+              for dp, dns, fns in os.walk(meta):
+                  for name in dns + fns:
+                      expected.add(os.path.relpath(os.path.join(dp, name), root))
+              # implicit parent dirs created by tar
+              implicit = set()
+              for rel in list(expected):
+                  d = os.path.dirname(rel)
+                  while d:
+                      implicit.add(d); d = os.path.dirname(d)
+              expected |= implicit
+              actual = set()
+              for dp, dns, fns in os.walk(root):
+                  for name in dns + fns:
+                      actual.add(os.path.relpath(os.path.join(dp, name), root))
+              cert = {}
+              for line in open(os.path.join(meta, "T0-CERTIFICATE.txt")):
+                  parts = line.split()
+                  if len(parts) == 2: cert[parts[0]] = parts[1]
+              cert_ok = True
+              for key, fname in (("manifest_sha256", "T0-MANIFEST.txt"),
+                                 ("ledger_sha256", "capture-ledger.json"),
+                                 ("coverage_sha256", "coverage.json"),
+                                 ("assembly_capture_sha256", "assembly-capture.json"),
+                                 ("module_info_sha256", "module-info.json"),
+                                 ("staging_diff_sha256", "T0-STAGING-DIFF.txt")):
+                  if cert.get(key) != sha_file(os.path.join(meta, fname)):
+                      cert_ok = False; print(f"certificate_mismatch {key}")
+              print(f"restore_checked {checked}")
+              print(f"restore_missing {sorted(expected - actual)[:20]}")
+              print(f"restore_unexpected {sorted(actual - expected)[:20]}")
+              print(f"binding_certificate_restore {'PASS' if cert_ok else 'FAIL'}")
+              ok = ok and checked > 0 and actual == expected and cert_ok
+              print(f"roundtrip_check {'PASS' if ok else 'FAIL'}")
+              sys.exit(0 if ok else 1)
+
+          if __name__ == "__main__":
+              cmd, args = sys.argv[1], sys.argv[2:]
+              if cmd == "snapshot": cmd_snapshot(args[0], args[1:])
+              elif cmd == "diff": cmd_diff(*args)
+              elif cmd == "assembly": cmd_assembly(*args)
+              elif cmd == "coverage": cmd_coverage(*args)
+              elif cmd == "staging-diff": cmd_staging_diff(*args)
+              elif cmd == "verify": cmd_verify(*args)
+              else: print(f"unknown subcommand {cmd}"); sys.exit(2)
+          CAPEOF
+          python3 -m py_compile /tmp/capture_v2.py || { echo "T0 CAPTURE-V2 TOOL COMPILE FAIL"; exit 1; }
+          # Snapshot BEFORE slice: staging all partitions+root (dirs/modes/links),
+          # host intermediates (incl framework jars), soong+product intermediates
+          # (generated headers/sources, objects, depfiles). No deletions anywhere.
+          CAPTURE_ROOTS="out/target/product/spinel/system out/target/product/spinel/vendor out/target/product/spinel/product out/target/product/spinel/system_ext out/target/product/spinel/odm out/target/product/spinel/root out/host out/soong/.intermediates out/target/product/spinel/obj"
+          python3 /tmp/capture_v2.py snapshot /tmp/logs/t0-snapshot-before.json $CAPTURE_ROOTS | tee -a /tmp/logs/t0-manifest.txt
+          if [ $? -ne 0 ]; then echo "T0 SNAPSHOT BEFORE FAIL"; exit 1; fi
           /tmp/heartbeat.sh &
           HEARTBEAT_PID=$!
           /tmp/evidence-uploader.sh >> /tmp/logs/evidence-uploader.log 2>&1 &
@@ -1429,100 +1837,113 @@ jobs:
           /tmp/sampler.sh &
           SAMPLER_PID=$!
           trap 'kill $HEARTBEAT_PID $SAMPLER_PID $EVIDENCE_PID 2>/dev/null || true' EXIT
-          echo "t0 slice start $(date -u +%FT%TZ) modules=$SLICE_MODULES timeout_budget_s=7200" | tee -a /tmp/logs/t0-manifest.txt
+          echo "t0 slice start $(date -u +%FT%TZ) modules=$SLICE_MODULES +module-info timeout_budget_s=7200" | tee -a /tmp/logs/t0-manifest.txt
           SECONDS=0
-          NINJA_HIGHMEM_NUM_JOBS=1 GODEBUG=gctrace=1 nice -n 10 timeout -k 60s 7200s bash -c 'source build/envsetup.sh >/dev/null 2>&1; lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1; m -j2 toybox PluginAnnotationProcessorLib' > /tmp/part-t0-slice.log 2>&1
+          # module-info correct path: $(PRODUCT_OUT)/module-info.json, i.e.
+          # out/target/product/spinel/module-info.json (build/make/core/tasks/module-info.mk);
+          # v100 looked in out/soong/module-info.json, hence ABSENT in run148/run150.
+          NINJA_HIGHMEM_NUM_JOBS=1 GODEBUG=gctrace=1 nice -n 10 timeout -k 60s 7200s bash -c 'source build/envsetup.sh >/dev/null 2>&1; lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1; m -j2 toybox PluginAnnotationProcessorLib module-info' > /tmp/part-t0-slice.log 2>&1
           EC=$?
           echo "t0 slice exit $EC seconds $SECONDS" | tee -a /tmp/logs/t0-manifest.txt
           tail -20 /tmp/part-t0-slice.log
           if [ "$EC" -ne 0 ]; then echo "T0 SLICE FAIL exit $EC"; exit $EC; fi
-          # Bootclasspath/hollow checks: turbine gate + real installed toybox.
           if grep -q 'Could not find java.lang on bootclasspath' /tmp/part-t0-slice.log; then echo "T0 BOOTCLASSPATH FAIL java.lang missing"; exit 1; fi
           echo "bootclasspath_check PASS no-java-lang-error slice-exit0" | tee -a /tmp/logs/t0-manifest.txt
+          MODULE_INFO="out/target/product/spinel/module-info.json"
+          if [ ! -s "$MODULE_INFO" ]; then echo "T0 MODULE-INFO FAIL absent at $MODULE_INFO"; exit 1; fi
+          echo "module_info_path $MODULE_INFO bytes $(stat -c%s $MODULE_INFO) sha256 $(sha256sum $MODULE_INFO | cut -d' ' -f1)" | tee -a /tmp/logs/t0-manifest.txt
+          if [ -f out/soong/module-info-lineage_spinel.json ]; then echo "soong_module_info bytes $(stat -c%s out/soong/module-info-lineage_spinel.json) sha256 $(sha256sum out/soong/module-info-lineage_spinel.json | cut -d' ' -f1)" | tee -a /tmp/logs/t0-manifest.txt; else echo "soong_module_info ABSENT-named" | tee -a /tmp/logs/t0-manifest.txt; fi
           AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' ')
           echo "t0 disk after slice avail_kb $AVAIL_KB" | tee -a /tmp/logs/t0-manifest.txt
           grep -oE '\[[ 0-9]+% [0-9]+/[0-9]+\]' /tmp/part-t0-slice.log | tail -1 | tee -a /tmp/logs/t0-manifest.txt
-          # Staging diff after slice build; hollow = empty diff or zero bytes.
+          # Snapshot AFTER + capture diff (new/changed only; deletions named, gated).
+          python3 /tmp/capture_v2.py snapshot /tmp/logs/t0-snapshot-after.json $CAPTURE_ROOTS | tee -a /tmp/logs/t0-manifest.txt
+          if [ $? -ne 0 ]; then echo "T0 SNAPSHOT AFTER FAIL"; exit 1; fi
+          python3 /tmp/capture_v2.py diff /tmp/logs/t0-snapshot-before.json /tmp/logs/t0-snapshot-after.json /tmp/logs/t0-capture-ledger.json | tee -a /tmp/logs/t0-manifest.txt
+          if [ $? -ne 0 ]; then echo "T0 CAPTURE DIFF FAIL"; exit 1; fi
+          python3 /tmp/capture_v2.py staging-diff /tmp/logs/t0-capture-ledger.json /tmp/logs/t0-staging-diff.txt | tee -a /tmp/logs/t0-manifest.txt
+          # Hollow + fail-closed budgets: actions/output/capture/shard/time/disk.
           python3 - <<'PYEOF' | tee -a /tmp/logs/t0-manifest.txt
-          import hashlib, os, sys
-          root = 'out/target/product/spinel/system'
-          before = {}
-          for line in open('/tmp/logs/t0-staging-before.txt'):
-              parts = line.split()
-              if len(parts) >= 2:
-                  before[parts[1]] = line.strip()
-          rows, total = [], 0
-          for dp, dns, fns in os.walk(root):
-              for fn in sorted(fns):
-                  p = os.path.join(dp, fn)
-                  rel = os.path.relpath(p, 'out/target/product/spinel')
-                  if os.path.islink(p):
-                      row = f"link {rel} -> {os.readlink(p)}"
-                  else:
-                      h = hashlib.sha256(open(p,'rb').read()).hexdigest()
-                      row = f"file {rel} {os.path.getsize(p)} {h}"
-                      if before.get(rel) != row:
-                          total += os.path.getsize(p)
-                  if before.get(rel) != row:
-                      rows.append(row)
-          open('/tmp/logs/t0-staging-diff.txt','w').write('\n'.join(rows) + '\n')
-          paths = [r.split()[1] for r in rows]
-          print(f"staging_diff_entries {len(rows)}")
-          print(f"staging_diff_bytes {total}")
-          print(f"staging_diff_duplicate_paths {len(paths)-len(set(paths))}")
-          toy = [r for r in rows if r.split()[1].endswith('bin/toybox')]
-          print(f"toybox_installed {' '.join(toy) if toy else 'ABSENT'}")
-          ok = len(rows) > 0 and total > 0 and len(paths) == len(set(paths)) and bool(toy)
-          print(f"hollow_check {'PASS' if ok else 'FAIL'}")
-          sys.exit(0 if ok else 1)
-          PYEOF
-          if [ $? -ne 0 ]; then echo "T0 HOLLOW GATE FAIL"; exit 1; fi
-          # Fail-closed chunk budgets (Enzo): bounded actions/output/time/disk.
-          python3 - <<'PYEOF' | tee -a /tmp/logs/t0-manifest.txt
-          import re, sys
-          log=open('/tmp/part-t0-slice.log',errors='ignore').read()
-          acts=[int(x) for x in re.findall(r'\[\s*\d+%\s+(\d+)/(\d+)\]',log) for x in [x[1]]]
-          diff=open('/tmp/logs/t0-staging-diff.txt').read().splitlines()
-          total=sum(int(r.split()[2]) for r in diff if r.startswith('file '))
+          import json, re, sys
+          log = open('/tmp/part-t0-slice.log', errors='ignore').read()
+          acts = [int(x[1]) for x in re.findall(r'\[\s*\d+%\s+(\d+)/(\d+)\]', log)]
+          led = json.load(open('/tmp/logs/t0-capture-ledger.json'))
+          staging = [p for p in led['entries'] if '/spinel/system/' in p]
+          toy = 'out/target/product/spinel/system/bin/toybox' in led['entries']
           print(f"slice_action_total {max(acts) if acts else 0}")
           print("chunk_budget_actions_max 30000")
-          print("chunk_budget_staging_bytes_max 2147483648")
-          ok=bool(acts) and max(acts)<=30000 and total<=2147483648
+          print(f"capture_entries {len(led['entries'])} budget_max 200000")
+          print(f"capture_bytes {led['capture_bytes']} budget_max 2147483648")
+          print(f"hollow_check {'PASS' if staging and toy and led['capture_bytes'] > 0 else 'FAIL'}")
+          ok = bool(acts) and max(acts) <= 30000 and len(led['entries']) <= 200000 \
+              and led['capture_bytes'] <= 2147483648 and bool(staging) and toy
           print(f"chunk_budget_check {'PASS' if ok else 'FAIL'}")
           sys.exit(0 if ok else 1)
           PYEOF
-          if [ $? -ne 0 ]; then echo "T0 CHUNK BUDGET FAIL"; exit 1; fi
-          # Assembly recipe capture only; do not build image on partial staging.
+          if [ $? -ne 0 ]; then echo "T0 HOLLOW/BUDGET GATE FAIL"; exit 1; fi
+          # Assembly capture v2: argv arrays all partitions + file_list targets/query.
           NINJA_BIN=$(command -v ninja || ls prebuilts/build-tools/linux-x86/bin/ninja 2>/dev/null || true)
           echo "ninja_bin $NINJA_BIN" | tee /tmp/logs/t0-assembly-capture.txt
           if [ -z "$NINJA_BIN" ]; then echo "T0 ASSEMBLY CAPTURE FAIL ninja absent"; exit 1; fi
-          "$NINJA_BIN" -f out/combined-lineage_spinel.ninja -t commands systemimage > /tmp/t0-systemimage-commands.txt 2>/tmp/t0-systemimage-commands.err
-          if [ $? -ne 0 ] || [ ! -s /tmp/t0-systemimage-commands.txt ]; then echo "T0 ASSEMBLY CAPTURE FAIL commands empty"; cat /tmp/t0-systemimage-commands.err; exit 1; fi
-          echo "systemimage_commands_lines $(wc -l < /tmp/t0-systemimage-commands.txt)" >> /tmp/logs/t0-assembly-capture.txt
-          echo "systemimage_commands_sha256 $(sha256sum /tmp/t0-systemimage-commands.txt | cut -d' ' -f1)" >> /tmp/logs/t0-assembly-capture.txt
-          tail -50 /tmp/t0-systemimage-commands.txt >> /tmp/logs/t0-assembly-capture.txt
-          find out/target/product/spinel -maxdepth 3 \( -name '*fs_config*' -o -name '*file_contexts*' -o -name 'build.prop' \) -type f -exec sha256sum {} \; 2>/dev/null | tee -a /tmp/logs/t0-assembly-capture.txt
-          echo "assembly_input_hash_lines $(grep -cE '^[0-9a-f]{64} ' /tmp/logs/t0-assembly-capture.txt || true)" >> /tmp/logs/t0-assembly-capture.txt
-          echo "assembly_capture_check PASS" | tee -a /tmp/logs/t0-manifest.txt
-          # Encrypted checkpoint round-trip: tar|zstd|age, upload, download,
-          # decrypt, restore to temp dir, hash-verify. No staging deletion.
-          # Binding certificate: manifest in shard binds head/workflow/PP plus
-          # exact staging ledger and assembly capture hashes. Certificate hashes manifest.
+          mkdir -p /tmp/t0-file-lists
+          python3 /tmp/capture_v2.py assembly "$NINJA_BIN" /tmp/logs/t0-assembly-capture.json /tmp/t0-file-lists | tee -a /tmp/logs/t0-assembly-capture.txt
+          if [ $? -ne 0 ]; then echo "T0 ASSEMBLY CAPTURE V2 FAIL"; exit 1; fi
+          echo "assembly_capture_sha256 $(sha256sum /tmp/logs/t0-assembly-capture.json | cut -d' ' -f1)" | tee -a /tmp/logs/t0-assembly-capture.txt /tmp/logs/t0-manifest.txt
+          # Coverage manifest + host-jar/symlink checklist (fail-closed).
+          python3 /tmp/capture_v2.py coverage /tmp/logs/t0-capture-ledger.json /tmp/logs/t0-snapshot-before.json /tmp/logs/t0-assembly-capture.json "$MODULE_INFO" /tmp/logs/ab-PRODUCT_PACKAGES.txt "$NINJA_BIN" /tmp/logs/t0-coverage.json /tmp/logs/t0-checklist.txt | tee -a /tmp/logs/t0-manifest.txt
+          if [ $? -ne 0 ]; then echo "T0 COVERAGE GATE FAIL"; exit 1; fi
+          # Ninja state: log/deps carried in shard, combined graph hash bound.
+          for F in out/.ninja_log out/.ninja_deps; do
+            if [ ! -s "$F" ]; then echo "T0 NINJA STATE FAIL absent $F"; exit 1; fi
+            echo "ninja_state $F bytes $(stat -c%s $F) sha256 $(sha256sum $F | cut -d' ' -f1)" | tee -a /tmp/logs/t0-manifest.txt
+          done
+          echo "combined_ninja_sha256 $(sha256sum out/combined-lineage_spinel.ninja | cut -d' ' -f1)" | tee -a /tmp/logs/t0-manifest.txt
+          # Encrypted shard round-trip: tar|zstd|age, release upload/download (--repo:
+          # android tree cwd is not a git repo, run150 failure), decrypt, restore, verify.
+          echo "ledger_sha256 $(sha256sum /tmp/logs/t0-capture-ledger.json | cut -d' ' -f1)" >> /tmp/logs/t0-manifest.txt
+          echo "coverage_sha256 $(sha256sum /tmp/logs/t0-coverage.json | cut -d' ' -f1)" >> /tmp/logs/t0-manifest.txt
           echo "staging_diff_sha256 $(sha256sum /tmp/logs/t0-staging-diff.txt | cut -d' ' -f1)" >> /tmp/logs/t0-manifest.txt
-          echo "assembly_capture_sha256 $(sha256sum /tmp/logs/t0-assembly-capture.txt | cut -d' ' -f1)" >> /tmp/logs/t0-manifest.txt
-          echo "binding_certificate PASS head+workflow+pp+staging-ledger+assembly-capture" >> /tmp/logs/t0-manifest.txt
-          cp /tmp/logs/t0-manifest.txt /tmp/T0-MANIFEST.txt
-          cp /tmp/logs/t0-staging-diff.txt /tmp/T0-STAGING-DIFF.txt
-          cp /tmp/logs/t0-assembly-capture.txt /tmp/T0-ASSEMBLY-CAPTURE.txt
-          echo "manifest_sha256 $(sha256sum /tmp/T0-MANIFEST.txt | cut -d' ' -f1)" > /tmp/T0-CERTIFICATE.txt
-          echo "staging_diff_sha256 $(sha256sum /tmp/T0-STAGING-DIFF.txt | cut -d' ' -f1)" >> /tmp/T0-CERTIFICATE.txt
-          echo "assembly_capture_sha256 $(sha256sum /tmp/T0-ASSEMBLY-CAPTURE.txt | cut -d' ' -f1)" >> /tmp/T0-CERTIFICATE.txt
-          cat /tmp/T0-CERTIFICATE.txt | tee -a /tmp/logs/t0-manifest.txt
-          awk '$1=="file" || $1=="link" {print $2}' /tmp/logs/t0-staging-diff.txt > /tmp/t0-file-list.txt
+          echo "binding_certificate PASS head+workflow+pp+ledger+coverage+assembly+module-info" >> /tmp/logs/t0-manifest.txt
+          mkdir -p /tmp/t0-meta/capture-v2/file-lists /tmp/t0-meta/capture-v2/ninja-state
+          cp /tmp/logs/t0-manifest.txt /tmp/t0-meta/capture-v2/T0-MANIFEST.txt
+          cp /tmp/logs/t0-capture-ledger.json /tmp/t0-meta/capture-v2/capture-ledger.json
+          cp /tmp/logs/t0-coverage.json /tmp/t0-meta/capture-v2/coverage.json
+          cp /tmp/logs/t0-checklist.txt /tmp/t0-meta/capture-v2/checklist.txt
+          cp /tmp/logs/t0-assembly-capture.json /tmp/t0-meta/capture-v2/assembly-capture.json
+          cp /tmp/logs/t0-staging-diff.txt /tmp/t0-meta/capture-v2/T0-STAGING-DIFF.txt
+          cp "$MODULE_INFO" /tmp/t0-meta/capture-v2/module-info.json
+          cp /tmp/t0-file-lists/*.txt /tmp/t0-meta/capture-v2/file-lists/
+          cp out/.ninja_log /tmp/t0-meta/capture-v2/ninja-state/.ninja_log
+          cp out/.ninja_deps /tmp/t0-meta/capture-v2/ninja-state/.ninja_deps
+          {
+            echo "manifest_sha256 $(sha256sum /tmp/t0-meta/capture-v2/T0-MANIFEST.txt | cut -d' ' -f1)"
+            echo "ledger_sha256 $(sha256sum /tmp/t0-meta/capture-v2/capture-ledger.json | cut -d' ' -f1)"
+            echo "coverage_sha256 $(sha256sum /tmp/t0-meta/capture-v2/coverage.json | cut -d' ' -f1)"
+            echo "assembly_capture_sha256 $(sha256sum /tmp/t0-meta/capture-v2/assembly-capture.json | cut -d' ' -f1)"
+            echo "module_info_sha256 $(sha256sum /tmp/t0-meta/capture-v2/module-info.json | cut -d' ' -f1)"
+            echo "staging_diff_sha256 $(sha256sum /tmp/t0-meta/capture-v2/T0-STAGING-DIFF.txt | cut -d' ' -f1)"
+          } > /tmp/t0-meta/capture-v2/T0-CERTIFICATE.txt
+          cat /tmp/t0-meta/capture-v2/T0-CERTIFICATE.txt | tee -a /tmp/logs/t0-manifest.txt
+          python3 - <<'PYEOF'
+          import json, os
+          led = json.load(open('/tmp/logs/t0-capture-ledger.json'))
+          with open('/tmp/t0-file-list.txt', 'w') as f:
+              for p in sorted(led['entries']):
+                  f.write(p + '\n')
+          meta = []
+          for dp, dns, fns in os.walk('/tmp/t0-meta/capture-v2'):
+              for name in dns + fns:
+                  meta.append(os.path.relpath(os.path.join(dp, name), '/tmp/t0-meta'))
+          meta.append('capture-v2')
+          with open('/tmp/t0-meta-list.txt', 'w') as f:
+              for p in sorted(set(meta)):
+                  f.write(p + '\n')
+          print(f"shard_file_list_entries {len(led['entries'])} meta_entries {len(set(meta))}")
+          PYEOF
           if command -v zstd >/dev/null 2>&1; then COMP="zstd -3 -q"; EXT="tar.zst.age"; else COMP="gzip -3"; EXT="tar.gz.age"; fi
           echo "t0 compressor $COMP" | tee -a /tmp/logs/t0-manifest.txt
           set -o pipefail
-          tar -cf - -C out/target/product/spinel -T /tmp/t0-file-list.txt -C /tmp T0-MANIFEST.txt T0-STAGING-DIFF.txt T0-ASSEMBLY-CAPTURE.txt T0-CERTIFICATE.txt | $COMP | age -r "$RECIPIENT" > /tmp/t0-shard.$EXT
+          tar --no-recursion -cf - -T /tmp/t0-file-list.txt -C /tmp/t0-meta -T /tmp/t0-meta-list.txt | $COMP | age -r "$RECIPIENT" > /tmp/t0-shard.$EXT
           EC=$?
           set +o pipefail
           if [ "$EC" -ne 0 ] || [ ! -s /tmp/t0-shard.$EXT ]; then echo "T0 SHARD FAIL exit $EC"; exit 1; fi
@@ -1531,10 +1952,182 @@ jobs:
           sha256sum /tmp/t0-shard.$EXT | tee -a /tmp/logs/t0-manifest.txt
           ls -lh /tmp/t0-shard.$EXT | tee -a /tmp/logs/t0-manifest.txt
           TAG="split-t0-${GITHUB_RUN_ID}"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --title "TB371FC split T0 run ${GITHUB_RUN_ID}" --notes "Age-encrypted T0 staging shard + manifest binding. Delete after scoring/assembly verified." || { echo "T0 RELEASE CREATE FAIL"; exit 1; }
-          gh release upload "$TAG" /tmp/t0-shard.$EXT --clobber || { echo "T0 SHARD UPLOAD FAIL"; exit 1; }
-          mkdir -p /tmp/t0-download
-          gh release download "$TAG" --pattern "t0-shard.$EXT" --dir /tmp/t0-download --clobber || { echo "T0 SHARD DOWNLOAD FAIL"; exit 1; }
+          # Provenance receipt gate (Grok FIX / Juno material): explicit in-job
+          # gh --repo upload -> asset-ID query -> download -> asset-ID query ->
+          # decrypt downloaded asset only -> restore -> receipt. Any absent/
+          # mismatch/fallback fails closed; artifact step is never a fallback.
+          cat > /tmp/provenance_receipt.py <<'RECEIPTEOF'
+          #!/usr/bin/env python3
+          """In-job provenance receipt gate (Grok FIX v104, Juno material block).
+          Fails closed on: missing/duplicate release asset, upload vs download asset-ID
+          mismatch, size/digest mismatch, local vs downloaded shard mismatch, any
+          fallback transport, Plugin/host jar absent/empty/mismatched in restored tree.
+          No secrets are read or printed."""
+          import argparse, hashlib, json, os, sys
+
+          PLUGIN = "out/host/linux-x86/framework/PluginAnnotationProcessorLib.jar"
+
+          def sha_file(p):
+              h = hashlib.sha256()
+              with open(p, "rb") as f:
+                  for chunk in iter(lambda: f.read(1 << 20), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+
+          def fail(msg):
+              print(f"provenance_receipt FAIL {msg}")
+              sys.exit(1)
+
+          def load_asset(path, name, label):
+              try:
+                  data = json.load(open(path))
+              except Exception as e:
+                  fail(f"{label}_asset_json_unreadable {e}")
+              assets = data.get("assets") if isinstance(data, dict) else data
+              if not isinstance(assets, list):
+                  fail(f"{label}_assets_not_list")
+              matches = [a for a in assets if isinstance(a, dict) and a.get("name") == name]
+              if len(matches) != 1:
+                  fail(f"{label}_asset_count {len(matches)} name={name}")
+              a = matches[0]
+              if not a.get("id"):
+                  fail(f"{label}_asset_id_absent")
+              return a
+
+          def main():
+              ap = argparse.ArgumentParser()
+              ap.add_argument("--repo", required=True)
+              ap.add_argument("--tag", required=True)
+              ap.add_argument("--asset-name", required=True)
+              ap.add_argument("--upload-json", required=True)
+              ap.add_argument("--download-json", required=True)
+              ap.add_argument("--local-shard", required=True)
+              ap.add_argument("--downloaded-shard", required=True)
+              ap.add_argument("--restore-root", required=True)
+              ap.add_argument("--ledger", required=True)
+              ap.add_argument("--run-id", required=True)
+              ap.add_argument("--run-attempt", default="")
+              ap.add_argument("--head-sha", default="")
+              ap.add_argument("--fallback-used", default="false")
+              ap.add_argument("--certificate", default="")
+              ap.add_argument("--manifest", default="")
+              ap.add_argument("--coverage", default="")
+              ap.add_argument("--out-json", required=True)
+              ap.add_argument("--out-txt", required=True)
+              args = ap.parse_args()
+
+              if args.fallback_used.lower() != "false":
+                  fail(f"fallback_used {args.fallback_used}")
+              for label, p in (("local_shard", args.local_shard),
+                               ("downloaded_shard", args.downloaded_shard)):
+                  if not os.path.isfile(p) or os.path.islink(p) or os.path.getsize(p) == 0:
+                      fail(f"{label}_absent_or_empty {p}")
+              local_size, dl_size = os.path.getsize(args.local_shard), os.path.getsize(args.downloaded_shard)
+              local_sha, dl_sha = sha_file(args.local_shard), sha_file(args.downloaded_shard)
+              if local_size != dl_size or local_sha != dl_sha:
+                  fail(f"shard_mismatch local={local_size}/{local_sha} downloaded={dl_size}/{dl_sha}")
+
+              up = load_asset(args.upload_json, args.asset_name, "upload")
+              dn = load_asset(args.download_json, args.asset_name, "download")
+              if str(up["id"]) != str(dn["id"]):
+                  fail(f"asset_id_mismatch upload={up['id']} download={dn['id']}")
+              for label, a in (("upload", up), ("download", dn)):
+                  if a.get("size") is not None and int(a["size"]) != local_size:
+                      fail(f"{label}_asset_size_mismatch asset={a['size']} shard={local_size}")
+                  digest = a.get("digest") or ""
+                  if digest:
+                      want = digest.split(":", 1)[1] if ":" in digest else digest
+                      if want != local_sha:
+                          fail(f"{label}_asset_digest_mismatch asset={digest} shard_sha256={local_sha}")
+                  state = a.get("state") or ""
+                  if state and state != "uploaded":
+                      fail(f"{label}_asset_state {state}")
+
+              try:
+                  entries = json.load(open(args.ledger))["entries"]
+              except Exception as e:
+                  fail(f"ledger_unreadable {e}")
+              jars = sorted(p for p in entries if p.endswith(".jar"))
+              if PLUGIN not in entries:
+                  fail(f"plugin_jar_absent_from_ledger {PLUGIN}")
+              if not jars:
+                  fail("host_jars_empty_in_ledger")
+              host_jars = []
+              for rel in jars:
+                  e = entries[rel]
+                  p = os.path.join(args.restore_root, rel)
+                  if not os.path.isfile(p) or os.path.islink(p):
+                      fail(f"restored_host_jar_absent {rel}")
+                  size, sha = os.path.getsize(p), sha_file(p)
+                  if size == 0:
+                      fail(f"restored_host_jar_empty {rel}")
+                  if e.get("size") is not None and int(e["size"]) != size:
+                      fail(f"restored_host_jar_size_mismatch {rel} ledger={e['size']} restored={size}")
+                  if e.get("sha256") and e["sha256"] != sha:
+                      fail(f"restored_host_jar_sha256_mismatch {rel} ledger={e['sha256']} restored={sha}")
+                  host_jars.append({"path": rel, "size": size, "sha256": sha})
+              plugin = next(j for j in host_jars if j["path"] == PLUGIN)
+
+              bindings = {}
+              for label, path in (("certificate", args.certificate), ("manifest", args.manifest),
+                                  ("coverage", args.coverage), ("ledger", args.ledger)):
+                  if not path or not os.path.isfile(path) or os.path.getsize(path) == 0:
+                      fail(f"binding_{label}_absent_or_empty {path}")
+                  bindings[label + "_sha256"] = sha_file(path)
+              receipt = {
+                  "schema": "tb371fc-provenance-receipt-v1",
+                  "result": "PASS",
+                  "transport": "gh-release-asset",
+                  "fallback_used": False,
+                  "repo": args.repo,
+                  "tag": args.tag,
+                  "run_id": args.run_id,
+                  "run_attempt": args.run_attempt,
+                  "head_sha": args.head_sha,
+                  "asset_name": args.asset_name,
+                  "asset_id_upload": up["id"],
+                  "asset_id_download": dn["id"],
+                  "asset_id_same": True,
+                  "shard_size": local_size,
+                  "shard_sha256_local": local_sha,
+                  "shard_sha256_downloaded": dl_sha,
+                  "decrypt_source": "release-download",
+                  "restore_root": args.restore_root,
+                  "plugin_jar": plugin,
+                  "host_jars": host_jars,
+                  "host_jar_count": len(host_jars),
+                  "bindings": bindings,
+              }
+              with open(args.out_json, "w") as f:
+                  json.dump(receipt, f, indent=2, sort_keys=True)
+                  f.write("\n")
+              lines = [
+                  "provenance_receipt PASS",
+                  f"transport gh-release-asset fallback_used false repo {args.repo} tag {args.tag}",
+                  f"asset_name {args.asset_name} asset_id_upload {up['id']} asset_id_download {dn['id']} asset_id_same true",
+                  f"shard_size {local_size} shard_sha256 {local_sha} decrypt_source release-download",
+                  f"plugin_jar {plugin['path']} size {plugin['size']} sha256 {plugin['sha256']} restored_nonempty true",
+                  f"host_jar_count {len(host_jars)}",
+                  f"certificate_sha256 {bindings['certificate_sha256']} manifest_sha256 {bindings['manifest_sha256']} ledger_sha256 {bindings['ledger_sha256']} coverage_sha256 {bindings['coverage_sha256']}",
+              ] + [f"host_jar {j['path']} {j['size']} {j['sha256']}" for j in host_jars]
+              with open(args.out_txt, "w") as f:
+                  f.write("\n".join(lines) + "\n")
+              for line in lines:
+                  print(line)
+
+          if __name__ == "__main__":
+              main()
+          RECEIPTEOF
+          python3 -m py_compile /tmp/provenance_receipt.py || { echo "T0 PROVENANCE TOOL COMPILE FAIL"; exit 1; }
+          gh release view --repo mako0926/TB371FC-happification "$TAG" >/dev/null 2>&1 || gh release create --repo mako0926/TB371FC-happification "$TAG" --prerelease --title "TB371FC split T0 capture-v2 run ${GITHUB_RUN_ID}" --notes "Age-encrypted T0 capture-v2 shard + manifest/coverage binding. Delete after scoring/assembly verified." || { echo "T0 RELEASE CREATE FAIL"; exit 1; }
+          gh release upload --repo mako0926/TB371FC-happification "$TAG" /tmp/t0-shard.$EXT --clobber || { echo "T0 SHARD UPLOAD FAIL"; exit 1; }
+          gh release view --repo mako0926/TB371FC-happification "$TAG" --json assets > /tmp/t0-asset-upload.json || { echo "T0 PROVENANCE UPLOAD ASSET QUERY FAIL"; exit 1; }
+          cat /tmp/t0-asset-upload.json | tee -a /tmp/logs/t0-manifest.txt
+          rm -rf /tmp/t0-download; mkdir -p /tmp/t0-download
+          gh release download --repo mako0926/TB371FC-happification "$TAG" --pattern "t0-shard.$EXT" --dir /tmp/t0-download --clobber || { echo "T0 SHARD DOWNLOAD FAIL"; exit 1; }
+          gh release view --repo mako0926/TB371FC-happification "$TAG" --json assets > /tmp/t0-asset-download.json || { echo "T0 PROVENANCE DOWNLOAD ASSET QUERY FAIL"; exit 1; }
+          cat /tmp/t0-asset-download.json | tee -a /tmp/logs/t0-manifest.txt
+          if [ ! -s /tmp/t0-download/t0-shard.$EXT ]; then echo "T0 PROVENANCE FAIL downloaded shard absent/empty, no fallback"; exit 1; fi
           cmp /tmp/t0-shard.$EXT /tmp/t0-download/t0-shard.$EXT && echo "shard_download_cmp PASS" | tee -a /tmp/logs/t0-manifest.txt || { echo "T0 SHARD DOWNLOAD CMP FAIL"; exit 1; }
           umask 077
           printf '%s' "$CHECKPOINT_AGE_KEY" > /tmp/t0-age.key
@@ -1546,44 +2139,13 @@ jobs:
           set +o pipefail
           rm -f /tmp/t0-age.key
           if [ "$EC" -ne 0 ]; then echo "T0 RESTORE FAIL exit $EC"; exit 1; fi
-          python3 - <<'PYEOF' | tee -a /tmp/logs/t0-manifest.txt
-          import hashlib, os, sys
-          ok, checked = True, 0
-          for line in open('/tmp/t0-restore/T0-STAGING-DIFF.txt'):
-              parts = line.split()
-              if not parts:
-                  continue
-              rel = parts[1]
-              p = os.path.join('/tmp/t0-restore', rel)
-              if parts[0] == 'link':
-                  good = os.path.islink(p) and os.readlink(p) == parts[3]
-              else:
-                  good = os.path.isfile(p) and os.path.getsize(p) == int(parts[2]) and hashlib.sha256(open(p,'rb').read()).hexdigest() == parts[3]
-              checked += 1
-              if not good:
-                  ok = False
-                  print(f"restore_mismatch {rel}")
-          expected={line.split()[1] for line in open('/tmp/t0-restore/T0-STAGING-DIFF.txt') if line.split()}
-          expected |= {'T0-MANIFEST.txt','T0-STAGING-DIFF.txt','T0-ASSEMBLY-CAPTURE.txt','T0-CERTIFICATE.txt'}
-          actual=set()
-          for dp,dns,fns in os.walk('/tmp/t0-restore'):
-              for fn in fns:
-                  actual.add(os.path.relpath(os.path.join(dp,fn),'/tmp/t0-restore'))
-          cert={}
-          for line in open('/tmp/t0-restore/T0-CERTIFICATE.txt'):
-              k,v=line.split(); cert[k]=v
-          cert_ok=(cert.get('manifest_sha256')==hashlib.sha256(open('/tmp/t0-restore/T0-MANIFEST.txt','rb').read()).hexdigest() and cert.get('staging_diff_sha256')==hashlib.sha256(open('/tmp/t0-restore/T0-STAGING-DIFF.txt','rb').read()).hexdigest() and cert.get('assembly_capture_sha256')==hashlib.sha256(open('/tmp/t0-restore/T0-ASSEMBLY-CAPTURE.txt','rb').read()).hexdigest())
-          print(f"restore_checked {checked}")
-          print(f"restore_missing {sorted(expected-actual)}")
-          print(f"restore_unexpected {sorted(actual-expected)}")
-          print(f"binding_certificate_restore {'PASS' if cert_ok else 'FAIL'}")
-          ok=ok and checked>0 and actual==expected and cert_ok
-          print(f"roundtrip_check {'PASS' if ok else 'FAIL'}")
-          sys.exit(0 if ok else 1)
-          PYEOF
+          python3 /tmp/capture_v2.py verify /tmp/t0-restore | tee -a /tmp/logs/t0-manifest.txt
           if [ $? -ne 0 ]; then echo "T0 ROUNDTRIP GATE FAIL"; exit 1; fi
+          python3 /tmp/provenance_receipt.py --repo mako0926/TB371FC-happification --tag "$TAG" --asset-name "t0-shard.$EXT" --upload-json /tmp/t0-asset-upload.json --download-json /tmp/t0-asset-download.json --local-shard /tmp/t0-shard.$EXT --downloaded-shard /tmp/t0-download/t0-shard.$EXT --restore-root /tmp/t0-restore --ledger /tmp/logs/t0-capture-ledger.json --run-id "$GITHUB_RUN_ID" --run-attempt "${GITHUB_RUN_ATTEMPT:-}" --head-sha "${GITHUB_SHA:-}" --fallback-used false --certificate /tmp/t0-restore/capture-v2/T0-CERTIFICATE.txt --manifest /tmp/t0-restore/capture-v2/T0-MANIFEST.txt --coverage /tmp/t0-restore/capture-v2/coverage.json --out-json /tmp/logs/t0-provenance-receipt.json --out-txt /tmp/logs/t0-provenance-receipt.txt | tee -a /tmp/logs/t0-manifest.txt
+          if [ $? -ne 0 ]; then echo "T0 PROVENANCE RECEIPT GATE FAIL"; exit 1; fi
+          echo "provenance_receipt_sha256 $(sha256sum /tmp/logs/t0-provenance-receipt.json | cut -d' ' -f1)" | tee -a /tmp/logs/t0-manifest.txt
           cp /tmp/part-t0-slice.log /tmp/logs/ 2>/dev/null || true
-          echo "t0 exit 0 bounded slice round-trip complete" | tee /tmp/logs/t0-result.txt
+          echo "t0 exit 0 capture-v2 bounded slice round-trip complete" | tee /tmp/logs/t0-result.txt
           du -sh out out/target/product/spinel/system out/host 2>/dev/null | tee -a /tmp/logs/t0-manifest.txt || true
       - name: upload T0 encrypted shard artifact
         timeout-minutes: 10
