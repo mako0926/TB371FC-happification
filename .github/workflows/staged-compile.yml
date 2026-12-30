@@ -1,3 +1,4 @@
+# v98 dispatch 2026-12-30 mitigation-first after run146 runner lost communication during probe (2nd probe runner-loss after run142; heartbeat stdout + end-of-step artifacts both lost, evidence UNKNOWN). Grok verdict B mitigation first then C split, reject unchanged redispatch, paid conditional only. Enzo/Juno FIX mitigation+split, BLOCK unchanged. v98 keeps v97 deletion (only clang-r574158, correct-path census) and probe/compile functionally UNCHANGED, no new deletion. Only change: periodic external evidence checkpoint - background uploader every 300s (first 60s) snapshots heartbeat/abort-cause/probe+part log tails (capped)/sampler+memstats tails/df-free-pressure, sha256 manifest, age-encrypts to checkpoint recipient public key, uploads via gh release asset --clobber alternating evidence-a/b slots on prerelease tag evidence-<run_id> (contents:write for GITHUB_TOKEN, this job only). Uploader nice/timeout-bounded, failures logged never fail build. Delete evidence release+tag after scoring. Split (C) next if mitigation run still loses runner or disk projection holds.
 # G11j staged-compile workflow v37-hybrid2 — shrink + trusty fix + encrypted overlay, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
 # v97 dispatch 2026-12-30 run145 fix: probe exit1 187s sole error trusty_dirgroup_prebuilts_clang_host_linux-x86 stat clang-r547379 missing (prebuilts/clang/host/linux-x86/Android.bp:576-583 dirs r547379+r563880). Census bug v96 grepped nonexistent prebuilts/clang/Android.bp, missed host/linux-x86/Android.bp. Local class scan: r574158 zero refs build/device/vendor/tools/prebuilts/clang/trusty *.bp/*.mk/*.go/*.bzl, r547379 only that dirgroup, no dirgroup consumer in local *.bp. Enzo FIX extraction-only D prep+correct census then A if bounded; Juno A FIX B FIX C BLOCK D PASS restore/split. v97 = A bounded: delete ONLY r574158, census greps whole prebuilts/clang tree + build/device/vendor/tools fail-closed, keep r547379. Expect ~22-23G free, probe baseline, systemimage -j2 measurement. Grok consult pending parent seat before dispatch.
@@ -52,7 +53,7 @@ name: staged-compile
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write # v98 evidence release asset upload only
 concurrency:
   group: staged-compile
   cancel-in-progress: false
@@ -539,6 +540,8 @@ jobs:
       - name: G10f prescan full class scan then probe m nothing
         timeout-minutes: 90
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set +e
           export BUILD_USERNAME=root
@@ -645,7 +648,53 @@ jobs:
           : > /tmp/logs/heartbeat.txt || true
           /tmp/heartbeat.sh &
           HEARTBEAT_PID=$!
-          trap 'kill $HEARTBEAT_PID $SAMPLER_PID 2>/dev/null || true' EXIT
+          cat > /tmp/evidence-uploader.sh <<'EVEOF'
+          #!/bin/bash
+          # v98 periodic external evidence checkpoint. Never fails the build.
+          set +e
+          trap 'exit 0' TERM INT
+          RECIPIENT="age1k9jxdlt58nzs3jpcpgjwkxtlgpva0nf0j39vpnyaypt588xydssq38zdhr"
+          export GH_REPO="${GITHUB_REPOSITORY:-mako0926/TB371FC-happification}"
+          TAG="evidence-${GITHUB_RUN_ID:-local}"
+          SLOT=a
+          sleep "${EVIDENCE_FIRST_DELAY:-60}"
+          while true; do
+            SNAP=$(mktemp -d /tmp/evidence-snap.XXXXXX)
+            {
+              echo "evidence_snapshot_utc $(date -u +%FT%TZ) run_id ${GITHUB_RUN_ID:-} run_attempt ${GITHUB_RUN_ATTEMPT:-} sha ${GITHUB_SHA:-} slot $SLOT"
+              df -h /; free -m; cat /proc/loadavg; cat /proc/pressure/memory 2>/dev/null
+              echo "dmesg_oom_lines $(sudo -n dmesg 2>/dev/null | grep -ciE 'oom-kill|out of memory')"
+            } > "$SNAP/system.txt" 2>&1
+            for F in /tmp/logs/heartbeat.txt /tmp/logs/abort-cause.txt /tmp/logs/probe-result.txt /tmp/logs/parts.txt /tmp/logs/ab-metrics.txt /tmp/logs/root-capture.txt; do
+              [ -f "$F" ] && cp "$F" "$SNAP/" 2>/dev/null
+            done
+            for F in /tmp/probe.log /tmp/part-systemimage.log /tmp/sampler.log /tmp/memstats.log; do
+              [ -f "$F" ] && tail -c 262144 "$F" > "$SNAP/$(basename $F).tail" 2>/dev/null
+            done
+            (cd "$SNAP" && sha256sum * > MANIFEST.sha256 2>/dev/null)
+            OUT="/tmp/evidence-$SLOT.tar.gz.age"
+            if nice -n 19 tar -czf - -C "$SNAP" . 2>/dev/null | age -r "$RECIPIENT" > "$OUT.tmp" 2>/dev/null && [ -s "$OUT.tmp" ]; then
+              mv "$OUT.tmp" "$OUT"
+              echo "evidence $TAG slot $SLOT bytes $(stat -c%s "$OUT") sha256 $(sha256sum "$OUT" | cut -d' ' -f1) utc $(date -u +%FT%TZ)"
+              timeout 120 gh release view "$TAG" >/dev/null 2>&1 || timeout 120 gh release create "$TAG" --prerelease --title "TB371FC evidence run ${GITHUB_RUN_ID:-}" --notes "Age-encrypted periodic evidence snapshots (v98 mitigation). Delete after scoring." >/dev/null 2>&1
+              mkdir -p /tmp/evidence-upload && cp "$OUT" "/tmp/evidence-upload/evidence-$SLOT.tar.gz.age" 2>/dev/null
+              timeout 180 gh release upload "$TAG" "/tmp/evidence-upload/evidence-$SLOT.tar.gz.age" --clobber >/dev/null 2>&1 \
+                && echo "evidence upload ok $TAG evidence-$SLOT utc $(date -u +%FT%TZ)" \
+                || echo "evidence upload FAILED $TAG evidence-$SLOT utc $(date -u +%FT%TZ)"
+              rm -f "/tmp/evidence-upload/evidence-$SLOT.tar.gz.age"
+            else
+              echo "evidence snapshot FAILED slot $SLOT utc $(date -u +%FT%TZ)"
+            fi
+            rm -rf "$SNAP"
+            if [ "$SLOT" = a ]; then SLOT=b; else SLOT=a; fi
+            sleep "${EVIDENCE_INTERVAL:-300}"
+          done
+          EVEOF
+          chmod +x /tmp/evidence-uploader.sh
+          /tmp/evidence-uploader.sh >> /tmp/logs/evidence-uploader.log 2>&1 &
+          EVIDENCE_PID=$!
+          echo "evidence uploader pid $EVIDENCE_PID interval_s=300 first_delay_s=60 tag evidence-$GITHUB_RUN_ID"
+          trap 'kill $HEARTBEAT_PID $SAMPLER_PID $EVIDENCE_PID 2>/dev/null || true' EXIT
           echo "heartbeat pid $HEARTBEAT_PID interval_s=60 probe_timeout_budget_s=3000 compile_timeout_budget_s=16200"
           source build/envsetup.sh >/dev/null 2>&1
           lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1
@@ -1248,6 +1297,7 @@ jobs:
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         env:
           CHECKPOINT_AGE_KEY: ${{ secrets.CHECKPOINT_AGE_KEY }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set +e
           if ! grep -q 'probe m nothing exit 0' /tmp/logs/probe-result.txt 2>/dev/null; then echo "COMPILE GATE probe not exit0"; exit 1; fi
@@ -1269,7 +1319,10 @@ jobs:
           AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' '); echo "disk gate15 avail_kb $AVAIL_KB" | tee -a /tmp/logs/parts.txt; if [ "$AVAIL_KB" -lt 15728640 ]; then echo "DISK GUARD fail-closed free<15G before systemimage avail_kb $AVAIL_KB" | tee -a /tmp/logs/parts.txt; exit 1; fi
           /tmp/heartbeat.sh &
           HEARTBEAT_PID=$!
-          trap 'kill $HEARTBEAT_PID $SAMPLER_PID 2>/dev/null || true' EXIT
+          /tmp/evidence-uploader.sh >> /tmp/logs/evidence-uploader.log 2>&1 &
+          EVIDENCE_PID=$!
+          echo "evidence uploader pid $EVIDENCE_PID interval_s=300 tag evidence-$GITHUB_RUN_ID" | tee -a /tmp/logs/parts.txt
+          trap 'kill $HEARTBEAT_PID $SAMPLER_PID $EVIDENCE_PID 2>/dev/null || true' EXIT
           echo "heartbeat pid $HEARTBEAT_PID interval_s=60 compile_timeout_budget_s=16200" | tee -a /tmp/logs/parts.txt
           du -sh prebuilts/clang/host/linux-x86/clang-* 2>/dev/null | tee -a /tmp/logs/parts.txt; grep -rn ClangDefaultVersion build/soong/cc/config/global.go | tee -a /tmp/logs/parts.txt; for PART in systemimage; do # v96 systemimage measurement chunk, abort<8G, GB/ninja + staging checkpoint for split design
             AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' ')
