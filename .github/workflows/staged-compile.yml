@@ -1,3 +1,4 @@
+# v99 dispatch 2026-12-30 Grok B mitigation-v2 after run147 third probe runner-loss (evidence-a only at +60s, no later snapshot in 50m21s step). Enzo FIX + Juno FIX, split design parallel, BLOCK unchanged. Build/probe/compile/deletion UNCHANGED from v98 (only clang-r574158 exact-delete, Soong/Kati100 baseline, gate15/abort8, systemimage -j2); survival guard only: evidence uploader first 15s then every 60s, 64KiB tails, timeout -k on tar/age/gh, one bounded upload retry, evidence-status heartbeat; runner/uploader/heartbeat/sampler oom -1000 + renice -10 + pinned last CPU, build nice10, soong renice15; sampler 5s, earlier combined MemAvailable/pressure guard, kill build tree only; dummy CPU+8GiB-memory starvation preflight before prescan must prove an evidence upload during load or abort before probe. No new deletion. Delete evidence release+tag after scoring.
 # v98 dispatch 2026-12-30 mitigation-first after run146 runner lost communication during probe (2nd probe runner-loss after run142; heartbeat stdout + end-of-step artifacts both lost, evidence UNKNOWN). Grok verdict B mitigation first then C split, reject unchanged redispatch, paid conditional only. Enzo/Juno FIX mitigation+split, BLOCK unchanged. v98 keeps v97 deletion (only clang-r574158, correct-path census) and probe/compile functionally UNCHANGED, no new deletion. Only change: periodic external evidence checkpoint - background uploader every 300s (first 60s) snapshots heartbeat/abort-cause/probe+part log tails (capped)/sampler+memstats tails/df-free-pressure, sha256 manifest, age-encrypts to checkpoint recipient public key, uploads via gh release asset --clobber alternating evidence-a/b slots on prerelease tag evidence-<run_id> (contents:write for GITHUB_TOKEN, this job only). Uploader nice/timeout-bounded, failures logged never fail build. Delete evidence release+tag after scoring. Split (C) next if mitigation run still loses runner or disk projection holds.
 # G11j staged-compile workflow v37-hybrid2 — shrink + trusty fix + encrypted overlay, Marko full developer
 # control 2026-12-27 11:44-11:47 JST, Enzo/Juno verification paused.
@@ -552,10 +553,11 @@ jobs:
           set +e
           SPID=$$
           echo -1000 | sudo tee "/proc/$SPID/oom_score_adj" >/dev/null 2>&1 || true
+          LASTCPU=$(($(nproc 2>/dev/null || echo 4)-1)); [ "$LASTCPU" -lt 0 ] && LASTCPU=0; sudo taskset -pc "$LASTCPU" "$SPID" >/dev/null 2>&1 || true; sudo renice -n -10 -p "$SPID" >/dev/null 2>&1 || true
           echo "sampler pid $SPID oom_score_adj $(cat /proc/$SPID/oom_score_adj 2>/dev/null || echo unknown)"
           trap 'exit 0' TERM INT
           exec > >(tee -a /tmp/sampler.log) 2>&1
-          LOWMEM_STREAK=0; PRESSURE_STREAK=0; DISK_STREAK=0
+          LOWMEM_STREAK=0; PRESSURE_STREAK=0; DISK_STREAK=0; COMBINED_STREAK=0; SAMPLER_TICK=0
           while true; do
             echo "=== sampler $(date -u +%FT%TZ) ==="
             free -m || true
@@ -563,11 +565,13 @@ jobs:
             if [ -n "$PID" ] && [ -r "/proc/$PID/status" ]; then
               echo "soong_build pid $PID"; grep -E '^(VmRSS|VmSwap):' "/proc/$PID/status" || true
               echo 1000 | sudo tee "/proc/$PID/oom_score_adj" >/dev/null 2>&1 || true
-              renice -n 10 -p "$PID" >/dev/null 2>&1 || true
+              sudo renice -n 15 -p "$PID" >/dev/null 2>&1 || true
             else echo "soong_build not running"; fi
             for pat in '[R]unner.Listener' '[R]unner.Worker'; do
               for RPID in $(pgrep -f "$pat" 2>/dev/null); do
                 echo -1000 | sudo tee "/proc/$RPID/oom_score_adj" >/dev/null 2>&1 || true
+                sudo renice -n -10 -p "$RPID" >/dev/null 2>&1 || true
+                sudo taskset -pc "$LASTCPU" "$RPID" >/dev/null 2>&1 || true
               done
             done
             echo "last MEMSTATS: $(grep -a 'MEMSTATS' /tmp/memstats.log 2>/dev/null | tail -1)"
@@ -579,14 +583,17 @@ jobs:
             AVAIL_KB=$(df --output=avail / 2>/dev/null | tail -1 | tr -d ' ')
             PRESSURE_FULL10=$(awk '/^full/{for(i=1;i<=NF;i++) if($i ~ /^avg10=/){sub("avg10=","",$i); print $i}}' /proc/pressure/memory 2>/dev/null)
             echo "swapfree_kb $SWAPFREE_KB memavail_kb $MEMAVAIL_KB avail_kb $AVAIL_KB pressure_full_avg10 $PRESSURE_FULL10"
-            if [ -n "$MEMAVAIL_KB" ] && [ "$MEMAVAIL_KB" -lt 524288 ]; then LOWMEM_STREAK=$((LOWMEM_STREAK+1)); else LOWMEM_STREAK=0; fi
+            if [ -n "$MEMAVAIL_KB" ] && [ "$MEMAVAIL_KB" -lt 786432 ]; then LOWMEM_STREAK=$((LOWMEM_STREAK+1)); else LOWMEM_STREAK=0; fi
+            if [ -n "$MEMAVAIL_KB" ] && [ "$MEMAVAIL_KB" -lt 1048576 ] && [ -n "$PRESSURE_FULL10" ] && awk "BEGIN{exit !($PRESSURE_FULL10 > 40)}"; then COMBINED_STREAK=$((COMBINED_STREAK+1)); else COMBINED_STREAK=0; fi
             if [ -n "$PRESSURE_FULL10" ] && awk "BEGIN{exit !($PRESSURE_FULL10 > 60)}"; then PRESSURE_STREAK=$((PRESSURE_STREAK+1)); else PRESSURE_STREAK=0; fi
             if [ -n "$AVAIL_KB" ] && [ "$AVAIL_KB" -lt 8388608 ]; then DISK_STREAK=$((DISK_STREAK+1)); else DISK_STREAK=0; fi
             GUARD_REASON=""
             if [ -n "$SWAPFREE_KB" ] && [ "$SWAPFREE_KB" -lt 4194304 ]; then GUARD_REASON="SwapFree under 4GiB"; fi
-            if [ "$LOWMEM_STREAK" -ge 2 ]; then GUARD_REASON="MemAvailable under 512MiB twice"; fi
-            if [ "$PRESSURE_STREAK" -ge 3 ]; then GUARD_REASON="pressure full avg10 over 60 x3"; fi
-            if [ "$DISK_STREAK" -ge 2 ]; then GUARD_REASON="disk avail under 8GiB twice"; fi
+            if [ "$LOWMEM_STREAK" -ge 3 ]; then GUARD_REASON="MemAvailable under 768MiB x3 sampler5s"; fi
+            if [ "$COMBINED_STREAK" -ge 4 ]; then GUARD_REASON="MemAvailable under 1GiB and pressure full avg10 over 40 x4 sampler5s"; fi
+            if [ "$PRESSURE_STREAK" -ge 4 ]; then GUARD_REASON="pressure full avg10 over 60 x4 sampler5s"; fi
+            if [ "$DISK_STREAK" -ge 2 ]; then GUARD_REASON="disk avail under 8GiB twice sampler5s"; fi
+            echo "guard_status utc=$(date -u +%FT%TZ) memavail_kb=$MEMAVAIL_KB swapfree_kb=$SWAPFREE_KB avail_kb=$AVAIL_KB pressure_full_avg10=$PRESSURE_FULL10 lowmem_streak=$LOWMEM_STREAK combined_streak=$COMBINED_STREAK pressure_streak=$PRESSURE_STREAK disk_streak=$DISK_STREAK" > /tmp/logs/guard-status.txt
             if [ -n "$GUARD_REASON" ]; then
               echo "SURVIVAL GUARD: $GUARD_REASON"
               echo "abort_cause sampler_guard reason=$GUARD_REASON ts=$(date -u +%FT%TZ) avail_kb=$AVAIL_KB memavail_kb=$MEMAVAIL_KB swapfree_kb=$SWAPFREE_KB pressure_full_avg10=$PRESSURE_FULL10" > /tmp/logs/abort-cause.txt
@@ -595,15 +602,18 @@ jobs:
               TARGET="$PID"
               if [ -z "$TARGET" ]; then TARGET=$(pgrep -x ninja 2>/dev/null | head -1); fi
               if [ -n "$TARGET" ]; then
-                echo "terminating $TARGET to preserve runner/logs (never checkpoint writer: sampler runs only in probe/compile steps)"
-                kill -TERM "$TARGET" 2>/dev/null || true; sleep 10; kill -KILL "$TARGET" 2>/dev/null || true
+                echo "terminating build tree rooted $TARGET to preserve runner/logs (never checkpoint writer: sampler runs only in probe/compile steps)"
+                kill_tree() { local P=$1 C; for C in $(pgrep -P "$P" 2>/dev/null); do kill_tree "$C"; done; kill -TERM "$P" 2>/dev/null || true; }
+                kill_tree "$TARGET"; sleep 5
+                kill_tree_kill() { local P=$1 C; for C in $(pgrep -P "$P" 2>/dev/null); do kill_tree_kill "$C"; done; kill -KILL "$P" 2>/dev/null || true; }
+                kill_tree_kill "$TARGET"
               fi
             fi
             cat /proc/pressure/memory 2>/dev/null || true
             echo "loadavg: $(cat /proc/loadavg 2>/dev/null)"
             df -h / | tail -1 || true
-            echo "dmesg oom lines: $(sudo dmesg 2>/dev/null | grep -ciE 'oom-kill|out of memory')"
-            sleep 15
+            SAMPLER_TICK=$((SAMPLER_TICK+1)); if [ $((SAMPLER_TICK % 12)) -eq 0 ]; then echo "dmesg oom lines: $(sudo -n dmesg 2>/dev/null | grep -ciE 'oom-kill|out of memory')"; fi
+            sleep 5
           done
           SAMPLEREOF
           chmod +x /tmp/sampler.sh
@@ -614,6 +624,7 @@ jobs:
           #!/bin/bash
           set +e
           trap 'exit 0' TERM INT
+          echo -1000 | sudo tee "/proc/$$/oom_score_adj" >/dev/null 2>&1 || true; LASTCPU=$(($(nproc 2>/dev/null || echo 4)-1)); [ "$LASTCPU" -lt 0 ] && LASTCPU=0; sudo taskset -pc "$LASTCPU" "$$" >/dev/null 2>&1 || true; sudo renice -n -10 -p "$$" >/dev/null 2>&1 || true
           HB_START=$(date +%s); HB_LAST_SIZE=-1; HB_LAST_CHANGE=$HB_START
           while true; do
             HB_NOW=$(date +%s); HB_ELAPSED=$((HB_NOW-HB_START))
@@ -635,13 +646,13 @@ jobs:
             HB_STALL=$((HB_NOW-HB_LAST_CHANGE))
             HB_LIVE=$(grep -aoE 'live=[0-9]+' /tmp/memstats.log 2>/dev/null | tail -1)
             HB_TAIL=""; [ -n "$HB_LOG" ] && HB_TAIL=$(tail -1 "$HB_LOG" 2>/dev/null | cut -c1-160)
-            HB_LINE="HEARTBEAT $(date -u +%FT%TZ) elapsed_s=$HB_ELAPSED avail_kb=$HB_AVAIL_KB memavail_kb=$HB_MEMAVAIL_KB swapfree_kb=$HB_SWAPFREE_KB load=$HB_LOAD pressure_full_avg10=$HB_PRESSURE pid=$HB_PID rss_kb=$HB_RSS vmswap_kb=$HB_VMSWAP log=$HB_LOG log_bytes=$HB_SIZE stall_s=$HB_STALL $HB_LIVE tail=$HB_TAIL"
+            HB_EVIDENCE=$(cat /tmp/logs/evidence-status.txt 2>/dev/null); HB_LINE="HEARTBEAT $(date -u +%FT%TZ) elapsed_s=$HB_ELAPSED avail_kb=$HB_AVAIL_KB memavail_kb=$HB_MEMAVAIL_KB swapfree_kb=$HB_SWAPFREE_KB load=$HB_LOAD pressure_full_avg10=$HB_PRESSURE pid=$HB_PID rss_kb=$HB_RSS vmswap_kb=$HB_VMSWAP log=$HB_LOG log_bytes=$HB_SIZE stall_s=$HB_STALL $HB_LIVE evidence_status=[$HB_EVIDENCE] tail=$HB_TAIL"
             echo "$HB_LINE"
             echo "$HB_LINE" >> /tmp/logs/heartbeat.txt
             if [ -s /tmp/logs/abort-cause.txt ]; then echo "HEARTBEAT abort_cause: $(cat /tmp/logs/abort-cause.txt)"; fi
             if [ -n "$HB_AVAIL_KB" ] && [ "$HB_AVAIL_KB" -lt 8388608 ]; then echo "::warning::HEARTBEAT disk avail under 8GiB avail_kb=$HB_AVAIL_KB"; fi
             if [ -n "$HB_MEMAVAIL_KB" ] && [ "$HB_MEMAVAIL_KB" -lt 524288 ]; then echo "::warning::HEARTBEAT MemAvailable under 512MiB memavail_kb=$HB_MEMAVAIL_KB"; fi
-            sleep 60
+            sleep 30
           done
           HBEOF
           chmod +x /tmp/heartbeat.sh
@@ -650,52 +661,100 @@ jobs:
           HEARTBEAT_PID=$!
           cat > /tmp/evidence-uploader.sh <<'EVEOF'
           #!/bin/bash
-          # v98 periodic external evidence checkpoint. Never fails the build.
+          # v99 periodic external evidence checkpoint. Never fails the build; every external command timeout -k bounded.
           set +e
           trap 'exit 0' TERM INT
+          echo -1000 | sudo tee "/proc/$$/oom_score_adj" >/dev/null 2>&1 || true
+          LASTCPU=$(($(nproc 2>/dev/null || echo 4)-1)); [ "$LASTCPU" -lt 0 ] && LASTCPU=0
+          sudo taskset -pc "$LASTCPU" "$$" >/dev/null 2>&1 || true
+          sudo renice -n -10 -p "$$" >/dev/null 2>&1 || true
+          sudo ionice -c 2 -n 0 -p "$$" >/dev/null 2>&1 || true
           RECIPIENT="age1k9jxdlt58nzs3jpcpgjwkxtlgpva0nf0j39vpnyaypt588xydssq38zdhr"
           export GH_REPO="${GITHUB_REPOSITORY:-mako0926/TB371FC-happification}"
           TAG="evidence-${GITHUB_RUN_ID:-local}"
-          SLOT=a
-          sleep "${EVIDENCE_FIRST_DELAY:-60}"
+          SLOT=a; SEQ=0; LAST_OK_EPOCH=0; LAST_OK_UTC=never
+          mkdir -p /tmp/logs /tmp/evidence-upload
+          echo "evidence_status seq=0 last_ok_utc=never last_attempt_utc=never" > /tmp/logs/evidence-status.txt
+          sleep "${EVIDENCE_FIRST_DELAY:-15}"
           while true; do
+            CYCLE_START=$(date +%s); SEQ=$((SEQ+1)); ATTEMPT_UTC=$(date -u +%FT%TZ)
             SNAP=$(mktemp -d /tmp/evidence-snap.XXXXXX)
             {
-              echo "evidence_snapshot_utc $(date -u +%FT%TZ) run_id ${GITHUB_RUN_ID:-} run_attempt ${GITHUB_RUN_ATTEMPT:-} sha ${GITHUB_SHA:-} slot $SLOT"
+              echo "evidence_snapshot_utc $ATTEMPT_UTC seq $SEQ run_id ${GITHUB_RUN_ID:-} run_attempt ${GITHUB_RUN_ATTEMPT:-} sha ${GITHUB_SHA:-} slot $SLOT"
               df -h /; free -m; cat /proc/loadavg; cat /proc/pressure/memory 2>/dev/null
-              echo "dmesg_oom_lines $(sudo -n dmesg 2>/dev/null | grep -ciE 'oom-kill|out of memory')"
+              echo "dmesg_oom_lines $(timeout -k 2s 10s sudo -n dmesg 2>/dev/null | grep -ciE 'oom-kill|out of memory')"
             } > "$SNAP/system.txt" 2>&1
-            for F in /tmp/logs/heartbeat.txt /tmp/logs/abort-cause.txt /tmp/logs/probe-result.txt /tmp/logs/parts.txt /tmp/logs/ab-metrics.txt /tmp/logs/root-capture.txt; do
-              [ -f "$F" ] && cp "$F" "$SNAP/" 2>/dev/null
+            for F in /tmp/logs/abort-cause.txt /tmp/logs/probe-result.txt /tmp/logs/parts.txt /tmp/logs/ab-metrics.txt /tmp/logs/root-capture.txt /tmp/logs/guard-status.txt /tmp/logs/evidence-status.txt; do
+              [ -f "$F" ] && timeout -k 2s 10s cp "$F" "$SNAP/" 2>/dev/null
             done
-            for F in /tmp/probe.log /tmp/part-systemimage.log /tmp/sampler.log /tmp/memstats.log; do
-              [ -f "$F" ] && tail -c 262144 "$F" > "$SNAP/$(basename $F).tail" 2>/dev/null
+            for F in /tmp/logs/heartbeat.txt /tmp/probe.log /tmp/part-systemimage.log /tmp/sampler.log /tmp/memstats.log /tmp/logs/evidence-uploader.log; do
+              [ -f "$F" ] && timeout -k 2s 10s tail -c 65536 "$F" > "$SNAP/$(basename $F).tail" 2>/dev/null
             done
-            (cd "$SNAP" && sha256sum * > MANIFEST.sha256 2>/dev/null)
+            (cd "$SNAP" && timeout -k 2s 20s sha256sum * > MANIFEST.sha256 2>/dev/null)
             OUT="/tmp/evidence-$SLOT.tar.gz.age"
-            if nice -n 19 tar -czf - -C "$SNAP" . 2>/dev/null | age -r "$RECIPIENT" > "$OUT.tmp" 2>/dev/null && [ -s "$OUT.tmp" ]; then
-              mv "$OUT.tmp" "$OUT"
-              echo "evidence $TAG slot $SLOT bytes $(stat -c%s "$OUT") sha256 $(sha256sum "$OUT" | cut -d' ' -f1) utc $(date -u +%FT%TZ)"
-              timeout 120 gh release view "$TAG" >/dev/null 2>&1 || timeout 120 gh release create "$TAG" --prerelease --title "TB371FC evidence run ${GITHUB_RUN_ID:-}" --notes "Age-encrypted periodic evidence snapshots (v98 mitigation). Delete after scoring." >/dev/null 2>&1
-              mkdir -p /tmp/evidence-upload && cp "$OUT" "/tmp/evidence-upload/evidence-$SLOT.tar.gz.age" 2>/dev/null
-              timeout 180 gh release upload "$TAG" "/tmp/evidence-upload/evidence-$SLOT.tar.gz.age" --clobber >/dev/null 2>&1 \
-                && echo "evidence upload ok $TAG evidence-$SLOT utc $(date -u +%FT%TZ)" \
-                || echo "evidence upload FAILED $TAG evidence-$SLOT utc $(date -u +%FT%TZ)"
-              rm -f "/tmp/evidence-upload/evidence-$SLOT.tar.gz.age"
+            SNAP_OK=0
+            if timeout -k 5s 45s bash -c 'set -o pipefail; nice -n 19 tar -czf - -C "$1" . 2>/dev/null | age -r "$2" > "$3.tmp" 2>/dev/null' _ "$SNAP" "$RECIPIENT" "$OUT" && [ -s "$OUT.tmp" ]; then
+              mv "$OUT.tmp" "$OUT"; SNAP_OK=1
             else
-              echo "evidence snapshot FAILED slot $SLOT utc $(date -u +%FT%TZ)"
+              rm -f "$OUT.tmp"; echo "evidence snapshot FAILED seq $SEQ slot $SLOT utc $(date -u +%FT%TZ)"
             fi
+            UPLOAD_OK=0
+            if [ "$SNAP_OK" -eq 1 ]; then
+              BYTES=$(stat -c%s "$OUT"); SHA=$(timeout -k 2s 20s sha256sum "$OUT" | cut -d' ' -f1)
+              echo "evidence $TAG seq $SEQ slot $SLOT bytes $BYTES sha256 $SHA utc $(date -u +%FT%TZ)"
+              timeout -k 5s 30s gh release view "$TAG" >/dev/null 2>&1 || timeout -k 5s 45s gh release create "$TAG" --prerelease --title "TB371FC evidence run ${GITHUB_RUN_ID:-}" --notes "Age-encrypted periodic evidence snapshots (v99 mitigation-v2). Delete after scoring." >/dev/null 2>&1
+              timeout -k 2s 20s cp "$OUT" "/tmp/evidence-upload/evidence-$SLOT.tar.gz.age" 2>/dev/null
+              for TRY in 1 2; do
+                if timeout -k 5s ${EVIDENCE_UPLOAD_TIMEOUT:-60}s gh release upload "$TAG" "/tmp/evidence-upload/evidence-$SLOT.tar.gz.age" --clobber >/dev/null 2>&1; then UPLOAD_OK=1; break; fi
+                echo "evidence upload try $TRY FAILED seq $SEQ $TAG evidence-$SLOT utc $(date -u +%FT%TZ)"
+                [ "$TRY" -eq 1 ] && sleep 5
+              done
+              rm -f "/tmp/evidence-upload/evidence-$SLOT.tar.gz.age"
+              if [ "$UPLOAD_OK" -eq 1 ]; then
+                LAST_OK_EPOCH=$(date +%s); LAST_OK_UTC=$(date -u +%FT%TZ)
+                echo "evidence upload ok seq $SEQ $TAG evidence-$SLOT bytes $BYTES sha256 $SHA utc $LAST_OK_UTC"
+              fi
+            fi
+            NOW_EPOCH=$(date +%s); LAST_OK_AGE=-1; [ "$LAST_OK_EPOCH" -gt 0 ] && LAST_OK_AGE=$((NOW_EPOCH-LAST_OK_EPOCH))
+            echo "evidence_status seq=$SEQ slot=$SLOT upload_ok=$UPLOAD_OK last_attempt_utc=$ATTEMPT_UTC last_ok_utc=$LAST_OK_UTC last_ok_age_s=$LAST_OK_AGE" > /tmp/logs/evidence-status.txt
             rm -rf "$SNAP"
             if [ "$SLOT" = a ]; then SLOT=b; else SLOT=a; fi
-            sleep "${EVIDENCE_INTERVAL:-300}"
+            ELAPSED=$(( $(date +%s) - CYCLE_START )); WAIT=$(( ${EVIDENCE_INTERVAL:-60} - ELAPSED )); [ "$WAIT" -lt 5 ] && WAIT=5
+            sleep "$WAIT"
           done
           EVEOF
           chmod +x /tmp/evidence-uploader.sh
           /tmp/evidence-uploader.sh >> /tmp/logs/evidence-uploader.log 2>&1 &
           EVIDENCE_PID=$!
-          echo "evidence uploader pid $EVIDENCE_PID interval_s=300 first_delay_s=60 tag evidence-$GITHUB_RUN_ID"
+          echo "evidence uploader pid $EVIDENCE_PID interval_s=60 first_delay_s=15 timeout_k=5s tag evidence-$GITHUB_RUN_ID"
           trap 'kill $HEARTBEAT_PID $SAMPLER_PID $EVIDENCE_PID 2>/dev/null || true' EXIT
-          echo "heartbeat pid $HEARTBEAT_PID interval_s=60 probe_timeout_budget_s=3000 compile_timeout_budget_s=16200"
+          echo "heartbeat pid $HEARTBEAT_PID interval_s=30 probe_timeout_budget_s=3000 compile_timeout_budget_s=16200"
+          # v99 dummy starvation preflight: prove uploader can upload under CPU+memory load before prescan/probe.
+          DUMMY_SECONDS=${DUMMY_SECONDS:-90}; DUMMY_MB=${DUMMY_MB:-8192}
+          UPLOAD_OK_BEFORE=$(grep -c 'evidence upload ok' /tmp/logs/evidence-uploader.log 2>/dev/null || true)
+          echo "dummy preflight start utc=$(date -u +%FT%TZ) seconds=$DUMMY_SECONDS memory_mb=$DUMMY_MB upload_ok_before=$UPLOAD_OK_BEFORE" | tee /tmp/logs/dummy-preflight.txt
+          DUMMY_PIDS=""
+          for CPU in 0 1 2; do
+            if [ "$CPU" -lt "$(nproc 2>/dev/null || echo 4)" ]; then
+              taskset -c "$CPU" nice -n 10 bash -c 'while :; do :; done' >/dev/null 2>&1 & DUMMY_PIDS="$DUMMY_PIDS $!"
+            fi
+          done
+          DUMMY_MB="$DUMMY_MB" DUMMY_SECONDS="$DUMMY_SECONDS" nice -n 10 python3 -c 'import os,time; n=int(os.environ["DUMMY_MB"])*1024*1024; b=bytearray(n); [b.__setitem__(i,1) for i in range(0,n,4096)]; time.sleep(int(os.environ["DUMMY_SECONDS"]))' >/dev/null 2>&1 & DUMMY_PIDS="$DUMMY_PIDS $!"
+          DUMMY_WAITED=0; DUMMY_OK=0
+          while [ "$DUMMY_WAITED" -lt $((DUMMY_SECONDS+45)) ]; do
+            sleep 5; DUMMY_WAITED=$((DUMMY_WAITED+5))
+            UPLOAD_OK_NOW=$(grep -c 'evidence upload ok' /tmp/logs/evidence-uploader.log 2>/dev/null || true)
+            if [ "$UPLOAD_OK_NOW" -gt "$UPLOAD_OK_BEFORE" ]; then DUMMY_OK=1; break; fi
+          done
+          for DPID in $DUMMY_PIDS; do kill -TERM "$DPID" 2>/dev/null || true; done; sleep 2
+          for DPID in $DUMMY_PIDS; do kill -KILL "$DPID" 2>/dev/null || true; done
+          echo "dummy preflight end utc=$(date -u +%FT%TZ) waited_s=$DUMMY_WAITED upload_ok_before=$UPLOAD_OK_BEFORE upload_ok_now=${UPLOAD_OK_NOW:-0} ok=$DUMMY_OK" | tee -a /tmp/logs/dummy-preflight.txt
+          cat /tmp/logs/evidence-status.txt 2>/dev/null | tee -a /tmp/logs/dummy-preflight.txt || true
+          if [ "$DUMMY_OK" -ne 1 ]; then
+            echo "abort_cause dummy_preflight_no_evidence_upload waited_s=$DUMMY_WAITED ts=$(date -u +%FT%TZ)" > /tmp/logs/abort-cause.txt
+            echo "::error::dummy starvation preflight produced no evidence upload; abort before prescan/probe to preserve runner"
+            exit 1
+          fi
           source build/envsetup.sh >/dev/null 2>&1
           lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1
           for V in TARGET_PRODUCT PRODUCT_PACKAGES PRODUCT_SOONG_NAMESPACES PRODUCT_SOURCE_ROOT_DIRS; do
@@ -1267,7 +1326,7 @@ jobs:
           ( sleep 30; while true; do LIVE=$(grep -aoE 'live=[0-9]+' /tmp/memstats.log 2>/dev/null | tail -1 | cut -d= -f2); if [ -n "$LIVE" ] && [ "$LIVE" -gt 19327352832 ]; then echo "HEAP GUARD live $LIVE > 18GiB abort probe" | tee /tmp/logs/heap-guard.txt; pkill -f soong_build || true; break; fi; sleep 10; done ) &
           HEAP_GUARD_PID=$!
           echo "probe start $(date -u +%FT%TZ) timeout_budget_s=3000"
-          GODEBUG=gctrace=1 timeout -k 60s 3000s bash -c 'source build/envsetup.sh >/dev/null 2>&1; lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1; m -j4 nothing' > /tmp/probe.log 2>&1
+          GODEBUG=gctrace=1 nice -n 10 timeout -k 60s 3000s bash -c 'source build/envsetup.sh >/dev/null 2>&1; lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1; m -j4 nothing' > /tmp/probe.log 2>&1
           PROBE_EC=$?
           if [ "$PROBE_EC" -eq 124 ] || [ "$PROBE_EC" -eq 137 ]; then echo "abort_cause probe_timeout budget_s=3000 exit=$PROBE_EC ts=$(date -u +%FT%TZ)" > /tmp/logs/abort-cause.txt; echo "::error::probe timeout budget 3000s exceeded exit $PROBE_EC"; fi
           kill $HEAP_GUARD_PID 2>/dev/null || true
@@ -1321,9 +1380,9 @@ jobs:
           HEARTBEAT_PID=$!
           /tmp/evidence-uploader.sh >> /tmp/logs/evidence-uploader.log 2>&1 &
           EVIDENCE_PID=$!
-          echo "evidence uploader pid $EVIDENCE_PID interval_s=300 tag evidence-$GITHUB_RUN_ID" | tee -a /tmp/logs/parts.txt
+          echo "evidence uploader pid $EVIDENCE_PID interval_s=60 first_delay_s=15 timeout_k=5s tag evidence-$GITHUB_RUN_ID" | tee -a /tmp/logs/parts.txt
           trap 'kill $HEARTBEAT_PID $SAMPLER_PID $EVIDENCE_PID 2>/dev/null || true' EXIT
-          echo "heartbeat pid $HEARTBEAT_PID interval_s=60 compile_timeout_budget_s=16200" | tee -a /tmp/logs/parts.txt
+          echo "heartbeat pid $HEARTBEAT_PID interval_s=30 compile_timeout_budget_s=16200" | tee -a /tmp/logs/parts.txt
           du -sh prebuilts/clang/host/linux-x86/clang-* 2>/dev/null | tee -a /tmp/logs/parts.txt; grep -rn ClangDefaultVersion build/soong/cc/config/global.go | tee -a /tmp/logs/parts.txt; for PART in systemimage; do # v96 systemimage measurement chunk, abort<8G, GB/ninja + staging checkpoint for split design
             AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' ')
             echo "part $PART df avail_kb $AVAIL_KB" | tee -a /tmp/logs/parts.txt
@@ -1331,7 +1390,7 @@ jobs:
             /tmp/sampler.sh & SAMPLER_PID=$!
             SECONDS=0
             echo "part $PART start $(date -u +%FT%TZ) timeout_budget_s=16200" | tee -a /tmp/logs/parts.txt
-            NINJA_HIGHMEM_NUM_JOBS=1 GODEBUG=gctrace=1 timeout -k 60s 16200s bash -c 'source build/envsetup.sh >/dev/null 2>&1; lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1; m -j2 "$1"' _ "$PART" > /tmp/part-$PART.log 2>&1
+            NINJA_HIGHMEM_NUM_JOBS=1 GODEBUG=gctrace=1 nice -n 10 timeout -k 60s 16200s bash -c 'source build/envsetup.sh >/dev/null 2>&1; lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1; m -j2 "$1"' _ "$PART" > /tmp/part-$PART.log 2>&1
             EC=$?
             if [ "$EC" -eq 124 ] || [ "$EC" -eq 137 ]; then echo "abort_cause compile_timeout part=$PART budget_s=16200 exit=$EC ts=$(date -u +%FT%TZ)" > /tmp/logs/abort-cause.txt; echo "::error::compile timeout budget 16200s exceeded part $PART exit $EC"; fi
             AVAIL_KB=$(df --output=avail / | tail -1 | tr -d ' '); echo "part $PART post avail_kb $AVAIL_KB" | tee -a /tmp/logs/parts.txt
