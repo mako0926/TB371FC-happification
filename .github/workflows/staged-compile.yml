@@ -1,4 +1,4 @@
-# v114 shard-proof (run168 assembly bounded rc-9 898s anon3.88G file4.71G peak8GiB events_max2, file_list sys/vendor/system_ext0 product460 odm19; Grok/Enzo/Juno FIX): one extraction pass set-inclusion tuples (partition,normalized build_image argv,file_list output) combined+package vs soong-shard sources, shard-only diff per partition must be empty to drop shards for that partition in later same-run scan logic else keep; light scan (no per-output seen_cmd/edge_pools retention in assembly/coverage) cuts anon; bounded counters memory.current/peak, events oom_kill vs max distinct, stat dirty/writeback/refault, gate unchanged not anon-only; hard gate staging>0 & file_list=0 FAIL + toybox sentinel in system staging+file_list; exact file_list rule/inputs/outputs/cmd logged for zero partitions vs product; synthetic shard-only + empty-file_list negatives. No widen/deletion/permissive. Base v113 assembly diag (run162 assembly rc1: file_list system/vendor/system_ext=0 product459 odm18, build_image_argv 4-5 incl duplicates across combined+soong ninja files, ok-invariant demanded file_list>0 all parts + argv==1; Grok BLOCK downstream until rc0, Enzo/Juno FIX empty manifest): surface fail_reasons per partition, phase counters, file_list/build_image event counters + raw segment samples, dedupe argv + canonical packaging argv exactly1, capture printf file_list entries, pre-scan fail-fast ledger invariant toybox->system Plugin->host module-info present + staging counts before 840s scan, synthetic empty-scope negative+positive in fixture gate. No widen/accept-empty/deletion/permissive. Base v112 probe guard (run161 second consecutive probe runner-loss, marker present evidence stopped ~6min; Grok/Enzo/Juno FIX): evidence snapshots 45s->30s MemAvailable KiB/GiB+pressure+heap-live+RSS+swap; early-abort ONLY beyond successful envelope (MemAvailable<0.6GiB AND pressure>=55)x2 5s OR pressure>=70x2 (Grok <1GiB/heap>=16 rejected inside successful lows0.82-0.86/heap17.3); abort PROBE_ABORTED_MEMORY marker+final snapshot+dmesg/journal tail upload, kill build tree preserving runner. No heap/GC/swap/split/deletion/permissive. Base v111 PROBE_STARTED marker (run160 runner lost probe 0 artifacts; Grok/Enzo/Juno FIX mitigation): synchronous tiny marker asset to evidence-<run> release at probe step start before heavy work + included in evidence snapshots; ignored downstream. Base v110 pool-parser fix (run159 assembly NinjaScanError pool depth; Grok/Enzo/Juno FIX): explicit pool blocks depth-only, duplicate/non-integer/extra pool bindings fail, default no-body stray indent fails, edge pool bindings recorded, pool fixture equivalence+negatives gate before assembly, assembly records ninja_pools/unknown/defaults. Real-graph fragment equivalence residual: fixture vs ninja on runner + real assembly scan pools printed, no graph load. Base: v109 run157 mitigation/baseline reprove: units explicit KiB/MiB, evidence age epoch-correct, evidence interval 45s, guard trajectory fields; probe thresholds/build unchanged (successful 152/153 lower MemAvailable/higher pressure than 157, tightening would abort healthy). Base v108 Grok-FIX: fixture equivalence streamer==ninja -t targets sorted sets + module-info fixture + negatives (nested subninja var redefinition, escaped spaces, duplicate last-wins, missing include, generator missing) fail-closed BEFORE assembly; memory gates anon>6GiB fail, anon>=7.5GiB critical, memory.events max/oom/oom_kill>0 fail, pressure>70x2, cgroup unobserved fail; heredoc bug fixed (stray quote appended v107). systemd-bounded (Claude correction: MemoryMax8G swap0, anon<6G pass, anon/file+memory.peak+time-v; v107 RLIMIT run153 in flight, dispatch v108 only if run153 fails/inconclusive - no duplicate) SMALLEST DISCRIMINATING bounded post-slice test (Grok BLOCK v106 as-is; Enzo/Juno FIX streaming/RSS): every post-slice phase (snapshot-after/diff/staging-diff/assembly/coverage/shard/verify/provenance) runs step-by-step via bounded_post_slice.py: RLIMIT_AS 8GiB artificial ceiling, 1s continuous group-RSS+pressure polling, FAIL+kill RSS>6GiB or pressure_full_avg10>70 x2 or evidence stale>180s or phase timeout; BOUNDED peak line per phase to manifest. Streaming entry proof: assembly prints streaming_entry + first-1000-lines elapsed, wrapper records first_output_s. Pass = all phases BOUNDED fail=none within budget + provenance receipt; any bound violation = discriminating FAIL with peak evidence, runner preserved. No guard relax/deletion. Base: v106 streaming after run152 runner-loss in assembly python RSS blowup; no guard relax/deletion. Base v105 telemetry/v104 capture-v2 + Grok FIX provenance receipt (Juno material block): in-job gh --repo release upload/download/restore with SAME asset ID receipt, Plugin/host jar path/size/sha256 present non-empty in restored tree, fail absent/mismatch/fallback. Prepared 2026-12-30, dispatch once after Enzo/Juno cross-reference under Marko full control. Base v100 T0 (run150 52690050874: probe PP1366 baseline + slice toybox/PluginAnnotationProcessorLib 3641 actions PASS, shard PASS, in-run gh release FAIL not-a-git-repo). Changes vs v100 only: (1) --repo mako0926/TB371FC-happification on ALL gh release view/create/upload/download calls (evidence uploader + T0); (2) capture-v2 snapshot-diff over staging system/vendor/product/system_ext/odm+root with dirs/modes/links, host intermediates incl PluginAnnotationProcessorLib.jar/turbine.jar/java_plugin jars enumerated, soong+product intermediates incl generated headers/sources; (3) m module-info added to slice, correct path out/target/product/spinel/module-info.json; (4) partition file_list targets/query + canonical echo entries, assembly-capture.json argv arrays (build_image+image_info) all 5 partitions + named check argv/absent; (5) coverage manifest + host-jar/symlink checklist, ninja .ninja_log/.ninja_deps in shard, certificate binds manifest/ledger/coverage/assembly/module-info/staging-diff, exact-set restore verify incl modes. Probe baseline PP1366, slice, disk gate15, budgets (actions<=30000 capture<=2GiB entries<=200000 shard<=1.5GiB) fail-closed, age-encrypted shard, no new deletion. Residuals named in-workflow: root expected file_list UNKNOWN (no graph list), java_plugin jar count may be 0 for this slice (enumerated, referenced-jar coverage gated), check argv absent named not silent, file_list echo entries exclude extra_install_zips contents (argv captured per partition; canonical completeness gated at assembly if extra zips present), CHECKPOINT_AGE_KEY reuse unchanged pending key-separation decision.
+# v115 rsp-filelist (run169 assembly scan completes light anon0.79G events0, file_list system/vendor/system_ext0 via /bin/bash file_list.txt.rsp delegation product459 odm18 inline, toybox hard gate fired; Grok BLOCK coverage claim until rsp parsed+crosschecked, Enzo/Juno FIX): parse every file_list.txt.rsp + inline echo into canonical partition sets hashed in proof, staged file exactly one staged owner + present in owner list or hard fail, toybox sentinel in parsed system set, stale/truncated rsp rejection (mtime vs ninja/build window/inputs, full parse, extra_install tail, count/duplicates, 0 only staging-empty), fsgen build_image tuples accounted in generated-image manifest drop_ok False keep shards, synthetic stale/truncated/staged-unlisted/duplicate-partition negatives. No widen/deletion/permissive. Base v114 shard-proof (run168 assembly bounded rc-9 898s anon3.88G file4.71G peak8GiB events_max2, file_list sys/vendor/system_ext0 product460 odm19; Grok/Enzo/Juno FIX): one extraction pass set-inclusion tuples (partition,normalized build_image argv,file_list output) combined+package vs soong-shard sources, shard-only diff per partition must be empty to drop shards for that partition in later same-run scan logic else keep; light scan (no per-output seen_cmd/edge_pools retention in assembly/coverage) cuts anon; bounded counters memory.current/peak, events oom_kill vs max distinct, stat dirty/writeback/refault, gate unchanged not anon-only; hard gate staging>0 & file_list=0 FAIL + toybox sentinel in system staging+file_list; exact file_list rule/inputs/outputs/cmd logged for zero partitions vs product; synthetic shard-only + empty-file_list negatives. No widen/deletion/permissive. Base v113 assembly diag (run162 assembly rc1: file_list system/vendor/system_ext=0 product459 odm18, build_image_argv 4-5 incl duplicates across combined+soong ninja files, ok-invariant demanded file_list>0 all parts + argv==1; Grok BLOCK downstream until rc0, Enzo/Juno FIX empty manifest): surface fail_reasons per partition, phase counters, file_list/build_image event counters + raw segment samples, dedupe argv + canonical packaging argv exactly1, capture printf file_list entries, pre-scan fail-fast ledger invariant toybox->system Plugin->host module-info present + staging counts before 840s scan, synthetic empty-scope negative+positive in fixture gate. No widen/accept-empty/deletion/permissive. Base v112 probe guard (run161 second consecutive probe runner-loss, marker present evidence stopped ~6min; Grok/Enzo/Juno FIX): evidence snapshots 45s->30s MemAvailable KiB/GiB+pressure+heap-live+RSS+swap; early-abort ONLY beyond successful envelope (MemAvailable<0.6GiB AND pressure>=55)x2 5s OR pressure>=70x2 (Grok <1GiB/heap>=16 rejected inside successful lows0.82-0.86/heap17.3); abort PROBE_ABORTED_MEMORY marker+final snapshot+dmesg/journal tail upload, kill build tree preserving runner. No heap/GC/swap/split/deletion/permissive. Base v111 PROBE_STARTED marker (run160 runner lost probe 0 artifacts; Grok/Enzo/Juno FIX mitigation): synchronous tiny marker asset to evidence-<run> release at probe step start before heavy work + included in evidence snapshots; ignored downstream. Base v110 pool-parser fix (run159 assembly NinjaScanError pool depth; Grok/Enzo/Juno FIX): explicit pool blocks depth-only, duplicate/non-integer/extra pool bindings fail, default no-body stray indent fails, edge pool bindings recorded, pool fixture equivalence+negatives gate before assembly, assembly records ninja_pools/unknown/defaults. Real-graph fragment equivalence residual: fixture vs ninja on runner + real assembly scan pools printed, no graph load. Base: v109 run157 mitigation/baseline reprove: units explicit KiB/MiB, evidence age epoch-correct, evidence interval 45s, guard trajectory fields; probe thresholds/build unchanged (successful 152/153 lower MemAvailable/higher pressure than 157, tightening would abort healthy). Base v108 Grok-FIX: fixture equivalence streamer==ninja -t targets sorted sets + module-info fixture + negatives (nested subninja var redefinition, escaped spaces, duplicate last-wins, missing include, generator missing) fail-closed BEFORE assembly; memory gates anon>6GiB fail, anon>=7.5GiB critical, memory.events max/oom/oom_kill>0 fail, pressure>70x2, cgroup unobserved fail; heredoc bug fixed (stray quote appended v107). systemd-bounded (Claude correction: MemoryMax8G swap0, anon<6G pass, anon/file+memory.peak+time-v; v107 RLIMIT run153 in flight, dispatch v108 only if run153 fails/inconclusive - no duplicate) SMALLEST DISCRIMINATING bounded post-slice test (Grok BLOCK v106 as-is; Enzo/Juno FIX streaming/RSS): every post-slice phase (snapshot-after/diff/staging-diff/assembly/coverage/shard/verify/provenance) runs step-by-step via bounded_post_slice.py: RLIMIT_AS 8GiB artificial ceiling, 1s continuous group-RSS+pressure polling, FAIL+kill RSS>6GiB or pressure_full_avg10>70 x2 or evidence stale>180s or phase timeout; BOUNDED peak line per phase to manifest. Streaming entry proof: assembly prints streaming_entry + first-1000-lines elapsed, wrapper records first_output_s. Pass = all phases BOUNDED fail=none within budget + provenance receipt; any bound violation = discriminating FAIL with peak evidence, runner preserved. No guard relax/deletion. Base: v106 streaming after run152 runner-loss in assembly python RSS blowup; no guard relax/deletion. Base v105 telemetry/v104 capture-v2 + Grok FIX provenance receipt (Juno material block): in-job gh --repo release upload/download/restore with SAME asset ID receipt, Plugin/host jar path/size/sha256 present non-empty in restored tree, fail absent/mismatch/fallback. Prepared 2026-12-30, dispatch once after Enzo/Juno cross-reference under Marko full control. Base v100 T0 (run150 52690050874: probe PP1366 baseline + slice toybox/PluginAnnotationProcessorLib 3641 actions PASS, shard PASS, in-run gh release FAIL not-a-git-repo). Changes vs v100 only: (1) --repo mako0926/TB371FC-happification on ALL gh release view/create/upload/download calls (evidence uploader + T0); (2) capture-v2 snapshot-diff over staging system/vendor/product/system_ext/odm+root with dirs/modes/links, host intermediates incl PluginAnnotationProcessorLib.jar/turbine.jar/java_plugin jars enumerated, soong+product intermediates incl generated headers/sources; (3) m module-info added to slice, correct path out/target/product/spinel/module-info.json; (4) partition file_list targets/query + canonical echo entries, assembly-capture.json argv arrays (build_image+image_info) all 5 partitions + named check argv/absent; (5) coverage manifest + host-jar/symlink checklist, ninja .ninja_log/.ninja_deps in shard, certificate binds manifest/ledger/coverage/assembly/module-info/staging-diff, exact-set restore verify incl modes. Probe baseline PP1366, slice, disk gate15, budgets (actions<=30000 capture<=2GiB entries<=200000 shard<=1.5GiB) fail-closed, age-encrypted shard, no new deletion. Residuals named in-workflow: root expected file_list UNKNOWN (no graph list), java_plugin jar count may be 0 for this slice (enumerated, referenced-jar coverage gated), check argv absent named not silent, file_list echo entries exclude extra_install_zips contents (argv captured per partition; canonical completeness gated at assembly if extra zips present), CHECKPOINT_AGE_KEY reuse unchanged pending key-separation decision.
 # v100 T0 PREPARED 2026-12-30, NOT DISPATCHED pending Grok-after-run148 verdict cross Enzo/Juno. Run148 cancelled by Marko choice 14:45 JST (completed/cancelled 05:45:51Z): probe exit0 2197s Soong100 284/284 Kati/Make 100% PP1366 opened758 undefined0 heap live max 18429678952B, compile 26589/163850 actions in step20 11041s, disk 22766756KB->14652060KB avail. T0 = v99 probe/evidence/survival unchanged, only clang-r574158 deletion, NO new deletion; PARTS systemimage replaced by bounded slice toybox+PluginAnnotationProcessorLib, binding manifest (plan/head/workflow/PP raw+sorted hashes), exactly-once PP1366 dup0 gate, hollow+bootclasspath gates, staging diff, tar|zstd|age shard upload/download/decrypt/restore hash-verify same job, assembly command capture only. Drive preferred for chunk shards (200GB, Marko 2026-12-30); T0 transport GitHub release encrypted because no Drive credential in runner; encrypt-before-upload + hash-verify either way, parent may mirror encrypted shard to Drive after scoring. No chunk dispatch until T0/T1 pass.
 # v99 dispatch 2026-12-30 Grok B mitigation-v2 after run147 third probe runner-loss (evidence-a only at +60s, no later snapshot in 50m21s step). Enzo FIX + Juno FIX, split design parallel, BLOCK unchanged. Build/probe/compile/deletion UNCHANGED from v98 (only clang-r574158 exact-delete, Soong/Kati100 baseline, gate15/abort8, systemimage -j2); survival guard only: evidence uploader first 15s then every 60s, 64KiB tails, timeout -k on tar/age/gh, one bounded upload retry, evidence-status heartbeat; runner/uploader/heartbeat/sampler oom -1000 + renice -10 + pinned last CPU, build nice10, soong renice15; sampler 5s, earlier combined MemAvailable/pressure guard, kill build tree only; dummy CPU+8GiB-memory starvation preflight before prescan must prove an evidence upload during load or abort before probe. No new deletion. Delete evidence release+tag after scoring.
 # v98 dispatch 2026-12-30 mitigation-first after run146 runner lost communication during probe (2nd probe runner-loss after run142; heartbeat stdout + end-of-step artifacts both lost, evidence UNKNOWN). Grok verdict B mitigation first then C split, reject unchanged redispatch, paid conditional only. Enzo/Juno FIX mitigation+split, BLOCK unchanged. v98 keeps v97 deletion (only clang-r574158, correct-path census) and probe/compile functionally UNCHANGED, no new deletion. Only change: periodic external evidence checkpoint - background uploader every 300s (first 60s) snapshots heartbeat/abort-cause/probe+part log tails (capped)/sampler+memstats tails/df-free-pressure, sha256 manifest, age-encrypts to checkpoint recipient public key, uploads via gh release asset --clobber alternating evidence-a/b slots on prerelease tag evidence-<run_id> (contents:write for GITHUB_TOKEN, this job only). Uploader nice/timeout-bounded, failures logged never fail build. Delete evidence release+tag after scoring. Split (C) next if mitigation run still loses runner or disk projection holds.
@@ -1553,6 +1553,134 @@ jobs:
                   if s: out.append(s)
               return out
 
+          # --- v115 rsp file_list parsing / cross-check (Grok BLOCK coverage) ---
+          def _canon_entry(e):
+              e = e.strip().strip('"').strip("'")
+              while e.startswith("./"): e = e[2:]
+              if not e or e.startswith("/") or ".." in e.split("/") or "\n" in e or "\r" in e:
+                  return None
+              return e.rstrip("/") if e != "/" else None
+
+          def _entries_from_segments(segs, part):
+              """Echo/printf >> .../<part>_intermediates/file_list.txt entries.
+              Returns (entries, events, has_extra_tail, unknown_shell)."""
+              entries, events, extra_tail, unknown = [], 0, False, []
+              for seg in segs:
+                  if not seg: continue
+                  base = os.path.basename(seg[0])
+                  if base == "extra_install_zips_file_list":
+                      if any(x.endswith("/file_list.txt") for x in seg): extra_tail = True
+                      continue
+                  if seg[0] in ("echo", "printf") and len(seg) >= 3 and seg[-2] in (">>", ">") \
+                          and seg[-1].endswith("/file_list.txt"):
+                      if f"/{part}_intermediates/" not in seg[-1]:
+                          unknown.append("wrong_partition_target:" + seg[-1]); continue
+                      events += 1
+                      for x in seg[1:-2]:
+                          if x in ("-n", "-e", "%s\\n", "%s", ""): continue
+                          c = _canon_entry(x)
+                          if c is None: unknown.append("bad_entry:" + x[:80])
+                          else: entries.append(c)
+                      continue
+                  if seg[0] == "rm" and any(x.endswith("/file_list.txt") for x in seg): continue
+                  if seg[0] in ("true", ":", "set"): continue
+                  unknown.append("unknown_shell:" + " ".join(seg)[:120])
+              return entries, events, extra_tail, unknown
+
+          def parse_rsp_text(text, part):
+              """Parse a file_list.txt.rsp. Real form (run169): bash script of
+              (echo "rel" >> .../file_list.txt) && ... && (extra_install_zips_file_list
+              <staging> >> .../file_list.txt). Plain one-entry-per-line also accepted.
+              Fail closed: unbalanced quotes, unknown shell, wrong-partition target,
+              bad entry, shell form without extra_install tail (truncated), or a
+              final line without newline in shell form (truncated write)."""
+              errors = []
+              if not text.strip(): return [], ["rsp_empty"]
+              shellish = ("file_list.txt" in text) or ("echo " in text) or text.lstrip().startswith("#!")
+              if not shellish:
+                  entries = []
+                  for line in text.splitlines():
+                      line = line.strip()
+                      if not line or line.startswith("#"): continue
+                      c = _canon_entry(line.split()[0]) if len(line.split()) == 1 else None
+                      if c is None: errors.append("plain_bad_line:" + line[:80])
+                      else: entries.append(c)
+                  return entries, errors
+              if not text.endswith("\n"): errors.append("rsp_no_trailing_newline_truncated")
+              # join backslash continuations, then segment each logical line;
+              # unbalanced quotes must error, not silently yield no segments.
+              logical, buf = [], ""
+              for raw in text.splitlines():
+                  buf += raw
+                  if buf.endswith("\\") and not buf.endswith("\\\\"):
+                      buf = buf[:-1] + " "; continue
+                  logical.append(buf); buf = ""
+              if buf: logical.append(buf)
+              entries, events, extra_tail = [], 0, False
+              for line in logical:
+                  line = line.strip()
+                  if not line or line.startswith("#"): continue
+                  try:
+                      toks = shlex.split(line)
+                  except ValueError as ex:
+                      errors.append(f"rsp_unbalanced_quotes:{ex}"); continue
+                  # reuse segments() tokenisation on the raw line for && splitting
+                  segs = segments(line)
+                  _clean = []
+                  for _seg in segs:
+                      while _seg and _seg[0] == "(": _seg = _seg[1:]
+                      while _seg and _seg[-1] == ")": _seg = _seg[:-1]
+                      if _seg and _seg[0].startswith("("): _seg[0] = _seg[0].lstrip("(")
+                      if _seg and _seg[-1].endswith(")"): _seg[-1] = _seg[-1].rstrip(")")
+                      if _seg: _clean.append(_seg)
+                  segs = _clean
+                  if not segs:
+                      errors.append("rsp_unparseable_line:" + line[:80]); continue
+                  e2, ev2, xt2, unk2 = _entries_from_segments(segs, part)
+                  entries += e2; events += ev2; extra_tail = extra_tail or xt2
+                  errors += unk2
+              if events and not extra_tail:
+                  errors.append("rsp_missing_extra_install_tail_truncated")
+              if not events and not errors:
+                  errors.append("rsp_no_echo_events")
+              return entries, errors
+
+          def rsp_freshness_errors(mtime, size, now, ninja_mtime, input_mtimes):
+              """Stale rsp rejection: generated this build (fresh runner), so mtime
+              must be inside the build window, not future, not older than the ninja
+              file that references it (same kati generation, 2h tolerance), and not
+              older than declared inputs that exist (1h tolerance: host tool may be
+              relinked after kati generation without invalidating the list)."""
+              errs = []
+              if size <= 0: errs.append("rsp_size0")
+              if mtime > now + 300: errs.append(f"rsp_mtime_future mtime={mtime:.0f} now={now:.0f}")
+              if mtime < now - 6 * 3600: errs.append(f"rsp_stale_outside_build_window age_s={now-mtime:.0f}")
+              if ninja_mtime and mtime < ninja_mtime - 7200:
+                  errs.append(f"rsp_older_than_ninja rsp={mtime:.0f} ninja={ninja_mtime:.0f}")
+              for im in input_mtimes:
+                  if im and mtime < im - 3600:
+                      errs.append(f"rsp_older_than_input rsp={mtime:.0f} input={im:.0f}")
+              return errs
+
+          def staged_crosscheck(staged, lists):
+              """staged: part->[rel file/link]; lists: part->set(rel).
+              Every staged file: exactly one staged owner partition (same rel staged
+              in two partitions = duplicate-partition FAIL) and present in its owner
+              partition's canonical list (else staged-unlisted FAIL). Presence of the
+              same rel in another partition's full list is legitimate (e.g. lib64
+              libs in system+product, run169) and is recorded as overlap, not fail."""
+              fails, overlaps = [], {}
+              owner = {}
+              for part, rels in staged.items():
+                  for rel in rels:
+                      if rel in owner and owner[rel] != part:
+                          fails.append(f"duplicate_partition:{rel}:{owner[rel]}+{part}")
+                      owner.setdefault(rel, part)
+                      if rel not in lists.get(part, set()):
+                          fails.append(f"staged_unlisted:{part}:{rel}")
+                      ov = [q for q in lists if q != part and rel in lists[q]]
+                      if ov: overlaps[rel] = ov
+              return fails, overlaps
           def ninja(ninja_bin, args, timeout=600):
               # v106: stream stdout line-by-line; never hold whole closure in RAM.
               # Returns (rc, lines_generator_consumed_by_caller_via_ninja_lines, err_head)
@@ -2006,6 +2134,36 @@ jobs:
               check("hard_gate_empty_filelist_negative_fails", not _hard_gate(211, 0, True))
               check("hard_gate_toybox_sentinel_missing_negative_fails",
                     not _hard_gate(211, 460, False))
+              # v115 synthetic rsp negatives + positives (Grok BLOCK coverage)
+              _rsp_ok = ('(rm -f out/x/system_intermediates/file_list.txt ) && '
+                         '(echo -n > out/x/system_intermediates/file_list.txt ) && '
+                         '(echo "bin/toybox" >> out/x/system_intermediates/file_list.txt ) && '
+                         '(echo "lib64/libc.so" >> out/x/system_intermediates/file_list.txt ) && '
+                         '(out/host/linux-x86/bin/extra_install_zips_file_list out/x/system '
+                         '>> out/x/system_intermediates/file_list.txt )\n')
+              _e, _err = parse_rsp_text(_rsp_ok, "system")
+              check("rsp_parse_positive_toybox", _e == ["bin/toybox", "lib64/libc.so"] and not _err,
+                    f"entries={_e} errors={_err}")
+              _e2, _err2 = parse_rsp_text(_rsp_ok[:len(_rsp_ok)//2], "system")
+              check("rsp_truncated_negative_fails", bool(_err2), f"errors={_err2}")
+              _e3, _err3 = parse_rsp_text(_rsp_ok.replace("extra_install_zips_file_list", "true"), "system")
+              check("rsp_missing_tail_negative_fails", bool(_err3), f"errors={_err3}")
+              _now = 1000000.0
+              check("rsp_fresh_positive_passes",
+                    not rsp_freshness_errors(_now - 600, 100, _now, _now - 900, [_now - 5000]))
+              check("rsp_stale_negative_fails",
+                    bool(rsp_freshness_errors(_now - 86400, 100, _now, _now - 900, [])))
+              check("rsp_older_than_ninja_negative_fails",
+                    bool(rsp_freshness_errors(_now - 20000, 100, _now, _now - 900, [])))
+              _lists = {"system": {"bin/toybox", "lib64/libc.so"}, "product": {"lib64/libc.so"}}
+              _f, _ov = staged_crosscheck({"system": ["bin/toybox", "lib64/libc.so"]}, _lists)
+              check("staged_exactly_one_owner_positive_overlap_named",
+                    not _f and _ov.get("lib64/libc.so") == ["product"], f"fails={_f} overlaps={_ov}")
+              _f2, _ = staged_crosscheck({"system": ["bin/toybox", "bin/ghost"]}, _lists)
+              check("staged_unlisted_negative_fails", bool(_f2), f"fails={_f2}")
+              _f3, _ = staged_crosscheck({"system": ["bin/toybox"], "vendor": ["bin/toybox"]},
+                                         {"system": {"bin/toybox"}, "vendor": {"bin/toybox"}})
+              check("duplicate_partition_negative_fails", bool(_f3), f"fails={_f3}")
               print(f"fixture_gate {'PASS' if not fails else 'FAIL ' + ','.join(fails)}", flush=True)
               sys.exit(0 if not fails else 1)
 
@@ -2028,11 +2186,15 @@ jobs:
               present, entries, build_argv, image_info, extra = set(), {}, {}, {}, {}
               # v114 staging counts + toybox sentinel from capture ledger
               staging_counts = {part: 0 for part in PARTS}; toybox_staged = False
+              staged_files = {part: [] for part in PARTS}
               if ledger_p:
                   _led = load(ledger_p)["entries"]
-                  for _p in _led:
+                  for _p, _e in _led.items():
                       for _part in PARTS:
-                          if _p.startswith(f"{SPINEL}/{_part}/"): staging_counts[_part] += 1
+                          if _p.startswith(f"{SPINEL}/{_part}/"):
+                              staging_counts[_part] += 1
+                              if _e.get("type") in ("file", "link"):
+                                  staged_files[_part].append(_p[len(f"{SPINEL}/{_part}/"):])
                   toybox_staged = f"{SPINEL}/system/bin/toybox" in _led
               print(f"assembly_staging_counts {staging_counts} toybox_staged={toybox_staged}", flush=True)
               # v114 one-pass set-inclusion tuples by source class
@@ -2047,6 +2209,8 @@ jobs:
               found_checks = {}
               counters = {part: {"file_list_events": 0, "build_image_events": 0,
                                  "file_list_samples": []} for part in PARTS}
+              rsp_refs = {}  # part -> rsp path referenced by file_list rule cmd
+              fsgen_manifest = []  # v115 generated-image build_image tuples accounted
               import time as _time; _t0 = _time.time()
               print("streaming_entry assembly ninja-file scan start", flush=True)
               nblocks = 0
@@ -2067,6 +2231,12 @@ jobs:
                                       "rule": rule_name, "inputs": inputs[:20],
                                       "inputs_count": len(inputs), "outputs": outputs,
                                       "command": cmd[:3000]}
+                  if "file_list.txt.rsp" in cmd:
+                      for _tok in cmd.replace('"', " ").split():
+                          if _tok.endswith("/file_list.txt.rsp"):
+                              for part in PARTS:
+                                  if f"/{part}_intermediates/" in _tok:
+                                      rsp_refs.setdefault(part, _tok)
                   if "file_list.txt" in cmd or "extra_install_zips_file_list" in cmd:
                       for seg in segments(cmd):
                           if len(seg) >= 4 and seg[0] in ("echo", "printf") and seg[-2] in (">>", ">") \
@@ -2099,6 +2269,13 @@ jobs:
                                       _tset[part].add((part, tuple(seg), f"{part}.img"))
                                       if seg not in build_argv.setdefault(part, []):
                                           build_argv[part].append(seg)
+                                      if any("fsgen" in x or "generated_" in x
+                                             or "aosp_shared_system_image" in x for x in seg):
+                                          _fm = {"partition": part, "argv": seg,
+                                                 "source_file": src_path, "source_class": _cls,
+                                                 "accounted": "generated-image-manifest"}
+                                          if _fm not in fsgen_manifest:
+                                              fsgen_manifest.append(_fm)
                           if base in check_tools and base not in found_checks:
                               found_checks[base] = {"argv": seg, "source_outputs": outputs[:4]}
                           if seg[0] == "echo" and len(seg) >= 4 and seg[-2] == ">>" \
@@ -2131,6 +2308,53 @@ jobs:
                   for _t in sorted(_only, key=str)[:5]:
                       print(f"shard_only_sample {part} {_t}", flush=True)
               result["shard_proof"] = shard_proof
+              result["fsgen_manifest"] = fsgen_manifest
+              print(f"fsgen_manifest entries={len(fsgen_manifest)} "
+                    f"parts={sorted({m['partition'] for m in fsgen_manifest})}", flush=True)
+              # v115 parse every rsp + inline into canonical sets (Grok BLOCK)
+              import time as _tmod
+              _now = _tmod.time()
+              _ninja_mtime = None
+              for _nf in ("out/build-lineage_spinel.ninja", "out/combined-lineage_spinel.ninja"):
+                  if os.path.exists(_nf):
+                      _ninja_mtime = os.path.getmtime(_nf); break
+              rsp_proof, rsp_reasons = {}, []
+              for part in PARTS:
+                  _rsp = rsp_refs.get(part)
+                  if not _rsp:
+                      rsp_proof[part] = {"rsp_path": None, "source": "inline-echo"}
+                      continue
+                  _rec = {"rsp_path": _rsp, "source": "rsp"}
+                  if not os.path.exists(_rsp):
+                      _rec["errors"] = ["rsp_missing_on_disk"]
+                      rsp_reasons.append(f"{part}:rsp_missing:{_rsp}")
+                      rsp_proof[part] = _rec; continue
+                  _raw = open(_rsp, "rb").read()
+                  _text = _raw.decode(errors="replace")
+                  _ents, _errs = parse_rsp_text(_text, part)
+                  _inputs = file_list_rules.get(part, {}).get("inputs", [])
+                  _imtimes = [os.path.getmtime(x) for x in _inputs if os.path.exists(x)]
+                  _errs = _errs + rsp_freshness_errors(
+                      os.path.getmtime(_rsp), len(_raw), _now, _ninja_mtime, _imtimes)
+                  if not _ents and staging_counts.get(part, 0) > 0:
+                      _errs.append("rsp_zero_entries_staging_nonempty")
+                  _rec.update(size=len(_raw), sha256=sha_bytes(_raw),
+                              mtime=os.path.getmtime(_rsp), ninja_mtime=_ninja_mtime,
+                              input_mtimes=_imtimes, entries=len(_ents),
+                              entries_unique=len(set(_ents)),
+                              entries_sha256=sha_bytes(("\n".join(sorted(set(_ents)))).encode()),
+                              errors=_errs)
+                  rsp_proof[part] = _rec
+                  print(f"rsp_proof {part} path={_rsp} size={len(_raw)} entries={len(_ents)} "
+                        f"unique={len(set(_ents))} sha256={_rec['sha256'][:16]} errors={_errs}",
+                        flush=True)
+                  for _e in _errs: rsp_reasons.append(f"{part}:rsp:{_e}")
+                  entries.setdefault(part, []).extend(_ents)
+                  counters[part]["file_list_events"] += len(_ents)
+                  for _e in _ents:
+                      tuples_pkg[part].add((part, ("file_list",), _e))
+              result["rsp_proof"] = rsp_proof
+              result["staged_files"] = {k: sorted(v) for k, v in staged_files.items()}
               result["file_list_rules"] = file_list_rules
               result["staging_counts"] = staging_counts
               result["toybox_staged"] = toybox_staged
@@ -2145,6 +2369,8 @@ jobs:
                           "file_list_count": len(ent),
                           "file_list_unique_count": len(set(ent)),
                           "file_list_sha256": sha_bytes(("\n".join(sorted(ent))).encode()),
+                          "canonical_set_sha256": sha_bytes(("\n".join(sorted(set(ent)))).encode()),
+                          "rsp_proof": rsp_proof.get(part),
                           "extra_install_zips_argv": extra.get(part),
                           "build_image_argv": build_argv.get(part, []),
                           "build_image_argv_all_count": len(build_argv.get(part, [])),
@@ -2187,6 +2413,28 @@ jobs:
                       reasons.append(f"{p}:file_list_dup count={sp['file_list_count']} unique={sp['file_list_unique_count']}")
                   if not sp["image_target_present"]: reasons.append(f"{p}:image_target_absent")
                   if not sp["file_list_target_present"]: reasons.append(f"{p}:file_list_target_absent")
+              reasons.extend(rsp_reasons)
+              # v115 staged exactly-one-owner + owner-list presence hard gate
+              _lists = {p: set(result["partitions"][p]["file_list_entries"]) for p in PARTS}
+              _xfails, _overlaps = staged_crosscheck(staged_files, _lists)
+              result["staged_crosscheck"] = {"fails": _xfails[:50], "fail_count": len(_xfails),
+                                             "overlaps": _overlaps}
+              print(f"staged_crosscheck staged={ {k: len(v) for k, v in staged_files.items()} } "
+                    f"fails={len(_xfails)} overlaps={len(_overlaps)}", flush=True)
+              for _f in _xfails[:20]: print(f"staged_crosscheck_fail {_f}", flush=True)
+              if _xfails:
+                  reasons.append(f"staged_crosscheck_fails={len(_xfails)} first={_xfails[:5]}")
+              # v115 fsgen: every shard-only tuple must be accounted in manifest
+              _fm_keys = {(m["partition"], tuple(m["argv"]), f"{m['partition']}.img")
+                          for m in fsgen_manifest}
+              for p in PARTS:
+                  _only = tuples_shard[p] - tuples_pkg[p]
+                  _unacc = [t for t in _only if t not in _fm_keys]
+                  result["shard_proof"][p]["shard_only_unaccounted"] = len(_unacc)
+                  print(f"fsgen_accounted {p} shard_only={len(_only)} unaccounted={len(_unacc)} "
+                        f"drop_shards_ok={result['shard_proof'][p]['drop_shards_ok']}", flush=True)
+                  if _unacc:
+                      reasons.append(f"{p}:shard_only_unaccounted={len(_unacc)}")
               # v114 toybox sentinel cross-check: staged toybox must be in system file_list
               _sys_fl = result["partitions"]["system"]["file_list_entries"]
               _toy_in_fl = any(e.rstrip("/").endswith("bin/toybox") or e == "bin/toybox"
