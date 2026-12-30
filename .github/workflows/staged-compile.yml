@@ -1581,7 +1581,7 @@ jobs:
                   elif n == ":": out.append("\x01"); i += 2
                   elif n == "{":
                       j = s.find("}", i+2)
-                      if j < 0: raise NinjaScanError(f"unterminated ${{ in {s[:80]!r}")
+                      if j < 0: raise NinjaScanError("unterminated dollar-brace in " + repr(s[:80]))
                       name, i = s[i+2:j], j+1
                       out.append(_lookup(name, scopes, extra))
                   elif n.isalnum() or n in "_-":
