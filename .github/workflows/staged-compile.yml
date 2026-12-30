@@ -595,7 +595,7 @@ jobs:
             if [ "$COMBINED_STREAK" -ge 4 ]; then GUARD_REASON="MemAvailable under 1GiB and pressure full avg10 over 40 x4 sampler5s"; fi
             if [ "$PRESSURE_STREAK" -ge 4 ]; then GUARD_REASON="pressure full avg10 over 60 x4 sampler5s"; fi
             if [ "$DISK_STREAK" -ge 2 ]; then GUARD_REASON="disk avail under 8GiB twice sampler5s"; fi
-            echo "guard_status utc=$(date -u +%FT%TZ) memavail_kb=$MEMAVAIL_KB swapfree_kb=$SWAPFREE_KB avail_kb=$AVAIL_KB pressure_full_avg10=$PRESSURE_FULL10 lowmem_streak=$LOWMEM_STREAK combined_streak=$COMBINED_STREAK pressure_streak=$PRESSURE_STREAK disk_streak=$DISK_STREAK" > /tmp/logs/guard-status.txt
+            echo "guard_status utc=$(date -u +%FT%TZ) memavail_kb=$MEMAVAIL_KB swapfree_kb=$SWAPFREE_KB avail_kb=$AVAIL_KB pressure_full_avg10=$PRESSURE_FULL10 lowmem_streak=$LOWMEM_STREAK combined_streak=$COMBINED_STREAK pressure_streak=$PRESSURE_STREAK disk_streak=$DISK_STREAK" > /tmp/logs/guard-status.txt; cat /tmp/logs/guard-status.txt >> /tmp/logs/guard-history.txt
             if [ -n "$GUARD_REASON" ]; then
               echo "SURVIVAL GUARD: $GUARD_REASON"
               echo "abort_cause sampler_guard reason=$GUARD_REASON ts=$(date -u +%FT%TZ) avail_kb=$AVAIL_KB memavail_kb=$MEMAVAIL_KB swapfree_kb=$SWAPFREE_KB pressure_full_avg10=$PRESSURE_FULL10" > /tmp/logs/abort-cause.txt
@@ -686,7 +686,7 @@ jobs:
               df -h /; free -m; cat /proc/loadavg; cat /proc/pressure/memory 2>/dev/null
               echo "dmesg_oom_lines $(timeout -k 2s 10s sudo -n dmesg 2>/dev/null | grep -ciE 'oom-kill|out of memory')"
             } > "$SNAP/system.txt" 2>&1
-            for F in /tmp/logs/abort-cause.txt /tmp/logs/probe-result.txt /tmp/logs/parts.txt /tmp/logs/ab-metrics.txt /tmp/logs/root-capture.txt /tmp/logs/guard-status.txt /tmp/logs/evidence-status.txt /tmp/logs/t0-manifest.txt /tmp/logs/t0-coverage.json /tmp/logs/t0-checklist.txt; do
+            for F in /tmp/logs/abort-cause.txt /tmp/logs/probe-result.txt /tmp/logs/parts.txt /tmp/logs/ab-metrics.txt /tmp/logs/root-capture.txt /tmp/logs/guard-status.txt /tmp/logs/guard-history.txt /tmp/logs/evidence-status.txt /tmp/logs/t0-manifest.txt /tmp/logs/t0-coverage.json /tmp/logs/t0-checklist.txt; do
               [ -f "$F" ] && timeout -k 2s 10s cp "$F" "$SNAP/" 2>/dev/null
             done
             for F in /tmp/logs/heartbeat.txt /tmp/probe.log /tmp/part-systemimage.log /tmp/sampler.log /tmp/memstats.log /tmp/logs/evidence-uploader.log; do
