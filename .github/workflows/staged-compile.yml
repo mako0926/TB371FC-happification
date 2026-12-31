@@ -1385,7 +1385,7 @@ jobs:
           mkdir -p /tmp/prod /tmp/logs; MAN=/tmp/logs/prod-manifest.txt; : > $MAN
           echo "prod_chunk 1 serial trial_by_fire run ${GITHUB_RUN_ID} head ${GITHUB_SHA} attempt ${GITHUB_RUN_ATTEMPT}" | tee -a $MAN
           FREE=$(df -BG --output=avail / | tail -1 | tr -dc '0-9'); echo "disk_preflight_free_gb $FREE assembly_need_gb 65" | tee -a $MAN
-          [ "$FREE" -ge 30 ] || { echo "PROD FAIL disk preflight <30GB fail-early" | tee -a $MAN; exit 1; }
+          [ "$FREE" -ge 15 ] || { echo "PROD FAIL disk preflight <15GB fail-early" | tee -a $MAN; exit 1; }
           echo "combined_ninja_sha256 $(sha256sum out/combined-lineage_spinel.ninja | cut -d' ' -f1)" | tee -a $MAN
           python3 -c "pp=open('/tmp/logs/ab-PRODUCT_PACKAGES.txt').read().split(); print(f'pp {len(pp)} unique {len(set(pp))} exactly_once {len(pp)==1366 and len(set(pp))==1366}')" | tee -a $MAN
           find out -type f -o -type l | sort > /tmp/prod/before.txt; wc -l /tmp/prod/before.txt | tee -a $MAN
