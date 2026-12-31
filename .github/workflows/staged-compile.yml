@@ -1381,7 +1381,7 @@ jobs:
           set +e; set -o pipefail
           grep -q 'probe m nothing exit 0' /tmp/logs/probe-result.txt || { echo "PROD GATE probe"; exit 1; }
           grep -q 'undefined_errors 0' /tmp/logs/ab-metrics.txt || { echo "PROD GATE undefined"; exit 1; }
-          export BUILD_USERNAME=root BUILD_HOSTNAME=htch-runtime
+          export BUILD_USERNAME=root BUILD_HOSTNAME=htch-runtime OUT_DIR=out
           mkdir -p /tmp/prod /tmp/logs; MAN=/tmp/logs/prod-manifest.txt; : > $MAN
           echo "prod_chunk 1 serial trial_by_fire run ${GITHUB_RUN_ID} head ${GITHUB_SHA} attempt ${GITHUB_RUN_ATTEMPT}" | tee -a $MAN
           FREE=$(df -BG --output=avail / | tail -1 | tr -dc '0-9'); echo "disk_preflight_free_gb $FREE assembly_need_gb 65" | tee -a $MAN
