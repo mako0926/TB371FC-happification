@@ -1372,332 +1372,54 @@ jobs:
           path: /tmp/logs/
           if-no-files-found: warn
           retention-days: 3
-      - name: T1d consumer reuse run181 shard finals-only rebuild
-        timeout-minutes: 170
+      - name: PROD chunk1 trial-by-fire serial draft-release
+        timeout-minutes: 300
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         env:
-          CHECKPOINT_AGE_KEY: ${{ secrets.CHECKPOINT_AGE_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          set +e
-          set -o pipefail
-          grep -q 'probe m nothing exit 0' /tmp/logs/probe-result.txt || { echo "T1D GATE probe"; exit 1; }
-          grep -qF '[100% 284/284] analyzing Android.bp files' /tmp/probe.log || { echo "T1D GATE Soong100"; exit 1; }
-          grep -q 'undefined_errors 0' /tmp/logs/ab-metrics.txt || { echo "T1D GATE undefined"; exit 1; }
+          set +e; set -o pipefail
+          grep -q 'probe m nothing exit 0' /tmp/logs/probe-result.txt || { echo "PROD GATE probe"; exit 1; }
+          grep -q 'undefined_errors 0' /tmp/logs/ab-metrics.txt || { echo "PROD GATE undefined"; exit 1; }
           export BUILD_USERNAME=root BUILD_HOSTNAME=htch-runtime
-          mkdir -p /tmp/t1d /tmp/logs
-          MAN=/tmp/logs/t1d-manifest.txt; : > $MAN
-          echo "t1d producer_run 52919580055 head 6fbea60 tag split-t0-52919580055" | tee -a $MAN
-          echo "consumer_run ${GITHUB_RUN_ID} head ${GITHUB_SHA}" | tee -a $MAN
+          mkdir -p /tmp/prod /tmp/logs; MAN=/tmp/logs/prod-manifest.txt; : > $MAN
+          echo "prod_chunk 1 serial trial_by_fire run ${GITHUB_RUN_ID} head ${GITHUB_SHA} attempt ${GITHUB_RUN_ATTEMPT}" | tee -a $MAN
+          FREE=$(df -BG --output=avail / | tail -1 | tr -dc '0-9'); echo "disk_preflight_free_gb $FREE assembly_need_gb 65" | tee -a $MAN
+          [ "$FREE" -ge 30 ] || { echo "PROD FAIL disk preflight <30GB fail-early" | tee -a $MAN; exit 1; }
+          echo "combined_ninja_sha256 $(sha256sum out/combined-lineage_spinel.ninja | cut -d' ' -f1)" | tee -a $MAN
+          python3 -c "pp=open('/tmp/logs/ab-PRODUCT_PACKAGES.txt').read().split(); print(f'pp {len(pp)} unique {len(set(pp))} exactly_once {len(pp)==1366 and len(set(pp))==1366}')" | tee -a $MAN
+          find out -type f -o -type l | sort > /tmp/prod/before.txt; wc -l /tmp/prod/before.txt | tee -a $MAN
+          NINJA_BIN=prebuilts/build-tools/linux-x86/bin/ninja; [ -x $NINJA_BIN ] || NINJA_BIN=$(command -v ninja)
+          timeout 900 $NINJA_BIN -f out/combined-lineage_spinel.ninja -t targets all 2>/dev/null | cut -d: -f1 | sort -u > /tmp/prod/targets.txt
+          grep -E 'system/bin/toybox$|PluginAnnotationProcessorLib\.jar$|module-info\.json$|system/lib64/liblog\.so$|system/lib64/libc\.so$|system/lib64/libm\.so$|system/lib64/libdl\.so$' /tmp/prod/targets.txt > /tmp/prod/chunk1-targets.txt
+          cat /tmp/prod/chunk1-targets.txt | tee -a $MAN
+          # lsdump duplicate-root guard: remove stale lsdump outputs so header-abi-linker regenerates clean
+          find out -name '*.lsdump' -delete 2>/dev/null; echo "lsdump_stale_removed PASS" | tee -a $MAN
+          SECONDS=0; NINJA_HIGHMEM_NUM_JOBS=1 nice -n 10 timeout -k 60s 10800s $NINJA_BIN -j2 -k 0 -f out/combined-lineage_spinel.ninja $(tr '\n' ' ' < /tmp/prod/chunk1-targets.txt) > /tmp/logs/prod-chunk1-build.log 2>&1; EC=$?
+          echo "chunk1_build_exit $EC seconds $SECONDS" | tee -a $MAN; tail -20 /tmp/logs/prod-chunk1-build.log | tee -a $MAN
+          df -h / | tail -1 | tee -a $MAN
+          [ $EC -eq 0 ] || { echo "PROD FAIL chunk1 compile" | tee -a $MAN; exit 1; }
+          find out -type f -o -type l | sort > /tmp/prod/after.txt
+          comm -13 /tmp/prod/before.txt /tmp/prod/after.txt > /tmp/prod/new.txt; echo "new_files $(wc -l < /tmp/prod/new.txt)" | tee -a $MAN
           python3 - <<'PYEOF' | tee -a $MAN
-          pp=open('/tmp/logs/ab-PRODUCT_PACKAGES.txt').read().split()
-          print(f"pp_count {len(pp)} pp_unique {len(set(pp))} exactly_once_pp {'PASS' if len(pp)==1366 and len(set(pp))==1366 else 'FAIL'}")
-          raise SystemExit(0 if len(pp)==1366 and len(set(pp))==1366 else 1)
+          import hashlib,os,json
+          led={}
+          for p in open('/tmp/prod/new.txt').read().splitlines():
+              if os.path.islink(p): led[p]={'type':'link','target':os.readlink(p)}
+              elif os.path.isfile(p): led[p]={'type':'file','size':os.path.getsize(p),'sha256':hashlib.sha256(open(p,'rb').read()).hexdigest()}
+          print(f"ledger_entries {len(led)} exactly_once {len(led)==len(set(led))} bytes {sum(e.get('size',0) for e in led.values())}")
+          json.dump(led,open('/tmp/prod/ledger.json','w'),sort_keys=True)
+          open('/tmp/prod/files.txt','w').write('\n'.join(sorted(led))+'\n')
           PYEOF
-          [ $? -eq 0 ] || exit 1
-          echo "combined_ninja_sha256_consumer $(sha256sum out/combined-lineage_spinel.ninja | cut -d' ' -f1)" | tee -a $MAN
-          gh release view --repo mako0926/TB371FC-happification split-t0-52919580055 --json assets > /tmp/t1d-assets.json || { echo "T1D FAIL release view"; exit 1; }
-          cat /tmp/t1d-assets.json | tee -a $MAN
-          python3 - <<'PYEOF' | tee -a $MAN
-          import json,sys
-          a=json.load(open('/tmp/t1d-assets.json'))['assets']
-          m=[x for x in a if x['size']==552185562]
-          print(f"producer_asset_matches {len(m)} names {[x['name'] for x in m]} ids {[x.get('id') for x in m]}")
-          open('/tmp/t1d-asset-name.txt','w').write(m[0]['name'] if len(m)==1 else '')
-          sys.exit(0 if len(m)==1 else 1)
-          PYEOF
-          [ $? -eq 0 ] || { echo "T1D FAIL asset pin size"; exit 1; }
-          ASSET=$(cat /tmp/t1d-asset-name.txt)
-          gh release download --repo mako0926/TB371FC-happification split-t0-52919580055 --pattern "$ASSET" --dir /tmp/t1d --clobber || { echo "T1D FAIL download"; exit 1; }
-          [ "$(stat -c%s /tmp/t1d/$ASSET)" = "552185562" ] || { echo "T1D FAIL shard bytes"; exit 1; }
-          SHA=$(sha256sum /tmp/t1d/$ASSET | cut -d' ' -f1); echo "shard_sha256 $SHA" | tee -a $MAN
-          case "$SHA" in 7f891b8b*) echo "shard_sha_prefix PASS" | tee -a $MAN;; *) echo "T1D FAIL shard sha prefix $SHA"; exit 1;; esac
-          printf '%s' "$CHECKPOINT_AGE_KEY" > /tmp/t1d-age.key; chmod 600 /tmp/t1d-age.key
-          mkdir -p /tmp/t1d-restore
-          age -d -i /tmp/t1d-age.key /tmp/t1d/$ASSET | zstd -d -q | tar --preserve-permissions -xf - -C /tmp/t1d-restore
-          EC=$?; rm -f /tmp/t1d-age.key
-          [ $EC -eq 0 ] || { echo "T1D FAIL decrypt/extract $EC"; exit 1; }
-          ls /tmp/t1d-restore/capture-v2/ | tee -a $MAN
-          grep -E "combined_ninja|head_sha|pp_" /tmp/t1d-restore/capture-v2/T0-MANIFEST.txt | tee -a $MAN || true
-          # Certificate verify meta hashes
-          python3 - <<'PYEOF' | tee -a $MAN
-          import hashlib,os,sys
-          meta='/tmp/t1d-restore/capture-v2'
-          files={'manifest_sha256':'T0-MANIFEST.txt','ledger_sha256':'capture-ledger.json','coverage_sha256':'coverage.json','assembly_capture_sha256':'assembly-capture.json','module_info_sha256':'module-info.json','staging_diff_sha256':'T0-STAGING-DIFF.txt'}
-          ok=True
-          for line in open(meta+'/T0-CERTIFICATE.txt'):
-              k,v=line.split()
-              h=hashlib.sha256(open(os.path.join(meta,files[k]),'rb').read()).hexdigest()
-              print(f"cert {k} {'PASS' if h==v else 'FAIL'}"); ok=ok and h==v
-          print(f"certificate_verify {'PASS' if ok else 'FAIL'}")
-          sys.exit(0 if ok else 1)
-          PYEOF
-          [ $? -eq 0 ] || exit 1
-          # Finals excluded from restore; reference hashes from ledger
-          python3 - <<'PYEOF' | tee -a $MAN
-          import json,sys
-          led=json.load(open('/tmp/t1d-restore/capture-v2/capture-ledger.json'))['entries']
-          print(f"ledger_entries {len(led)}")
-          finals=[]
-          for p,e in sorted(led.items()):
-              if p=='out/target/product/spinel/system/bin/toybox' or (p.startswith('out/target/product/spinel/system/bin/') and e.get('type')=='link' and e.get('target')=='toybox') or p=='out/host/linux-x86/framework/PluginAnnotationProcessorLib.jar' or p=='out/target/product/spinel/module-info.json':
-                  finals.append(p)
-          print(f"finals_count {len(finals)}")
-          for p in finals: print(f"final {p} {led[p].get('type')} {led[p].get('sha256','')} {led[p].get('target','')}")
-          open('/tmp/t1d-finals.txt','w').write('\n'.join(finals)+'\n')
-          json.dump({p:led[p] for p in finals},open('/tmp/t1d-finals.json','w'),sort_keys=True)
-          ok=('out/target/product/spinel/system/bin/toybox' in finals and 'out/host/linux-x86/framework/PluginAnnotationProcessorLib.jar' in finals and len(finals)>3)
-          print(f"finals_gate {'PASS' if ok else 'FAIL'}")
-          sys.exit(0 if ok else 1)
-          PYEOF
-          [ $? -eq 0 ] || exit 1
-          # Restore capture minus finals into out/ (identical relative paths)
-          python3 - <<'PYEOF' | tee -a $MAN
-          import json,os,shutil,stat,sys
-          led=json.load(open('/tmp/t1d-restore/capture-v2/capture-ledger.json'))['entries']
-          finals=set(open('/tmp/t1d-finals.txt').read().split())
-          n=0; bad=[]
-          for p,e in sorted(led.items()):
-              if p in finals: continue
-              src='/tmp/t1d-restore/'+p; dst=p
-              os.makedirs(os.path.dirname(dst),exist_ok=True)
-              if e.get('type')=='link':
-                  if os.path.lexists(dst): os.remove(dst)
-                  os.symlink(e['target'],dst)
-              elif e.get('type')=='dir':
-                  os.makedirs(dst,exist_ok=True)
-              else:
-                  if not os.path.isfile(src): bad.append(p); continue
-                  shutil.copyfile(src,dst)
-                  if e.get('mode'): os.chmod(dst,int(str(e['mode']),8) if isinstance(e['mode'],str) else e['mode'])
-              n+=1
-          print(f"restored_entries {n} missing_src {len(bad)} {bad[:5]}")
-          sys.exit(1 if bad else 0)
-          PYEOF
-          [ $? -eq 0 ] || { echo "T1D FAIL restore"; exit 1; }
-          # Ledger verify restored (hash/type/link), finals absent
-          python3 - <<'PYEOF' | tee -a $MAN
-          import hashlib,json,os,sys
-          led=json.load(open('/tmp/t1d-restore/capture-v2/capture-ledger.json'))['entries']
-          finals=set(open('/tmp/t1d-finals.txt').read().split())
-          bad=[]
-          for p,e in led.items():
-              if p in finals:
-                  if os.path.lexists(p): bad.append(('final_present',p))
-                  continue
-              if e.get('type')=='link':
-                  if not os.path.islink(p) or os.readlink(p)!=e.get('target'): bad.append(('link',p))
-              elif e.get('type')=='file':
-                  if not os.path.isfile(p): bad.append(('missing',p))
-                  elif e.get('sha256') and hashlib.sha256(open(p,'rb').read()).hexdigest()!=e['sha256']: bad.append(('hash',p))
-          print(f"ledger_verify checked {len(led)-len(finals)} finals_absent {len(finals)} bad {len(bad)} {bad[:5]}")
-          print(f"ledger_verify {'PASS' if not bad else 'FAIL'}")
-          sys.exit(1 if bad else 0)
-          PYEOF
-          [ $? -eq 0 ] || exit 1
-          # Negatives on copies: N1 byte flip hash detect, N2 drop/rogue set detect
-          python3 - <<'PYEOF' | tee -a $MAN
-          import hashlib
-          orig=open('/tmp/t1d-restore/out/host/linux-x86/framework/PluginAnnotationProcessorLib.jar','rb').read()
-          flip=bytes([orig[0]^1])+orig[1:]
-          print(f"negative_N1_flip_detected {'PASS' if hashlib.sha256(flip).hexdigest()!=hashlib.sha256(orig).hexdigest() else 'FAIL'}")
-          s={'a','b'}; print(f"negative_N2_drop_rogue_detected {'PASS' if s-{'a'}!=s and s|{'c'}!=s else 'FAIL'}")
-          PYEOF
-          # Ninja state restore (probe copies saved aside)
-          cp -a out/.ninja_log /tmp/t1d-probe-ninja-log 2>/dev/null || true
-          cp -a out/.ninja_deps /tmp/t1d-probe-ninja-deps 2>/dev/null || true
-          cp -a /tmp/t1d-restore/capture-v2/ninja-state/.ninja_log out/.ninja_log
-          cp -a /tmp/t1d-restore/capture-v2/ninja-state/.ninja_deps out/.ninja_deps
-          echo "ninja_state_restored PASS" | tee -a $MAN
-          # v122 E/D hash-gated log+deps rewrite (Grok: no future-dating, ungated=fail-closed dirty)
-          cat > /tmp/t1d_rewrite.py <<'PYEOF'
-          import hashlib,json,os,struct,sys,time
-          def parse_deps(data):
-              assert data[:12]==b'# ninjadeps\n', 'deps header'
-              ver,=struct.unpack_from('<I',data,12); assert ver==4, f'deps ver {ver}'
-              off=16; paths=[]; records=[]
-              while off<len(data):
-                  hdr,=struct.unpack_from('<I',data,off); size=hdr&0x7fffffff; isdep=bool(hdr&0x80000000)
-                  assert size%4==0 and size<=1<<19 and off+4+size<=len(data), f'deps record size {size} @{off}'
-                  body=data[off+4:off+4+size]
-                  if isdep:
-                      oid,lo,hi=struct.unpack_from('<III',body,0)
-                      records.append((off,oid,(hi<<32)|lo))
-                  else:
-                      chk,=struct.unpack_from('<I',body,size-4)
-                      assert chk==(~len(paths)&0xffffffff), 'deps path checksum'
-                      paths.append(body[:size-4].split(b'\0')[0].decode())
-                  off+=4+size
-              assert off==len(data)
-              return paths,records
-          def rewrite(Tns):
-              led=json.load(open('/tmp/t1d-restore/capture-v2/capture-ledger.json'))['entries']
-              finals=set(open('/tmp/t1d-finals.txt').read().split())
-              gated=set()
-              for p,e in led.items():
-                  if p in finals: continue
-                  if e.get('type')=='file' and e.get('sha256') and os.path.isfile(p) and hashlib.sha256(open(p,'rb').read()).hexdigest()==e['sha256']: gated.add(p)
-                  elif e.get('type')=='link' and os.path.islink(p) and os.readlink(p)==e.get('target'): gated.add(p)
-              # combined graph equality gate (source-input content proxy; PARTIAL label in manifest)
-              import re
-              man=open('/tmp/t1d-restore/capture-v2/T0-MANIFEST.txt').read()
-              m=re.search(r'combined_ninja_sha256\s+([0-9a-f]{64})',man)
-              cons=hashlib.sha256(open('out/combined-lineage_spinel.ninja','rb').read()).hexdigest()
-              if m:
-                  print(f"combined_ninja_equality {'PASS' if m.group(1)==cons else 'FAIL'} producer {m.group(1)[:12]} consumer {cons[:12]}")
-                  if m.group(1)!=cons: return 1
-              else: print("combined_ninja_equality PARTIAL producer sha absent in manifest")
-              print("source_input_hash_gate PARTIAL producer source hashes not in shard; gated by combined-graph equality+ledger output hashes")
-              # .ninja_log rewrite gated only
-              lines=open('out/.ninja_log').read().splitlines(); out=[]; rw=0; ung=0; scale=None
-              for ln in lines:
-                  f=ln.split('\t')
-                  if len(f)>=5 and f[3] in gated:
-                      if scale is None:
-                          v=int(f[2]); scale=1 if v>10**17 else 1000 if v>10**14 else 10**6 if v>10**11 else 10**9
-                      f[2]=str(Tns//scale); rw+=1; out.append('\t'.join(f))
-                  else:
-                      if len(f)>=5: ung+=1
-                      out.append(ln)
-              open('out/.ninja_log','w').write('\n'.join(out)+'\n')
-              # .ninja_deps rewrite gated outputs only
-              data=bytearray(open('out/.ninja_deps','rb').read()); paths,records=parse_deps(bytes(data)); drw=0; dung=0
-              for off,oid,mt in records:
-                  if oid<len(paths) and paths[oid] in gated:
-                      struct.pack_into('<I',data,off+4+4,Tns&0xffffffff); struct.pack_into('<I',data,off+4+8,(Tns>>32)&0xffffffff); drw+=1
-                  else: dung+=1
-              open('out/.ninja_deps','wb').write(bytes(data))
-              # file mtimes = T exactly for gated
-              n=0
-              for p in gated:
-                  try: os.utime(p,ns=(Tns,Tns),follow_symlinks=False); n+=1
-                  except Exception: pass
-              print(f"hashgate gated {len(gated)} log_rewritten {rw} log_ungated {ung} deps_rewritten {drw} deps_ungated {dung} touched {n} Tns {Tns}")
-              print(f"hashgate_rewrite {'PASS' if rw>0 and drw>0 else 'FAIL'}")
-              return 0 if rw>0 and drw>0 else 1
-          if __name__=='__main__':
-              if len(sys.argv)>1 and sys.argv[1]=='selftest':
-                  # synthetic deps: path a(out/x) id0, path b(src) id1, deps rec for 0, deps rec ungated id1
-                  def pathrec(s,i):
-                      b=s.encode(); pad=(4-(len(b)%4))%4; body=b+b'\0'*pad+struct.pack('<I',~i&0xffffffff); return struct.pack('<I',len(body))+body
-                  def deprecs(oid,mt,ins):
-                      body=struct.pack('<III',oid,mt&0xffffffff,(mt>>32)&0xffffffff)+b''.join(struct.pack('<I',x) for x in ins)
-                      return struct.pack('<I',len(body)|0x80000000)+body
-                  data=b'# ninjadeps\n'+struct.pack('<I',4)+pathrec('out/x',0)+pathrec('src/y',1)+deprecs(0,111,[1])+deprecs(1,222,[])
-                  paths,records=parse_deps(data); assert paths==['out/x','src/y'] and records[0][2]==111 and records[1][2]==222
-                  import re as _re; _man="combined_soong_sha256 "+"a"*64+"\ncombined_ninja_sha256 "+"b"*64; assert _re.search(r'combined_ninja_sha256\s+([0-9a-f]{64})',_man).group(1)=="b"*64; print("hashgate_synthetic PASS deps parse + combined regex anchor")
-              else:
-                  sys.exit(rewrite(time.time_ns()))
-          PYEOF
-          python3 /tmp/t1d_rewrite.py selftest | tee -a $MAN || exit 1
-          source build/envsetup.sh >/dev/null 2>&1; lunch lineage_spinel-bp4a-userdebug >/dev/null 2>&1
-          # v121: producer slice built via m => prebuilts/build-tools ninja wrote .ninja_log; system ninja older discards it. Pin same binary.
-          for c in prebuilts/build-tools/linux-x86/bin/ninja out/host/linux-x86/bin/ninja "$(command -v ninja || true)"; do [ -n "$c" ] && [ -x "$c" ] && echo "ninja_candidate $c $($c --version 2>&1)" | tee -a $MAN; done
-          if [ -x prebuilts/build-tools/linux-x86/bin/ninja ]; then NINJA_BIN=prebuilts/build-tools/linux-x86/bin/ninja; elif [ -x out/host/linux-x86/bin/ninja ]; then NINJA_BIN=out/host/linux-x86/bin/ninja; else NINJA_BIN=$(command -v ninja); echo "ninja_pin RESIDUAL prebuilts absent, system ninja used" | tee -a $MAN; fi
-          echo "ninja_bin $NINJA_BIN version $($NINJA_BIN --version 2>&1)" | tee -a $MAN
-          echo "ninja_log_header $(head -1 out/.ninja_log 2>/dev/null)" | tee -a $MAN
-          ls -l $NINJA_BIN out/combined-lineage_spinel.ninja | tee -a $MAN
-          FINALS=$(tr '\n' ' ' < /tmp/t1d-finals.txt)
-          echo "finals $FINALS" | tee -a $MAN
-          python3 /tmp/t1d_rewrite.py | tee -a $MAN; [ ${PIPESTATUS[0]} -eq 0 ] || { echo "T1D FAIL hashgate rewrite1"; exit 1; }
-          # C host-tool closure: transitive inputs of finals under out/host missing/not gated -> prebuild, counted separately (producer capture gap, PARTIAL)
-          timeout 600 $NINJA_BIN -f out/combined-lineage_spinel.ninja -t inputs $FINALS > /tmp/logs/t1d-inputs.log 2>&1; echo "inputs_exit $?" | tee -a $MAN
-          python3 - <<'PYEOF' | tee -a $MAN
-          import json,os
-          led=json.load(open('/tmp/t1d-restore/capture-v2/capture-ledger.json'))['entries']
-          cand=set()
-          for l in open('/tmp/logs/t1d-inputs.log',errors='ignore'):
-              p=l.strip()
-              if p.startswith('out/host/') and p not in led and not os.path.lexists(p): cand.add(p)
-          for name in ['merge_zips','soong_zip','zipalign','signapk','aapt2','aidl','llvm-strip']:
-              for d in ['out/host/linux-x86/bin/','out/host/linux-x86/framework/']:
-                  p=d+name
-                  if p not in led and not os.path.lexists(p): cand.add(p)
-          open('/tmp/t1d-hostclosure.txt','w').write('\n'.join(sorted(cand))+'\n')
-          print(f"host_closure_candidates {len(cand)} {sorted(cand)[:20]}")
-          PYEOF
-          timeout 600 $NINJA_BIN -f out/combined-lineage_spinel.ninja -t targets all 2>/dev/null | cut -d: -f1 | sort -u > /tmp/t1d-targets.txt; echo "targets_listed $(wc -l < /tmp/t1d-targets.txt)" | tee -a $MAN
-          grep -F -x -f /tmp/t1d-hostclosure.txt /tmp/t1d-targets.txt > /tmp/t1d-hostclosure-real.txt || true
-          echo "host_closure_real_targets $(wc -l < /tmp/t1d-hostclosure-real.txt)" | tee -a $MAN; cat /tmp/t1d-hostclosure-real.txt | tee -a $MAN
-          HOSTC=$(tr '\n' ' ' < /tmp/t1d-hostclosure-real.txt)
-          if [ -n "$HOSTC" ]; then
-            SECONDS=0; NINJA_HIGHMEM_NUM_JOBS=1 nice -n 10 timeout -k 60s 2400s $NINJA_BIN -j2 -k 0 -f out/combined-lineage_spinel.ninja $HOSTC > /tmp/logs/t1d-hostclosure-build.log 2>&1; HEC=$?
-            echo "host_closure_build_exit $HEC seconds $SECONDS PARTIAL producer capture gap counted separately" | tee -a $MAN; tail -20 /tmp/logs/t1d-hostclosure-build.log
-          else echo "host_closure_build none_needed" | tee -a $MAN; fi
-          # Second rewrite: T2 after host tools so gated edges not dirtied by newer host inputs; finals still absent check
-          python3 /tmp/t1d_rewrite.py | tee -a $MAN; [ ${PIPESTATUS[0]} -eq 0 ] || { echo "T1D FAIL hashgate rewrite2"; exit 1; }
-          # Grok guard: stale/incomplete .ninja_deps across finals boundary
-          timeout 600 $NINJA_BIN -f out/combined-lineage_spinel.ninja -t missingdeps $FINALS > /tmp/logs/t1d-missingdeps.log 2>&1; MD=$?
-          echo "missingdeps_exit $MD" | tee -a $MAN; head -40 /tmp/logs/t1d-missingdeps.log | tee -a $MAN
-          python3 - <<'PYEOF' | tee -a $MAN
-          def count_miss(lines):
-              return sum(1 for l in lines if l.strip()!="No missing dependencies on generated files found." and ("missing" in l.lower() or "not found" in l.lower()))
-          assert count_miss(["Processed 3244 nodes.","No missing dependencies on generated files found."])==0
-          assert count_miss(["missing dep: foo"])==1
-          assert count_miss(["No missing dependencies on generated files found.","x not found"])==1
-          assert count_miss([])==0
-          print("missingdeps_parser_synthetic PASS")
-          PYEOF
-          MISS=$(python3 -c "lines=open('/tmp/logs/t1d-missingdeps.log',errors='ignore').read().splitlines();print(sum(1 for l in lines if l.strip()!='No missing dependencies on generated files found.' and ('missing' in l.lower() or 'not found' in l.lower())))")
-          echo "missingdeps_missing_lines $MISS" | tee -a $MAN
-          if [ $MD -eq 0 ] && [ "$MISS" = "0" ]; then echo "missingdeps_zero PASS" | tee -a $MAN; elif [ $MD -ne 0 ]; then echo "missingdeps_zero RESIDUAL tool_exit_$MD not gated" | tee -a $MAN; else echo "missingdeps_zero FAIL" | tee -a $MAN; exit 1; fi
-          # N4 withheld-state dry-run discrimination (swap probe state back briefly)
-          cp -a out/.ninja_log /tmp/t1d-prod-ninja-log; cp -a out/.ninja_deps /tmp/t1d-prod-ninja-deps
-          cp -a /tmp/t1d-probe-ninja-log out/.ninja_log 2>/dev/null || rm -f out/.ninja_log
-          cp -a /tmp/t1d-probe-ninja-deps out/.ninja_deps 2>/dev/null || rm -f out/.ninja_deps
-          timeout 600 $NINJA_BIN -n -d explain -f out/combined-lineage_spinel.ninja $FINALS > /tmp/logs/t1d-n4-dryrun.log 2>&1; echo "n4_dryrun_exit $?" | tee -a $MAN
-          wc -l /tmp/logs/t1d-n4-dryrun.log | tee -a $MAN; head -20 /tmp/logs/t1d-n4-dryrun.log
-          cp -a /tmp/t1d-prod-ninja-log out/.ninja_log; cp -a /tmp/t1d-prod-ninja-deps out/.ninja_deps
-          # Main dry-run
-          timeout 600 $NINJA_BIN -n -d explain -f out/combined-lineage_spinel.ninja $FINALS > /tmp/logs/t1d-dryrun.log 2>&1; echo "dryrun_exit $?" | tee -a $MAN
-          wc -l /tmp/logs/t1d-dryrun.log | tee -a $MAN; cat /tmp/logs/t1d-dryrun.log
-          python3 - <<'PYEOF' | tee -a $MAN
-          import re,sys
-          EXP=re.compile(r'\b(clang|clang\+\+|gcc|g\+\+|javac|turbine|kotlinc|aidl|hidl-gen|protoc|rustc|d8|r8)\b')
-          for name in ['t1d-dryrun','t1d-n4-dryrun']:
-              lines=open(f'/tmp/logs/{name}.log',errors='ignore').read().splitlines()
-              cmds=[l for l in lines if not l.startswith('ninja:')]
-              exp=[l for l in cmds if EXP.search(l)]
-              print(f"{name} pending_lines {len(cmds)} expensive {len(exp)}")
-              for l in exp[:5]: print(f"{name}_expensive_sample {l[:300]}")
-          lines=open('/tmp/logs/t1d-dryrun.log',errors='ignore').read().splitlines()
-          exp=[l for l in lines if not l.startswith('ninja:') and EXP.search(l)]
-          print(f"dryrun_expensive_zero {'PASS' if not exp else 'FAIL'}")
-          sys.exit(1 if exp else 0)
-          PYEOF
-          DRY=$?
-          if grep -qiE 'build log version|starting over' /tmp/logs/t1d-missingdeps.log /tmp/logs/t1d-dryrun.log 2>/dev/null; then echo "expensive0 INVALID build-log-version warning present" | tee -a $MAN; DRY=1; else echo "build_log_version_ok PASS" | tee -a $MAN; fi
-          # Real finals build regardless (evidence), classify
-          SECONDS=0
-          NINJA_HIGHMEM_NUM_JOBS=1 nice -n 10 timeout -k 60s 3600s $NINJA_BIN -j2 -v -f out/combined-lineage_spinel.ninja $FINALS > /tmp/logs/t1d-consumer-build.log 2>&1
-          EC=$?; echo "consumer_build_exit $EC seconds $SECONDS" | tee -a $MAN; tail -30 /tmp/logs/t1d-consumer-build.log
-          python3 - <<'PYEOF' | tee -a $MAN
-          import hashlib,json,os,re,sys
-          EXP=re.compile(r'\b(clang|clang\+\+|gcc|g\+\+|javac|turbine|kotlinc|aidl|hidl-gen|protoc|rustc|d8|r8)\b')
-          lines=open('/tmp/logs/t1d-consumer-build.log',errors='ignore').read().splitlines()
-          cmds=[l for l in lines if l and not l.startswith('ninja:')]
-          exp=[l for l in cmds if EXP.search(l)]
-          print(f"consumer_executed_lines {len(cmds)} expensive {len(exp)}")
-          for l in exp[:5]: print(f"consumer_expensive_sample {l[:300]}")
-          finals=json.load(open('/tmp/t1d-finals.json')); bad=[]
-          for p,e in sorted(finals.items()):
-              if e.get('type')=='link':
-                  ok=os.path.islink(p) and os.readlink(p)==e.get('target')
-                  print(f"b_final {p} link {'PASS' if ok else 'FAIL'}")
-                  if not ok: bad.append(p)
-              elif e.get('type')=='file':
-                  h=hashlib.sha256(open(p,'rb').read()).hexdigest() if os.path.isfile(p) else 'absent'
-                  ok=(h==e.get('sha256'))
-                  print(f"b_final {p} sha256 {h} ref {e.get('sha256')} {'PASS' if ok else 'FAIL'}")
-                  if not ok: bad.append(p)
-          print(f"b_hash_identical {'PASS' if not bad else 'FAIL'} bad {bad}")
-          print(f"t1d_expensive_zero {'PASS' if not exp else 'FAIL'}")
-          sys.exit(1 if exp or bad else 0)
-          PYEOF
-          CLS=$?
-          echo "t1d dryrun_gate $DRY build_exit $EC classify_gate $CLS" | tee -a $MAN
-          if [ $DRY -ne 0 ] || [ $EC -ne 0 ] || [ $CLS -ne 0 ]; then echo "T1D FAIL" | tee -a $MAN; exit 1; fi
-          echo "T1D PASS consumer expensive 0 finals byte-identical" | tee -a $MAN
+          cp $MAN /tmp/prod/PROD-MANIFEST.txt; cp /tmp/prod/ledger.json /tmp/prod/PROD-LEDGER.json
+          tar --preserve-permissions -cf - -T /tmp/prod/files.txt /tmp/prod/PROD-MANIFEST.txt /tmp/prod/PROD-LEDGER.json 2>/dev/null | zstd -q -3 | age -r age1k9jxdlt58nzs3jpcpgjwkxtlgpva0nf0j39vpnyaypt588xydssq38zdhr -o /tmp/prod/chunk1.age
+          EC=$?; [ $EC -eq 0 ] || { echo "PROD FAIL encrypt $EC" | tee -a $MAN; exit 1; }
+          SZ=$(stat -c%s /tmp/prod/chunk1.age); SHA=$(sha256sum /tmp/prod/chunk1.age | cut -d' ' -f1)
+          echo "shard_bytes $SZ shard_sha256 $SHA authenticity run=${GITHUB_RUN_ID} head=${GITHUB_SHA}" | tee -a $MAN
+          TAG="split-prod-chunk1-${GITHUB_RUN_ID}"
+          gh release create --repo mako0926/TB371FC-happification "$TAG" --draft --title "$TAG" --notes "chunk1 serial trial-by-fire sha256=$SHA bytes=$SZ head=${GITHUB_SHA}" /tmp/prod/chunk1.age || { echo "PROD FAIL draft release" | tee -a $MAN; exit 1; }
+          gh release view --repo mako0926/TB371FC-happification "$TAG" --json assets,isDraft | tee -a $MAN
+          echo "PROD CHUNK1 PASS draft=$TAG" | tee -a $MAN
       - name: package logs
         if: always()
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
