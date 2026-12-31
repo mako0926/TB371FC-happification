@@ -1,3 +1,4 @@
+# v130 chunk2 slice1 (400 frozen apex staging targets, closure b636f78a) + restore chunk1 draft split-prod-chunk1-53048311363 sha256 c032f1ae1b518bd29a1bf36165819e204f383f2e5e50de0203c20bce7230d49c bytes720227312 ledger7237 hash-verify, mtimes preserved extract/cp-a then refreshed for ninja freshness, disjoint vs chunk1 targets gate, PP1366 exactly-once hard gate, dry-run chunk1+chunk2 action counts, disk preflight15/after-restore12, union ledger + changed-chunk1 supersede, ninja log/deps captured, chunk2 draft shard. No in-tree deletion/permissive/flashing.
 # v123 combined-regex anchor (run186 v122 regex matched wrong combined line, actual combined_ninja_sha256 equal) base v122 T1d hashgate-logrewrite (run185 v121 T1D FAIL expensive2534 producer mtime<fresh inputs+host tools uncaptured; Grok rank E>D~A>C, B future BLOCK): hash-gated .ninja_log+.ninja_deps mtime rewrite ONLY ledger-verified non-final outputs file=log=deps=T(now,no future), ungated unchanged dirty/fail-closed, combined-ninja sha equality, host-tool closure prebuild counted separately+second rewrite, source-input producer hash absent=>PARTIAL label. Base v121 T1d ninja-pin+parser (run183: missingdeps substantively zero parser FAIL, build-log-version-too-old invalidates expensive0; Grok FIX): pin consumer ninja=prebuilts/build-tools (producer m uses it) log versions+log header, parser exact success-line PASS + synthetic negatives, build-log warning => expensive0 INVALID fail. Base v120 T1d consumer reuse: producer=run181 v119 shard split-t0-52919580055 (552185562B), fresh consumer probe baseline, restore capture minus finals, ninja state, touch, dry-run+real finals, expensive must 0, B byte-identical. Base v119 steps1-19 unchanged.
 # v119 restore-perms (run180 v118 probe/slice/assembly/coverage/cert PASS shard PASS 552182289B upload/download cmp PASS, verify rc1 restore_mismatch9204/9536 missing0 unexpected0 cert PASS - tar extract umask strips modes): tar --preserve-permissions on restore extract + verify mismatch detail samples. Base v118 shard-env (run177 v117 ASSEMBLY PASS rsp system2941 vendor2305 system_ext3458 product459 odm18 staged_crosscheck fails0 overlaps191 toybox True, COVERAGE PASS, certificate PASS; shard rc1 age unknown recipient empty - systemd-run scope drops exported COMP/EXT/RECIPIENT): bounded wrapper --setenv whitelist COMP/EXT/RECIPIENT/PATH. Base v117 rule-rspfile (run176 v116 probe/slice/fixture PASS assembly rc1 rsp_missing_on_disk_and_no_rspfile_content system/vendor/system_ext staged205 unlisted; rspfile_content likely in RULE bindings not build bindings): scanner with_source yields merged rule+build bindings, file_list_rules records binding keys diagnostic. Base v116 rspfile-content (run172 v115: rsp_refs found system/vendor/system_ext but rsp_missing_on_disk all three, assembly rc1 staged_crosscheck 205 unlisted toybox sentinel fail; rsp is ninja rspfile generated only when rule runs, content lives in build binding rspfile_content): scanner with_source also yields bindings, parse rspfile_content directly hashed, freshness vs ninja generation mtime/build window, on-disk rsp if present must hash-match content. Base v115 rsp-filelist (run169 assembly scan completes light anon0.79G events0, file_list system/vendor/system_ext0 via /bin/bash file_list.txt.rsp delegation product459 odm18 inline, toybox hard gate fired; Grok BLOCK coverage claim until rsp parsed+crosschecked, Enzo/Juno FIX): parse every file_list.txt.rsp + inline echo into canonical partition sets hashed in proof, staged file exactly one staged owner + present in owner list or hard fail, toybox sentinel in parsed system set, stale/truncated rsp rejection (mtime vs ninja/build window/inputs, full parse, extra_install tail, count/duplicates, 0 only staging-empty), fsgen build_image tuples accounted in generated-image manifest drop_ok False keep shards, synthetic stale/truncated/staged-unlisted/duplicate-partition negatives. No widen/deletion/permissive. Base v114 shard-proof (run168 assembly bounded rc-9 898s anon3.88G file4.71G peak8GiB events_max2, file_list sys/vendor/system_ext0 product460 odm19; Grok/Enzo/Juno FIX): one extraction pass set-inclusion tuples (partition,normalized build_image argv,file_list output) combined+package vs soong-shard sources, shard-only diff per partition must be empty to drop shards for that partition in later same-run scan logic else keep; light scan (no per-output seen_cmd/edge_pools retention in assembly/coverage) cuts anon; bounded counters memory.current/peak, events oom_kill vs max distinct, stat dirty/writeback/refault, gate unchanged not anon-only; hard gate staging>0 & file_list=0 FAIL + toybox sentinel in system staging+file_list; exact file_list rule/inputs/outputs/cmd logged for zero partitions vs product; synthetic shard-only + empty-file_list negatives. No widen/deletion/permissive. Base v113 assembly diag (run162 assembly rc1: file_list system/vendor/system_ext=0 product459 odm18, build_image_argv 4-5 incl duplicates across combined+soong ninja files, ok-invariant demanded file_list>0 all parts + argv==1; Grok BLOCK downstream until rc0, Enzo/Juno FIX empty manifest): surface fail_reasons per partition, phase counters, file_list/build_image event counters + raw segment samples, dedupe argv + canonical packaging argv exactly1, capture printf file_list entries, pre-scan fail-fast ledger invariant toybox->system Plugin->host module-info present + staging counts before 840s scan, synthetic empty-scope negative+positive in fixture gate. No widen/accept-empty/deletion/permissive. Base v112 probe guard (run161 second consecutive probe runner-loss, marker present evidence stopped ~6min; Grok/Enzo/Juno FIX): evidence snapshots 45s->30s MemAvailable KiB/GiB+pressure+heap-live+RSS+swap; early-abort ONLY beyond successful envelope (MemAvailable<0.6GiB AND pressure>=55)x2 5s OR pressure>=70x2 (Grok <1GiB/heap>=16 rejected inside successful lows0.82-0.86/heap17.3); abort PROBE_ABORTED_MEMORY marker+final snapshot+dmesg/journal tail upload, kill build tree preserving runner. No heap/GC/swap/split/deletion/permissive. Base v111 PROBE_STARTED marker (run160 runner lost probe 0 artifacts; Grok/Enzo/Juno FIX mitigation): synchronous tiny marker asset to evidence-<run> release at probe step start before heavy work + included in evidence snapshots; ignored downstream. Base v110 pool-parser fix (run159 assembly NinjaScanError pool depth; Grok/Enzo/Juno FIX): explicit pool blocks depth-only, duplicate/non-integer/extra pool bindings fail, default no-body stray indent fails, edge pool bindings recorded, pool fixture equivalence+negatives gate before assembly, assembly records ninja_pools/unknown/defaults. Real-graph fragment equivalence residual: fixture vs ninja on runner + real assembly scan pools printed, no graph load. Base: v109 run157 mitigation/baseline reprove: units explicit KiB/MiB, evidence age epoch-correct, evidence interval 45s, guard trajectory fields; probe thresholds/build unchanged (successful 152/153 lower MemAvailable/higher pressure than 157, tightening would abort healthy). Base v108 Grok-FIX: fixture equivalence streamer==ninja -t targets sorted sets + module-info fixture + negatives (nested subninja var redefinition, escaped spaces, duplicate last-wins, missing include, generator missing) fail-closed BEFORE assembly; memory gates anon>6GiB fail, anon>=7.5GiB critical, memory.events max/oom/oom_kill>0 fail, pressure>70x2, cgroup unobserved fail; heredoc bug fixed (stray quote appended v107). systemd-bounded (Claude correction: MemoryMax8G swap0, anon<6G pass, anon/file+memory.peak+time-v; v107 RLIMIT run153 in flight, dispatch v108 only if run153 fails/inconclusive - no duplicate) SMALLEST DISCRIMINATING bounded post-slice test (Grok BLOCK v106 as-is; Enzo/Juno FIX streaming/RSS): every post-slice phase (snapshot-after/diff/staging-diff/assembly/coverage/shard/verify/provenance) runs step-by-step via bounded_post_slice.py: RLIMIT_AS 8GiB artificial ceiling, 1s continuous group-RSS+pressure polling, FAIL+kill RSS>6GiB or pressure_full_avg10>70 x2 or evidence stale>180s or phase timeout; BOUNDED peak line per phase to manifest. Streaming entry proof: assembly prints streaming_entry + first-1000-lines elapsed, wrapper records first_output_s. Pass = all phases BOUNDED fail=none within budget + provenance receipt; any bound violation = discriminating FAIL with peak evidence, runner preserved. No guard relax/deletion. Base: v106 streaming after run152 runner-loss in assembly python RSS blowup; no guard relax/deletion. Base v105 telemetry/v104 capture-v2 + Grok FIX provenance receipt (Juno material block): in-job gh --repo release upload/download/restore with SAME asset ID receipt, Plugin/host jar path/size/sha256 present non-empty in restored tree, fail absent/mismatch/fallback. Prepared 2026-12-30, dispatch once after Enzo/Juno cross-reference under Marko full control. Base v100 T0 (run150 52690050874: probe PP1366 baseline + slice toybox/PluginAnnotationProcessorLib 3641 actions PASS, shard PASS, in-run gh release FAIL not-a-git-repo). Changes vs v100 only: (1) --repo mako0926/TB371FC-happification on ALL gh release view/create/upload/download calls (evidence uploader + T0); (2) capture-v2 snapshot-diff over staging system/vendor/product/system_ext/odm+root with dirs/modes/links, host intermediates incl PluginAnnotationProcessorLib.jar/turbine.jar/java_plugin jars enumerated, soong+product intermediates incl generated headers/sources; (3) m module-info added to slice, correct path out/target/product/spinel/module-info.json; (4) partition file_list targets/query + canonical echo entries, assembly-capture.json argv arrays (build_image+image_info) all 5 partitions + named check argv/absent; (5) coverage manifest + host-jar/symlink checklist, ninja .ninja_log/.ninja_deps in shard, certificate binds manifest/ledger/coverage/assembly/module-info/staging-diff, exact-set restore verify incl modes. Probe baseline PP1366, slice, disk gate15, budgets (actions<=30000 capture<=2GiB entries<=200000 shard<=1.5GiB) fail-closed, age-encrypted shard, no new deletion. Residuals named in-workflow: root expected file_list UNKNOWN (no graph list), java_plugin jar count may be 0 for this slice (enumerated, referenced-jar coverage gated), check argv absent named not silent, file_list echo entries exclude extra_install_zips contents (argv captured per partition; canonical completeness gated at assembly if extra zips present), CHECKPOINT_AGE_KEY reuse unchanged pending key-separation decision.
 # v100 T0 PREPARED 2026-12-30, NOT DISPATCHED pending Grok-after-run148 verdict cross Enzo/Juno. Run148 cancelled by Marko choice 14:45 JST (completed/cancelled 05:45:51Z): probe exit0 2197s Soong100 284/284 Kati/Make 100% PP1366 opened758 undefined0 heap live max 18429678952B, compile 26589/163850 actions in step20 11041s, disk 22766756KB->14652060KB avail. T0 = v99 probe/evidence/survival unchanged, only clang-r574158 deletion, NO new deletion; PARTS systemimage replaced by bounded slice toybox+PluginAnnotationProcessorLib, binding manifest (plan/head/workflow/PP raw+sorted hashes), exactly-once PP1366 dup0 gate, hollow+bootclasspath gates, staging diff, tar|zstd|age shard upload/download/decrypt/restore hash-verify same job, assembly command capture only. Drive preferred for chunk shards (200GB, Marko 2026-12-30); T0 transport GitHub release encrypted because no Drive credential in runner; encrypt-before-upload + hash-verify either way, parent may mirror encrypted shard to Drive after scoring. No chunk dispatch until T0/T1 pass.
@@ -1372,10 +1373,11 @@ jobs:
           path: /tmp/logs/
           if-no-files-found: warn
           retention-days: 3
-      - name: PROD chunk1 trial-by-fire serial draft-release
+      - name: PROD chunk2 restore-chunk1 trial-by-fire serial draft-release
         timeout-minutes: 300
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
         env:
+          CHECKPOINT_AGE_KEY: ${{ secrets.CHECKPOINT_AGE_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set +e; set -o pipefail
@@ -1383,22 +1385,476 @@ jobs:
           grep -q 'undefined_errors 0' /tmp/logs/ab-metrics.txt || { echo "PROD GATE undefined"; exit 1; }
           export BUILD_USERNAME=root BUILD_HOSTNAME=htch-runtime OUT_DIR=out
           mkdir -p /tmp/prod /tmp/logs; MAN=/tmp/logs/prod-manifest.txt; : > $MAN; JAVA_HOME=""; for d in prebuilts/jdk/jdk21/linux-x86 prebuilts/jdk/jdk17/linux-x86; do [ -x $d/bin/java ] && JAVA_HOME=$d && break; done; [ -n "$JAVA_HOME" ] || { echo "PROD FAIL java preflight no jdk21/17" | tee -a $MAN; exit 1; }; export JAVA_HOME; export PATH=$JAVA_HOME/bin:$PATH; echo "java_home $JAVA_HOME" | tee -a $MAN; command -v java | tee -a $MAN || { echo "PROD FAIL java preflight not on PATH" | tee -a $MAN; exit 1; }; java -version > /tmp/prod/java-version.txt 2>&1 || { echo "PROD FAIL java preflight -version" | tee -a $MAN; cat /tmp/prod/java-version.txt | tee -a $MAN; exit 1; }; head -3 /tmp/prod/java-version.txt | tee -a $MAN; grep -Eq 'version "(17|21)[."]' /tmp/prod/java-version.txt || { echo "PROD FAIL java preflight version not 17/21" | tee -a $MAN; exit 1; }; java --add-opens=java.base/java.util=ALL-UNNAMED -version > /tmp/prod/java-add-opens.txt 2>&1 || { echo "PROD FAIL java preflight add-opens" | tee -a $MAN; cat /tmp/prod/java-add-opens.txt | tee -a $MAN; exit 1; }; head -1 /tmp/prod/java-add-opens.txt | tee -a $MAN; echo "java_preflight PASS" | tee -a $MAN
-          echo "prod_chunk 1 serial trial_by_fire run ${GITHUB_RUN_ID} head ${GITHUB_SHA} attempt ${GITHUB_RUN_ATTEMPT}" | tee -a $MAN
+          echo "prod_chunk 2 slice1 serial trial_by_fire run ${GITHUB_RUN_ID} head ${GITHUB_SHA} attempt ${GITHUB_RUN_ATTEMPT}" | tee -a $MAN
           FREE=$(df -BG --output=avail / | tail -1 | tr -dc '0-9'); echo "disk_preflight_free_gb $FREE assembly_need_gb 65" | tee -a $MAN
           [ "$FREE" -ge 15 ] || { echo "PROD FAIL disk preflight <15GB fail-early" | tee -a $MAN; exit 1; }
           echo "combined_ninja_sha256 $(sha256sum out/combined-lineage_spinel.ninja | cut -d' ' -f1)" | tee -a $MAN
           python3 -c "pp=open('/tmp/logs/ab-PRODUCT_PACKAGES.txt').read().split(); print(f'pp {len(pp)} unique {len(set(pp))} exactly_once {len(pp)==1366 and len(set(pp))==1366}')" | tee -a $MAN
+          grep -q 'pp 1366 unique 1366 exactly_once True' $MAN || { echo "PROD FAIL pp exactly_once" | tee -a $MAN; exit 1; }
+          echo "combined_ninja_chunk1_sha256 91b0100535a11d67a96a0ef2a2a04ccaa06b2b5a27b35aa7a51b9486fecd64aa" | tee -a $MAN
+          # --- restore chunk1 draft shard (run200) ---
+          mkdir -p /tmp/prod/chunk1dl /tmp/prod/chunk1-restore
+          gh release download --repo mako0926/TB371FC-happification split-prod-chunk1-53048311363 --pattern chunk1.age --dir /tmp/prod/chunk1dl --clobber || { echo "PROD FAIL chunk1 download" | tee -a $MAN; exit 1; }
+          SZ1=$(stat -c%s /tmp/prod/chunk1dl/chunk1.age); SHA1=$(sha256sum /tmp/prod/chunk1dl/chunk1.age | cut -d' ' -f1)
+          echo "chunk1_shard_bytes $SZ1 chunk1_shard_sha256 $SHA1" | tee -a $MAN
+          [ "$SZ1" = "720227312" ] && [ "$SHA1" = "c032f1ae1b518bd29a1bf36165819e204f383f2e5e50de0203c20bce7230d49c" ] || { echo "PROD FAIL chunk1 shard pin" | tee -a $MAN; exit 1; }
+          printf '%s' "$CHECKPOINT_AGE_KEY" > /tmp/prod/age.key; chmod 600 /tmp/prod/age.key
+          age -d -i /tmp/prod/age.key /tmp/prod/chunk1dl/chunk1.age | zstd -d -q | tar --preserve-permissions -xf - -C /tmp/prod/chunk1-restore
+          EC=$?; rm -f /tmp/prod/age.key; unset CHECKPOINT_AGE_KEY
+          [ $EC -eq 0 ] || { echo "PROD FAIL chunk1 decrypt/extract $EC" | tee -a $MAN; exit 1; }
+          ls /tmp/prod/chunk1-restore/ | tee -a $MAN; ls /tmp/prod/chunk1-restore/tmp/prod/ 2>/dev/null | tee -a $MAN
+          python3 - <<'PYEOF' | tee -a $MAN
+          import hashlib,os,json,sys
+          led=json.load(open('/tmp/prod/chunk1-restore/tmp/prod/PROD-LEDGER.json'))
+          print(f"chunk1_ledger_entries {len(led)}")
+          bad=0; miss=0
+          for path,e in led.items():
+              rp='/tmp/prod/chunk1-restore/'+path
+              if e.get('type')=='link':
+                  if not os.path.islink(rp): miss+=1
+                  elif os.readlink(rp)!=e.get('target'): bad+=1
+              elif not os.path.isfile(rp): miss+=1
+              elif hashlib.sha256(open(rp,'rb').read()).hexdigest()!=e.get('sha256'): bad+=1
+          print(f"chunk1_restore_verify missing {miss} hash_mismatch {bad}")
+          sys.exit(0 if len(led)==7237 and miss==0 and bad==0 else 1)
+          PYEOF
+          [ $? -eq 0 ] || { echo "PROD FAIL chunk1 ledger verify" | tee -a $MAN; exit 1; }
+          cp -a /tmp/prod/chunk1-restore/out/. out/ || { echo "PROD FAIL chunk1 copy into out" | tee -a $MAN; exit 1; }
+          echo "chunk1_restored_into_out PASS mtimes_preserved_through_extract_and_cp_a" | tee -a $MAN
+          stat -c 'chunk1_mtime_sample %y %n' out/target/product/spinel/system/bin/toybox | tee -a $MAN
+          # ninja freshness: restored mtimes predate fresh sync/probe inputs; refresh ledger files to now (T1d precedent), content hash-verified above
+          python3 - <<'PYEOF' | tee -a $MAN
+          import json,os,time
+          led=json.load(open('/tmp/prod/chunk1-restore/tmp/prod/PROD-LEDGER.json'))
+          now=time.time(); n=0
+          for path in led:
+              try: os.utime(path,(now,now),follow_symlinks=False); n+=1
+              except Exception: pass
+          print(f"chunk1_mtime_refreshed_for_ninja {n}")
+          PYEOF
+          FREE=$(df -BG --output=avail / | tail -1 | tr -dc '0-9'); echo "disk_after_restore_free_gb $FREE" | tee -a $MAN
+          [ "$FREE" -ge 12 ] || { echo "PROD FAIL disk after restore <12GB" | tee -a $MAN; exit 1; }
           find out -type f -o -type l | sort > /tmp/prod/before.txt; wc -l /tmp/prod/before.txt | tee -a $MAN
           NINJA_BIN=prebuilts/build-tools/linux-x86/bin/ninja; [ -x $NINJA_BIN ] || NINJA_BIN=$(command -v ninja)
           timeout 900 $NINJA_BIN -f out/combined-lineage_spinel.ninja -t targets all 2>/dev/null | cut -d: -f1 | sort -u > /tmp/prod/targets.txt
-          grep -E 'system/bin/toybox$|PluginAnnotationProcessorLib\.jar$|module-info\.json$|system/lib64/liblog\.so$|system/lib64/libc\.so$|system/lib64/libm\.so$|system/lib64/libdl\.so$' /tmp/prod/targets.txt > /tmp/prod/chunk1-targets.txt
-          cat /tmp/prod/chunk1-targets.txt | tee -a $MAN
-          # lsdump duplicate-root guard: remove stale lsdump outputs so header-abi-linker regenerates clean
-          find out -name '*.lsdump' -delete 2>/dev/null; echo "lsdump_stale_removed PASS" | tee -a $MAN
+          cat > /tmp/prod/chunk2-slice.txt <<'SLICE_EOF'
+          out/target/product/spinel/apex/com.android.adbd/bin/adbd
+          out/target/product/spinel/apex/com.android.adbd/etc/aconfig_flags.pb
+          out/target/product/spinel/apex/com.android.adbd/etc/flag.info
+          out/target/product/spinel/apex/com.android.adbd/etc/flag.map
+          out/target/product/spinel/apex/com.android.adbd/etc/flag.val
+          out/target/product/spinel/apex/com.android.adbd/etc/init.rc
+          out/target/product/spinel/apex/com.android.adbd/etc/package.map
+          out/target/product/spinel/apex/com.android.adbd/lib/libadb_pairing_auth.so
+          out/target/product/spinel/apex/com.android.adbd/lib/libadb_pairing_connection.so
+          out/target/product/spinel/apex/com.android.adbd/lib/libadb_pairing_server.so
+          out/target/product/spinel/apex/com.android.adbd/lib/libadbconnection_client.so
+          out/target/product/spinel/apex/com.android.adbd/lib/libbase.so
+          out/target/product/spinel/apex/com.android.adbd/lib/libc++.so
+          out/target/product/spinel/apex/com.android.adbd/lib/libcrypto.so
+          out/target/product/spinel/apex/com.android.adbd/lib/libcrypto_utils.so
+          out/target/product/spinel/apex/com.android.adbd/lib/libcutils.so
+          out/target/product/spinel/apex/com.android.adbd/lib/libprocessgroup.so
+          out/target/product/spinel/apex/com.android.adbd/lib64/adbd_flags_c_lib.so
+          out/target/product/spinel/apex/com.android.adbd/lib64/libaconfig_storage_read_api_cc.so
+          out/target/product/spinel/apex/com.android.adbd/lib64/libadb_pairing_auth.so
+          out/target/product/spinel/apex/com.android.adbd/lib64/libadb_pairing_connection.so
+          out/target/product/spinel/apex/com.android.adbd/lib64/libadb_pairing_server.so
+          out/target/product/spinel/apex/com.android.adbd/lib64/libadbconnection_client.so
+          out/target/product/spinel/apex/com.android.adbd/lib64/libbase.so
+          out/target/product/spinel/apex/com.android.adbd/lib64/libc++.so
+          out/target/product/spinel/apex/com.android.adbd/lib64/libcrypto.so
+          out/target/product/spinel/apex/com.android.adbd/lib64/libcrypto_utils.so
+          out/target/product/spinel/apex/com.android.adbd/lib64/libcutils.so
+          out/target/product/spinel/apex/com.android.adbd/lib64/libprocessgroup.so
+          out/target/product/spinel/apex/com.android.adservices/app/SdkSandbox@BP4A.251205.006/SdkSandbox.apk
+          out/target/product/spinel/apex/com.android.adservices/etc/aconfig_flags.pb
+          out/target/product/spinel/apex/com.android.adservices/etc/classpaths/bootclasspath.pb
+          out/target/product/spinel/apex/com.android.adservices/etc/classpaths/systemserverclasspath.pb
+          out/target/product/spinel/apex/com.android.adservices/etc/flag.info
+          out/target/product/spinel/apex/com.android.adservices/etc/flag.map
+          out/target/product/spinel/apex/com.android.adservices/etc/flag.val
+          out/target/product/spinel/apex/com.android.adservices/etc/package.map
+          out/target/product/spinel/apex/com.android.adservices/etc/permissions/com.android.adservices.api.xml
+          out/target/product/spinel/apex/com.android.adservices/etc/sdkinfo.pb
+          out/target/product/spinel/apex/com.android.adservices/javalib/framework-adservices.jar
+          out/target/product/spinel/apex/com.android.adservices/javalib/framework-sdksandbox.jar
+          out/target/product/spinel/apex/com.android.adservices/javalib/service-adservices.jar
+          out/target/product/spinel/apex/com.android.adservices/javalib/service-sdksandbox.jar
+          out/target/product/spinel/apex/com.android.adservices/lib64/libhpke_jni.so
+          out/target/product/spinel/apex/com.android.adservices/lib64/libtflite_support_classifiers_native.so
+          out/target/product/spinel/apex/com.android.adservices/priv-app/AdServicesApk@BP4A.251205.006/AdServicesApk.apk
+          out/target/product/spinel/apex/com.android.appsearch/etc/aconfig_flags.pb
+          out/target/product/spinel/apex/com.android.appsearch/etc/classpaths/bootclasspath.pb
+          out/target/product/spinel/apex/com.android.appsearch/etc/classpaths/systemserverclasspath.pb
+          out/target/product/spinel/apex/com.android.appsearch/etc/flag.info
+          out/target/product/spinel/apex/com.android.appsearch/etc/flag.map
+          out/target/product/spinel/apex/com.android.appsearch/etc/flag.val
+          out/target/product/spinel/apex/com.android.appsearch/etc/package.map
+          out/target/product/spinel/apex/com.android.appsearch/etc/sdkinfo.pb
+          out/target/product/spinel/apex/com.android.appsearch/javalib/framework-appsearch.jar
+          out/target/product/spinel/apex/com.android.appsearch/javalib/service-appsearch.jar
+          out/target/product/spinel/apex/com.android.appsearch/lib64/libappsearchservice.so
+          out/target/product/spinel/apex/com.android.appsearch/lib64/libicing_anywhere.so
+          out/target/product/spinel/apex/com.android.appsearch/priv-app/com.android.appsearch.apk@BP4A.251205.006/com.android.appsearch.apk.apk
+          out/target/product/spinel/apex/com.android.art/bin/art_boot
+          out/target/product/spinel/apex/com.android.art/bin/art_exec
+          out/target/product/spinel/apex/com.android.art/bin/artd
+          out/target/product/spinel/apex/com.android.art/bin/dalvikvm32
+          out/target/product/spinel/apex/com.android.art/bin/dalvikvm64
+          out/target/product/spinel/apex/com.android.art/bin/dex2oat32
+          out/target/product/spinel/apex/com.android.art/bin/dex2oat64
+          out/target/product/spinel/apex/com.android.art/bin/dexdump
+          out/target/product/spinel/apex/com.android.art/bin/dexlist
+          out/target/product/spinel/apex/com.android.art/bin/dexopt_chroot_setup
+          out/target/product/spinel/apex/com.android.art/bin/dexoptanalyzer
+          out/target/product/spinel/apex/com.android.art/bin/oatdump
+          out/target/product/spinel/apex/com.android.art/bin/odrefresh
+          out/target/product/spinel/apex/com.android.art/bin/profman
+          out/target/product/spinel/apex/com.android.art/etc/aconfig_flags.pb
+          out/target/product/spinel/apex/com.android.art/etc/boot-image.prof
+          out/target/product/spinel/apex/com.android.art/etc/classpaths/bootclasspath.pb
+          out/target/product/spinel/apex/com.android.art/etc/classpaths/systemserverclasspath.pb
+          out/target/product/spinel/apex/com.android.art/etc/compatconfig/libcore-platform-compat-config.xml
+          out/target/product/spinel/apex/com.android.art/etc/dirty-image-objects
+          out/target/product/spinel/apex/com.android.art/etc/flag.info
+          out/target/product/spinel/apex/com.android.art/etc/flag.map
+          out/target/product/spinel/apex/com.android.art/etc/flag.val
+          out/target/product/spinel/apex/com.android.art/etc/init.rc
+          out/target/product/spinel/apex/com.android.art/etc/linker.config.pb
+          out/target/product/spinel/apex/com.android.art/etc/package.map
+          out/target/product/spinel/apex/com.android.art/etc/sdkinfo.pb
+          out/target/product/spinel/apex/com.android.art/javalib/apache-xml.jar
+          out/target/product/spinel/apex/com.android.art/javalib/bouncycastle.jar
+          out/target/product/spinel/apex/com.android.art/javalib/core-libart.jar
+          out/target/product/spinel/apex/com.android.art/javalib/core-oj.jar
+          out/target/product/spinel/apex/com.android.art/javalib/okhttp.jar
+          out/target/product/spinel/apex/com.android.art/javalib/service-art.jar
+          out/target/product/spinel/apex/com.android.art/javalib/service-art.jar.prof
+          out/target/product/spinel/apex/com.android.art/lib/libadbconnection.so
+          out/target/product/spinel/apex/com.android.art/lib/libandroidio.so
+          out/target/product/spinel/apex/com.android.art/lib/libart-disassembler.so
+          out/target/product/spinel/apex/com.android.art/lib/libart.so
+          out/target/product/spinel/apex/com.android.art/lib/libartbase.so
+          out/target/product/spinel/apex/com.android.art/lib/libartpalette.so
+          out/target/product/spinel/apex/com.android.art/lib/libbase.so
+          out/target/product/spinel/apex/com.android.art/lib/libc++.so
+          out/target/product/spinel/apex/com.android.art/lib/libdexfile.so
+          out/target/product/spinel/apex/com.android.art/lib/libdt_fd_forward.so
+          out/target/product/spinel/apex/com.android.art/lib/libdt_socket.so
+          out/target/product/spinel/apex/com.android.art/lib/libexpat.so
+          out/target/product/spinel/apex/com.android.art/lib/libjavacore.so
+          out/target/product/spinel/apex/com.android.art/lib/libjdwp.so
+          out/target/product/spinel/apex/com.android.art/lib/liblz4.so
+          out/target/product/spinel/apex/com.android.art/lib/liblzma.so
+          out/target/product/spinel/apex/com.android.art/lib/libnativebridge.so
+          out/target/product/spinel/apex/com.android.art/lib/libnativehelper.so
+          out/target/product/spinel/apex/com.android.art/lib/libnativeloader.so
+          out/target/product/spinel/apex/com.android.art/lib/libnpt.so
+          out/target/product/spinel/apex/com.android.art/lib/libopenjdk.so
+          out/target/product/spinel/apex/com.android.art/lib/libopenjdkjvm.so
+          out/target/product/spinel/apex/com.android.art/lib/libopenjdkjvmti.so
+          out/target/product/spinel/apex/com.android.art/lib/libperfetto_hprof.so
+          out/target/product/spinel/apex/com.android.art/lib/libprofile.so
+          out/target/product/spinel/apex/com.android.art/lib/libsigchain.so
+          out/target/product/spinel/apex/com.android.art/lib/libunwindstack.so
+          out/target/product/spinel/apex/com.android.art/lib64/libadbconnection.so
+          out/target/product/spinel/apex/com.android.art/lib64/libandroidio.so
+          out/target/product/spinel/apex/com.android.art/lib64/libart-disassembler.so
+          out/target/product/spinel/apex/com.android.art/lib64/libart.so
+          out/target/product/spinel/apex/com.android.art/lib64/libartbase.so
+          out/target/product/spinel/apex/com.android.art/lib64/libartpalette.so
+          out/target/product/spinel/apex/com.android.art/lib64/libartservice.so
+          out/target/product/spinel/apex/com.android.art/lib64/libarttools.so
+          out/target/product/spinel/apex/com.android.art/lib64/libbase.so
+          out/target/product/spinel/apex/com.android.art/lib64/libc++.so
+          out/target/product/spinel/apex/com.android.art/lib64/libdexfile.so
+          out/target/product/spinel/apex/com.android.art/lib64/libdt_fd_forward.so
+          out/target/product/spinel/apex/com.android.art/lib64/libdt_socket.so
+          out/target/product/spinel/apex/com.android.art/lib64/libexpat.so
+          out/target/product/spinel/apex/com.android.art/lib64/libjavacore.so
+          out/target/product/spinel/apex/com.android.art/lib64/libjdwp.so
+          out/target/product/spinel/apex/com.android.art/lib64/liblz4.so
+          out/target/product/spinel/apex/com.android.art/lib64/liblzma.so
+          out/target/product/spinel/apex/com.android.art/lib64/libnativebridge.so
+          out/target/product/spinel/apex/com.android.art/lib64/libnativehelper.so
+          out/target/product/spinel/apex/com.android.art/lib64/libnativeloader.so
+          out/target/product/spinel/apex/com.android.art/lib64/libnpt.so
+          out/target/product/spinel/apex/com.android.art/lib64/libopenjdk.so
+          out/target/product/spinel/apex/com.android.art/lib64/libopenjdkjvm.so
+          out/target/product/spinel/apex/com.android.art/lib64/libopenjdkjvmti.so
+          out/target/product/spinel/apex/com.android.art/lib64/libperfetto_hprof.so
+          out/target/product/spinel/apex/com.android.art/lib64/libprofile.so
+          out/target/product/spinel/apex/com.android.art/lib64/libsigchain.so
+          out/target/product/spinel/apex/com.android.art/lib64/libunwindstack.so
+          out/target/product/spinel/apex/com.android.bt/app/Bluetooth@BP4A.251205.006/Bluetooth.apk
+          out/target/product/spinel/apex/com.android.bt/etc/aconfig_flags.pb
+          out/target/product/spinel/apex/com.android.bt/etc/bluetooth/bt_did.conf
+          out/target/product/spinel/apex/com.android.bt/etc/bluetooth/bt_stack.conf
+          out/target/product/spinel/apex/com.android.bt/etc/bluetooth/interop_database.conf
+          out/target/product/spinel/apex/com.android.bt/etc/bluetooth/le_audio/audio_set_configurations.bfbs
+          out/target/product/spinel/apex/com.android.bt/etc/bluetooth/le_audio/audio_set_configurations.json
+          out/target/product/spinel/apex/com.android.bt/etc/bluetooth/le_audio/audio_set_scenarios.bfbs
+          out/target/product/spinel/apex/com.android.bt/etc/bluetooth/le_audio/audio_set_scenarios.json
+          out/target/product/spinel/apex/com.android.bt/etc/bluetooth/le_audio/audio_set_scenarios_test.json
+          out/target/product/spinel/apex/com.android.bt/etc/classpaths/bootclasspath.pb
+          out/target/product/spinel/apex/com.android.bt/etc/classpaths/systemserverclasspath.pb
+          out/target/product/spinel/apex/com.android.bt/etc/compatconfig/bluetooth-compat-config.xml
+          out/target/product/spinel/apex/com.android.bt/etc/compatconfig/bluetoothapk-platform-compat-config.xml
+          out/target/product/spinel/apex/com.android.bt/etc/compatconfig/framework-bluetooth-compat-config.xml
+          out/target/product/spinel/apex/com.android.bt/etc/flag.info
+          out/target/product/spinel/apex/com.android.bt/etc/flag.map
+          out/target/product/spinel/apex/com.android.bt/etc/flag.val
+          out/target/product/spinel/apex/com.android.bt/etc/package.map
+          out/target/product/spinel/apex/com.android.bt/etc/permissions/com.android.bluetooth.xml
+          out/target/product/spinel/apex/com.android.bt/javalib/framework-bluetooth.jar
+          out/target/product/spinel/apex/com.android.bt/javalib/service-bluetooth.jar
+          out/target/product/spinel/apex/com.android.bt/lib64/libbluetooth_jni.so
+          out/target/product/spinel/apex/com.android.bt/lib64/libcrypto.so
+          out/target/product/spinel/apex/com.android.configinfrastructure/app/DeviceConfigServiceResources@BP4A.251205.006/DeviceConfigServiceResources.apk
+          out/target/product/spinel/apex/com.android.configinfrastructure/bin/aconfigd-mainline
+          out/target/product/spinel/apex/com.android.configinfrastructure/bin/aflags_updatable
+          out/target/product/spinel/apex/com.android.configinfrastructure/etc/aconfig_flags.pb
+          out/target/product/spinel/apex/com.android.configinfrastructure/etc/classpaths/bootclasspath.pb
+          out/target/product/spinel/apex/com.android.configinfrastructure/etc/classpaths/systemserverclasspath.pb
+          out/target/product/spinel/apex/com.android.configinfrastructure/etc/com.android.configinfrastrcture.init.rc
+          out/target/product/spinel/apex/com.android.configinfrastructure/etc/flag.info
+          out/target/product/spinel/apex/com.android.configinfrastructure/etc/flag.map
+          out/target/product/spinel/apex/com.android.configinfrastructure/etc/flag.val
+          out/target/product/spinel/apex/com.android.configinfrastructure/etc/package.map
+          out/target/product/spinel/apex/com.android.configinfrastructure/etc/sdkinfo.pb
+          out/target/product/spinel/apex/com.android.configinfrastructure/javalib/framework-configinfrastructure.jar
+          out/target/product/spinel/apex/com.android.configinfrastructure/javalib/service-configinfrastructure.jar
+          out/target/product/spinel/apex/com.android.configinfrastructure/lib64/libbase.so
+          out/target/product/spinel/apex/com.android.configinfrastructure/lib64/libc++.so
+          out/target/product/spinel/apex/com.android.configinfrastructure/lib64/libcrypto.so
+          out/target/product/spinel/apex/com.android.configinfrastructure/lib64/libcutils.so
+          out/target/product/spinel/apex/com.android.configinfrastructure/lib64/libssl.so
+          out/target/product/spinel/apex/com.android.conscrypt/bin/boringssl_self_test32
+          out/target/product/spinel/apex/com.android.conscrypt/bin/boringssl_self_test64
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/01419da9.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/04f60c28.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/073bfcc5.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/0d69c7e1.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/10531352.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/128f4b91.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/1b0f7e5c.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/1df5a75f.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/1e1eab7c.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/1e44ef15.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/1e8e7201.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/1f58a078.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/252252d2.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/2add47b6.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/2c63f966.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/2cc2056d.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/2d21b73c.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/2d9dafe4.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/302904dd.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/304d27c3.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/31188b5e.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/33ee480d.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/3428dc64.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/35105088.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/3afde786.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/3c899c73.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/3c9a4d3b.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/41a3f684.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/47b283f6.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/48a195d8.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/4be590e0.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/4c3982f2.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/52b525c7.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/583ac115.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/583d0756.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/5acf816d.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/5d139d02.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/5f47b495.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/5f9a69fa.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/5fdd185d.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/6187b673.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/64316a39.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/6b03dec0.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/6b483515.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/6c85d883.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/7892ad52.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/7a7c655d.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/7e067d03.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/82223c44.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/83e9984f.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/85cde254.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/8761519c.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/8794b4e3.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/88950faa.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/89c02a45.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/8d6437c3.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/8d81b251.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/8f6cd7bb.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/9282e51c.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/93851c9e.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/9479c8c3.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/9576d26b.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/9591a472.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/95aff9e3.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/985c1f52.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/98aaf404.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/99e1b953.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/a2c66da8.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/a716d4ed.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/a81e292b.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/a9d40e02.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/ab59055e.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/b0ed035a.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/b30d5fda.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/b7b40cb7.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/b7db1890.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/b872f2b4.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/b92fd57f.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/b936d1c6.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/bc3f2570.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/bd43e1dd.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/c44cc0c0.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/c491639e.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/c7f1359b.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/c90bc37d.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/cb1c3204.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/cbb3f32b.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/d06393bb.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/d16a5865.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/d18e9066.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/d39b0a2c.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/d41b5e2a.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/d4c339cb.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/d59297b8.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/d7746a63.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/d96b65e2.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/da7377f6.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/dc99f41e.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/dfc0fe80.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/e071171e.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/e13665f9.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/e442e424.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/e7c037b4.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/e8651083.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/ed39abd0.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/ee37c333.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/ee532fd5.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/f013ecaf.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/f058632f.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/f8fc53da.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/fb5fa911.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/fd08c599.0
+          out/target/product/spinel/apex/com.android.conscrypt/cacerts/ffa7f1eb.0
+          out/target/product/spinel/apex/com.android.conscrypt/etc/aconfig_flags.pb
+          out/target/product/spinel/apex/com.android.conscrypt/etc/classpaths/bootclasspath.pb
+          out/target/product/spinel/apex/com.android.conscrypt/etc/flag.info
+          out/target/product/spinel/apex/com.android.conscrypt/etc/flag.map
+          out/target/product/spinel/apex/com.android.conscrypt/etc/flag.val
+          out/target/product/spinel/apex/com.android.conscrypt/etc/ld.config.txt
+          out/target/product/spinel/apex/com.android.conscrypt/etc/package.map
+          out/target/product/spinel/apex/com.android.conscrypt/etc/sdkinfo.pb
+          out/target/product/spinel/apex/com.android.conscrypt/javalib/conscrypt.jar
+          out/target/product/spinel/apex/com.android.conscrypt/lib/libc++.so
+          out/target/product/spinel/apex/com.android.conscrypt/lib/libcrypto.so
+          out/target/product/spinel/apex/com.android.conscrypt/lib/libjavacrypto.so
+          out/target/product/spinel/apex/com.android.conscrypt/lib/libssl.so
+          out/target/product/spinel/apex/com.android.conscrypt/lib64/libc++.so
+          out/target/product/spinel/apex/com.android.conscrypt/lib64/libcrypto.so
+          out/target/product/spinel/apex/com.android.conscrypt/lib64/libjavacrypto.so
+          out/target/product/spinel/apex/com.android.conscrypt/lib64/libssl.so
+          out/target/product/spinel/apex/com.android.crashrecovery/etc/aconfig_flags.pb
+          out/target/product/spinel/apex/com.android.crashrecovery/etc/classpaths/bootclasspath.pb
+          out/target/product/spinel/apex/com.android.crashrecovery/etc/classpaths/systemserverclasspath.pb
+          out/target/product/spinel/apex/com.android.crashrecovery/etc/flag.info
+          out/target/product/spinel/apex/com.android.crashrecovery/etc/flag.map
+          out/target/product/spinel/apex/com.android.crashrecovery/etc/flag.val
+          out/target/product/spinel/apex/com.android.crashrecovery/etc/package.map
+          out/target/product/spinel/apex/com.android.crashrecovery/etc/sdkinfo.pb
+          out/target/product/spinel/apex/com.android.crashrecovery/javalib/framework-crashrecovery.jar
+          out/target/product/spinel/apex/com.android.crashrecovery/javalib/service-crashrecovery.jar
+          out/target/product/spinel/apex/com.android.devicelock/etc/aconfig_flags.pb
+          out/target/product/spinel/apex/com.android.devicelock/etc/classpaths/bootclasspath.pb
+          out/target/product/spinel/apex/com.android.devicelock/etc/classpaths/systemserverclasspath.pb
+          out/target/product/spinel/apex/com.android.devicelock/etc/flag.info
+          out/target/product/spinel/apex/com.android.devicelock/etc/flag.map
+          out/target/product/spinel/apex/com.android.devicelock/etc/flag.val
+          out/target/product/spinel/apex/com.android.devicelock/etc/package.map
+          out/target/product/spinel/apex/com.android.devicelock/etc/permissions/com.android.devicelockcontroller.xml
+          out/target/product/spinel/apex/com.android.devicelock/etc/sdkinfo.pb
+          out/target/product/spinel/apex/com.android.devicelock/javalib/framework-devicelock.jar
+          out/target/product/spinel/apex/com.android.devicelock/javalib/service-devicelock.jar
+          out/target/product/spinel/apex/com.android.devicelock/priv-app/DeviceLockController@BP4A.251205.006/DeviceLockController.apk
+          out/target/product/spinel/apex/com.android.extservices/etc/permissions/android.ext_sminus.services.xml
+          out/target/product/spinel/apex/com.android.extservices/etc/sdkinfo.pb
+          out/target/product/spinel/apex/com.android.extservices/javalib/android.ext.adservices.jar
+          out/target/product/spinel/apex/com.android.extservices/lib64/libtflite_support_classifiers_native.so
+          out/target/product/spinel/apex/com.android.extservices/priv-app/ExtServices-sminus@BP4A.251205.006/ExtServices-sminus.apk
+          out/target/product/spinel/apex/com.android.hardware.cas/bin/hw/android.hardware.cas-service.example
+          out/target/product/spinel/apex/com.android.hardware.cas/etc/cas-default.rc
+          out/target/product/spinel/apex/com.android.hardware.cas/etc/vintf/android.hardware.cas-service.xml
+          out/target/product/spinel/apex/com.android.healthfitness/app/HealthConnectBackupRestore@BP4A.251205.006/HealthConnectBackupRestore.apk
+          out/target/product/spinel/apex/com.android.healthfitness/etc/aconfig_flags.pb
+          out/target/product/spinel/apex/com.android.healthfitness/etc/classpaths/bootclasspath.pb
+          out/target/product/spinel/apex/com.android.healthfitness/etc/classpaths/systemserverclasspath.pb
+          out/target/product/spinel/apex/com.android.healthfitness/etc/flag.info
+          out/target/product/spinel/apex/com.android.healthfitness/etc/flag.map
+          out/target/product/spinel/apex/com.android.healthfitness/etc/flag.val
+          out/target/product/spinel/apex/com.android.healthfitness/etc/package.map
+          out/target/product/spinel/apex/com.android.healthfitness/etc/permissions/com.android.healthconnect.controller.xml
+          out/target/product/spinel/apex/com.android.healthfitness/etc/sdkinfo.pb
+          out/target/product/spinel/apex/com.android.healthfitness/javalib/framework-healthfitness.jar
+          out/target/product/spinel/apex/com.android.healthfitness/javalib/service-healthfitness.jar
+          out/target/product/spinel/apex/com.android.healthfitness/priv-app/HealthConnectController@BP4A.251205.006/HealthConnectController.apk
+          out/target/product/spinel/apex/com.android.i18n/etc/aconfig_flags.pb
+          out/target/product/spinel/apex/com.android.i18n/etc/flag.info
+          out/target/product/spinel/apex/com.android.i18n/etc/flag.map
+          out/target/product/spinel/apex/com.android.i18n/etc/flag.val
+          out/target/product/spinel/apex/com.android.i18n/etc/icu/icudt76l.dat
+          out/target/product/spinel/apex/com.android.i18n/etc/package.map
+          out/target/product/spinel/apex/com.android.i18n/javalib/core-icu4j.jar
+          out/target/product/spinel/apex/com.android.i18n/lib/libandroidicu.so
+          out/target/product/spinel/apex/com.android.i18n/lib/libicu.so
+          out/target/product/spinel/apex/com.android.i18n/lib/libicu_jni.so
+          out/target/product/spinel/apex/com.android.i18n/lib/libicui18n.so
+          out/target/product/spinel/apex/com.android.i18n/lib/libicuuc.so
+          out/target/product/spinel/apex/com.android.i18n/lib64/libandroidicu.so
+          out/target/product/spinel/apex/com.android.i18n/lib64/libicu.so
+          out/target/product/spinel/apex/com.android.i18n/lib64/libicu_jni.so
+          out/target/product/spinel/apex/com.android.i18n/lib64/libicui18n.so
+          out/target/product/spinel/apex/com.android.i18n/lib64/libicuuc.so
+          out/target/product/spinel/apex/com.android.ipsec/etc/aconfig_flags.pb
+          out/target/product/spinel/apex/com.android.ipsec/etc/classpaths/bootclasspath.pb
+          out/target/product/spinel/apex/com.android.ipsec/etc/flag.info
+          out/target/product/spinel/apex/com.android.ipsec/etc/flag.map
+          out/target/product/spinel/apex/com.android.ipsec/etc/flag.val
+          out/target/product/spinel/apex/com.android.ipsec/etc/package.map
+          out/target/product/spinel/apex/com.android.ipsec/etc/permissions/android.net.ipsec.ike.xml
+          out/target/product/spinel/apex/com.android.ipsec/etc/sdkinfo.pb
+          out/target/product/spinel/apex/com.android.ipsec/javalib/android.net.ipsec.ike.jar
+          out/target/product/spinel/apex/com.android.media.swcodec/bin/mediaswcodec
+          out/target/product/spinel/apex/com.android.media.swcodec/etc/aconfig_flags.pb
+          out/target/product/spinel/apex/com.android.media.swcodec/etc/flag.info
+          out/target/product/spinel/apex/com.android.media.swcodec/etc/flag.map
+          out/target/product/spinel/apex/com.android.media.swcodec/etc/flag.val
+          out/target/product/spinel/apex/com.android.media.swcodec/etc/ld.config.txt
+          out/target/product/spinel/apex/com.android.media.swcodec/etc/media_codecs.xml
+          SLICE_EOF
+          sed -i 's/^ *//' /tmp/prod/chunk2-slice.txt
+          sort -u /tmp/prod/chunk2-slice.txt > /tmp/prod/chunk2-slice-sorted.txt
+          comm -12 /tmp/prod/chunk2-slice-sorted.txt /tmp/prod/targets.txt > /tmp/prod/chunk1-targets.txt
+          comm -23 /tmp/prod/chunk2-slice-sorted.txt /tmp/prod/targets.txt > /tmp/prod/chunk2-missing-targets.txt
+          echo "chunk2_slice 400 present $(wc -l < /tmp/prod/chunk1-targets.txt) missing $(wc -l < /tmp/prod/chunk2-missing-targets.txt) closure_sha b636f78a" | tee -a $MAN
+          cat /tmp/prod/chunk2-missing-targets.txt | tee -a $MAN
+          grep -E 'system/bin/toybox$|PluginAnnotationProcessorLib\.jar$|module-info\.json$|system/lib64/liblog\.so$|system/lib64/libc\.so$|system/lib64/libm\.so$|system/lib64/libdl\.so$' /tmp/prod/targets.txt > /tmp/prod/chunk1-targets-orig.txt
+          comm -12 /tmp/prod/chunk1-targets.txt /tmp/prod/chunk1-targets-orig.txt > /tmp/prod/overlap-targets.txt
+          echo "chunk1_targets $(wc -l < /tmp/prod/chunk1-targets-orig.txt) chunk2_targets_present $(wc -l < /tmp/prod/chunk1-targets.txt) disjoint_overlap $(wc -l < /tmp/prod/overlap-targets.txt)" | tee -a $MAN
+          [ ! -s /tmp/prod/overlap-targets.txt ] || { echo "PROD FAIL chunk2 slice overlaps chunk1 targets" | tee -a $MAN; cat /tmp/prod/overlap-targets.txt | tee -a $MAN; exit 1; }
+          timeout 900 $NINJA_BIN -n -f out/combined-lineage_spinel.ninja $(tr '\n' ' ' < /tmp/prod/chunk1-targets-orig.txt) > /tmp/prod/dry-chunk1.log 2>&1; echo "dry_run_chunk1_exit $? actions $(grep -c '^\[' /tmp/prod/dry-chunk1.log)" | tee -a $MAN; tail -3 /tmp/prod/dry-chunk1.log | tee -a $MAN
+          timeout 900 $NINJA_BIN -n -f out/combined-lineage_spinel.ninja $(tr '\n' ' ' < /tmp/prod/chunk1-targets.txt) > /tmp/prod/dry-chunk2.log 2>&1; echo "dry_run_chunk2_exit $? actions $(grep -c '^\[' /tmp/prod/dry-chunk2.log)" | tee -a $MAN; tail -3 /tmp/prod/dry-chunk2.log | tee -a $MAN
           SECONDS=0; NINJA_HIGHMEM_NUM_JOBS=1 nice -n 10 timeout -k 60s 10800s $NINJA_BIN -j2 -k 0 -f out/combined-lineage_spinel.ninja $(tr '\n' ' ' < /tmp/prod/chunk1-targets.txt) > /tmp/logs/prod-chunk1-build.log 2>&1; EC=$?
-          echo "chunk1_build_exit $EC seconds $SECONDS" | tee -a $MAN; tail -20 /tmp/logs/prod-chunk1-build.log | tee -a $MAN
+          echo "chunk2_build_exit $EC seconds $SECONDS" | tee -a $MAN; tail -20 /tmp/logs/prod-chunk1-build.log | tee -a $MAN
           df -h / | tail -1 | tee -a $MAN
-          [ $EC -eq 0 ] || { echo "PROD FAIL chunk1 compile" | tee -a $MAN; exit 1; }
+          [ $EC -eq 0 ] || { echo "PROD FAIL chunk2 compile" | tee -a $MAN; exit 1; }
           find out -type f -o -type l | sort > /tmp/prod/after.txt
           comm -13 /tmp/prod/before.txt /tmp/prod/after.txt > /tmp/prod/new.txt; echo "new_files $(wc -l < /tmp/prod/new.txt)" | tee -a $MAN
           python3 - <<'PYEOF' | tee -a $MAN
@@ -1407,19 +1863,32 @@ jobs:
           for p in open('/tmp/prod/new.txt').read().splitlines():
               if os.path.islink(p): led[p]={'type':'link','target':os.readlink(p)}
               elif os.path.isfile(p): led[p]={'type':'file','size':os.path.getsize(p),'sha256':hashlib.sha256(open(p,'rb').read()).hexdigest()}
-          print(f"ledger_entries {len(led)} exactly_once {len(led)==len(set(led))} bytes {sum(e.get('size',0) for e in led.values())}")
+          led1=json.load(open('/tmp/prod/chunk1-restore/tmp/prod/PROD-LEDGER.json'))
+          changed=[]
+          for path,e in led1.items():
+              if e.get('type')=='link':
+                  if not os.path.islink(path) or os.readlink(path)!=e.get('target'): changed.append(path)
+              elif not os.path.isfile(path) or hashlib.sha256(open(path,'rb').read()).hexdigest()!=e.get('sha256'): changed.append(path)
+          for path in changed:
+              if os.path.islink(path): led[path]={'type':'link','target':os.readlink(path),'supersedes_chunk1':True}
+              elif os.path.isfile(path): led[path]={'type':'file','size':os.path.getsize(path),'sha256':hashlib.sha256(open(path,'rb').read()).hexdigest(),'supersedes_chunk1':True}
+          union=dict(led1); union.update(led)
+          print(f"chunk2_new_ledger_entries {len(led)} chunk1_changed_after_build {len(changed)} union_ledger_entries {len(union)} union_exactly_once {len(union)==7237+len([p for p in led if p not in led1])} bytes {sum(e.get('size',0) for e in led.values())}")
           json.dump(led,open('/tmp/prod/ledger.json','w'),sort_keys=True)
-          open('/tmp/prod/files.txt','w').write('\n'.join(sorted(led))+'\n')
+          json.dump(union,open('/tmp/prod/union-ledger.json','w'),sort_keys=True)
+          extra=[p for p in ('out/.ninja_log','out/.ninja_deps') if os.path.isfile(p)]
+          print(f"ninja_state_captured {extra}")
+          open('/tmp/prod/files.txt','w').write('\n'.join(sorted(led)+extra)+'\n')
           PYEOF
-          cp $MAN /tmp/prod/PROD-MANIFEST.txt; cp /tmp/prod/ledger.json /tmp/prod/PROD-LEDGER.json
-          tar --preserve-permissions -cf - -T /tmp/prod/files.txt /tmp/prod/PROD-MANIFEST.txt /tmp/prod/PROD-LEDGER.json 2>/dev/null | zstd -q -3 | age -r age1k9jxdlt58nzs3jpcpgjwkxtlgpva0nf0j39vpnyaypt588xydssq38zdhr -o /tmp/prod/chunk1.age
+          cp $MAN /tmp/prod/PROD-MANIFEST.txt; cp /tmp/prod/ledger.json /tmp/prod/PROD-LEDGER.json; cp /tmp/prod/union-ledger.json /tmp/prod/PROD-UNION-LEDGER.json; cp /tmp/prod/dry-chunk1.log /tmp/prod/dry-chunk2.log /tmp/logs/ 2>/dev/null; true
+          tar --preserve-permissions -cf - -T /tmp/prod/files.txt /tmp/prod/PROD-MANIFEST.txt /tmp/prod/PROD-LEDGER.json /tmp/prod/PROD-UNION-LEDGER.json 2>/dev/null | zstd -q -3 | age -r age1k9jxdlt58nzs3jpcpgjwkxtlgpva0nf0j39vpnyaypt588xydssq38zdhr -o /tmp/prod/chunk2.age
           EC=$?; [ $EC -eq 0 ] || { echo "PROD FAIL encrypt $EC" | tee -a $MAN; exit 1; }
-          SZ=$(stat -c%s /tmp/prod/chunk1.age); SHA=$(sha256sum /tmp/prod/chunk1.age | cut -d' ' -f1)
+          SZ=$(stat -c%s /tmp/prod/chunk2.age); SHA=$(sha256sum /tmp/prod/chunk2.age | cut -d' ' -f1)
           echo "shard_bytes $SZ shard_sha256 $SHA authenticity run=${GITHUB_RUN_ID} head=${GITHUB_SHA}" | tee -a $MAN
-          TAG="split-prod-chunk1-${GITHUB_RUN_ID}"
-          gh release create --repo mako0926/TB371FC-happification "$TAG" --draft --title "$TAG" --notes "chunk1 serial trial-by-fire sha256=$SHA bytes=$SZ head=${GITHUB_SHA}" /tmp/prod/chunk1.age || { echo "PROD FAIL draft release" | tee -a $MAN; exit 1; }
+          TAG="split-prod-chunk2-${GITHUB_RUN_ID}"
+          gh release create --repo mako0926/TB371FC-happification "$TAG" --draft --title "$TAG" --notes "chunk2 slice1 serial trial-by-fire sha256=$SHA bytes=$SZ head=${GITHUB_SHA}" /tmp/prod/chunk2.age || { echo "PROD FAIL draft release" | tee -a $MAN; exit 1; }
           gh release view --repo mako0926/TB371FC-happification "$TAG" --json assets,isDraft | tee -a $MAN
-          echo "PROD CHUNK1 PASS draft=$TAG" | tee -a $MAN
+          echo "PROD CHUNK2 PASS draft=$TAG" | tee -a $MAN
       - name: package logs
         if: always()
         working-directory: /home/hatch/workspace/tb371fc-split-build/lineage
