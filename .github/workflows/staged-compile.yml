@@ -1,4 +1,4 @@
-# v134 resume chunk2 from b11 (run206 b12 checkpoint 2169128648B >2GiB asset limit upload fail): restore chunk1+b11 verify sha/ledger51192/remaining157, split checkpoint age into 900MB parts, upload retry3 + verify asset list. Consults Grok/Enzo/Juno FIX embedded.
+# v135 extractfix run210 (probe PASS, b11 extract exit2 stderr uncaptured; ROOT CAUSE found: unset CHECKPOINT_AGE_KEY after chunk1 then b11 key empty): keep key env, per-stage stderr+PIPESTATUS capture, disk guard vs tar size sum, delete verified duplicates chunk1-restore/dl after verify+cp, b11 age after extract verify, direct extract b11 into workspace after meta-first disjoint manifest check union51192/remaining157 vs chunk1 ledger (supersedes only). Consults Grok/Enzo/Juno FIX. Base v134 resume chunk2 from b11 (run206 b12 checkpoint 2169128648B >2GiB asset limit upload fail): restore chunk1+b11 verify sha/ledger51192/remaining157, split checkpoint age into 900MB parts, upload retry3 + verify asset list. Consults Grok/Enzo/Juno FIX embedded.
 # v133 chunk2 batches: Grok FIX slice1500 checkpoint guard>5000 reject, Enzo FIX dry closure<=8000 checkpoint disk>4G, Juno FIX half slice. Adaptive batches from first200: dry-run closure, halve batch until <=1500 (single >5000 reject), build, checkpoint encrypted shard draft each batch, disk>4G guard, cumulative ledger. Run203 v132 half cancelled early sync stage.
 # v132 chunk2-half (run202 v131: probe/restore/disjoint PASS, dry chunk2 43718 actions, build timeout10800s at 41340/43718=94.6%, disk 18G after restore ->2.6G; 400-target slice too big for one job): slice = FIRST 200 of frozen 400 sorted apex targets (sha256 b7500dddbe9876f951d3de1cd7054f4967fe0767b302e1b5b7b8bb285c1aa98b), remaining 200 = chunk3 later (sha256 39640c2d8018aabf2fb03a9728057c7e55766a2c2827003c27ab27edd458aee1, frozen400 sha256 b49f08cbcc2a0a4b6c8bf6b0c625e49218c6dd46fc2f4630e46803b3a753fba7), disjoint vs chunk1 gate unchanged, restore chunk1 shard pin/ledger7237/PP1366/dry/disk guards unchanged + hard gate slice present200 missing0, build timeout 9000s leaving shard time in 300m step, + tiny 60s chunk2-telemetry.txt external asset (disk/mem/pressure/ninja rss/build action tail, cap200, never fails build) to evidence-<run>. No in-tree deletion/permissive/flashing/secrets print.
 # v131 probe-telemetry (run201 v130 runner lost in probe step18, evidence uploads stopped 00:18Z ~5min after probe-started 00:13Z despite existing 30s heartbeat/5s sampler/30s tar-age evidence/3000s probe timeout; Enzo/Juno FIX): smallest add = tiny unencrypted 60s probe-telemetry.txt asset upload (heap_live/pressure/disk/memavail/swap/rss, no tar/age, self-cap 60 samples, never fails build) to discriminate runner-dead vs evidence-uploader bottleneck + probe step timeout-minutes 90->60 (run200 successful probe step 33m39s, m timeout 3000s unchanged). Chunk2 guards unchanged: restore chunk1 shard sha pinned, ledger7237, disjoint, dry expensive, disk. No in-tree deletion/permissive/flashing/secrets print.
@@ -1453,9 +1453,10 @@ jobs:
           echo "chunk1_shard_bytes $SZ1 chunk1_shard_sha256 $SHA1" | tee -a $MAN
           [ "$SZ1" = "720227312" ] && [ "$SHA1" = "c032f1ae1b518bd29a1bf36165819e204f383f2e5e50de0203c20bce7230d49c" ] || { echo "PROD FAIL chunk1 shard pin" | tee -a $MAN; exit 1; }
           printf '%s' "$CHECKPOINT_AGE_KEY" > /tmp/prod/age.key; chmod 600 /tmp/prod/age.key
-          age -d -i /tmp/prod/age.key /tmp/prod/chunk1dl/chunk1.age | zstd -d -q | tar --preserve-permissions -xf - -C /tmp/prod/chunk1-restore
-          EC=$?; rm -f /tmp/prod/age.key; unset CHECKPOINT_AGE_KEY
-          [ $EC -eq 0 ] || { echo "PROD FAIL chunk1 decrypt/extract $EC" | tee -a $MAN; exit 1; }
+          age -d -i /tmp/prod/age.key /tmp/prod/chunk1dl/chunk1.age 2>/tmp/logs/chunk1-age.err | zstd -d -q 2>/tmp/logs/chunk1-zstd.err | tar --preserve-permissions -xf - -C /tmp/prod/chunk1-restore 2>/tmp/logs/chunk1-tar.err
+          PS=("${PIPESTATUS[@]}"); EC=${PS[2]}; rm -f /tmp/prod/age.key
+          echo "chunk1_extract_pipestatus age=${PS[0]} zstd=${PS[1]} tar=${PS[2]}" | tee -a $MAN; tail -5 /tmp/logs/chunk1-age.err /tmp/logs/chunk1-zstd.err /tmp/logs/chunk1-tar.err | tee -a $MAN
+          [ "${PS[0]}" -eq 0 ] && [ "${PS[1]}" -eq 0 ] && [ $EC -eq 0 ] || { echo "PROD FAIL chunk1 decrypt/extract age=${PS[0]} zstd=${PS[1]} tar=$EC" | tee -a $MAN; exit 1; }
           ls /tmp/prod/chunk1-restore/ | tee -a $MAN; ls /tmp/prod/chunk1-restore/tmp/prod/ 2>/dev/null | tee -a $MAN
           python3 - <<'PYEOF' | tee -a $MAN
           import hashlib,os,json,sys
@@ -1486,38 +1487,64 @@ jobs:
               except Exception: pass
           print(f"chunk1_mtime_refreshed_for_ninja {n}")
           PYEOF
-          # --- restore b11 checkpoint (run206) ---
-          mkdir -p /tmp/prod/b11dl /tmp/prod/b11-restore
-          gh release download --repo mako0926/TB371FC-happification split-prod-chunk2ckpt-53093468247-b11 --pattern chunk2.age --dir /tmp/prod/b11dl --clobber || { echo "PROD FAIL b11 download" | tee -a $MAN; exit 1; }
+          cp /tmp/prod/chunk1-restore/tmp/prod/PROD-LEDGER.json /tmp/prod/chunk1-ledger.json || { echo "PROD FAIL chunk1 ledger save" | tee -a $MAN; exit 1; }
+          rm -rf /tmp/prod/chunk1-restore /tmp/prod/chunk1dl
+          FREE=$(df -BG --output=avail / | tail -1 | tr -dc '0-9'); echo "chunk1_duplicate_deleted_after_verify disk_free_gb $FREE" | tee -a $MAN
+          # --- restore b11 checkpoint (run206) direct extract ---
+          mkdir -p /tmp/prod/b11dl /tmp/prod/b11-meta
+          gh release download --repo mako0926/TB371FC-happification split-prod-chunk2ckpt-53093468247-b11 --pattern chunk2.age --dir /tmp/prod/b11dl --clobber 2>/tmp/logs/b11-download.err || { echo "PROD FAIL b11 download" | tee -a $MAN; tail -5 /tmp/logs/b11-download.err | tee -a $MAN; exit 1; }
           SZB=$(stat -c%s /tmp/prod/b11dl/chunk2.age); SHAB=$(sha256sum /tmp/prod/b11dl/chunk2.age | cut -d' ' -f1)
           echo "b11_shard_bytes $SZB b11_shard_sha256 $SHAB" | tee -a $MAN
           [ "$SZB" = "1967732832" ] && [ "$SHAB" = "acd5eaf8d3f281119b4f387534c1c93d27ad9c4494932f1d098426a861e5eb77" ] || { echo "PROD FAIL b11 shard pin" | tee -a $MAN; exit 1; }
+          [ -n "$CHECKPOINT_AGE_KEY" ] || { echo "PROD FAIL age key env empty before b11 (run210 root cause guard)" | tee -a $MAN; exit 1; }
           printf '%s' "$CHECKPOINT_AGE_KEY" > /tmp/prod/age.key; chmod 600 /tmp/prod/age.key
-          age -d -i /tmp/prod/age.key /tmp/prod/b11dl/chunk2.age | zstd -d -q | tar --preserve-permissions -xf - -C /tmp/prod/b11-restore
-          EC=$?; rm -f /tmp/prod/age.key
-          [ $EC -eq 0 ] || { echo "PROD FAIL b11 decrypt/extract $EC" | tee -a $MAN; exit 1; }
+          # pass1: list + size sum + meta only (no duplicate tree)
+          age -d -i /tmp/prod/age.key /tmp/prod/b11dl/chunk2.age 2>/tmp/logs/b11-age-list.err | zstd -d -q 2>/tmp/logs/b11-zstd-list.err | tar -tvf - > /tmp/prod/b11-tar-list.txt 2>/tmp/logs/b11-tar-list.err
+          PS=("${PIPESTATUS[@]}"); echo "b11_list_pipestatus age=${PS[0]} zstd=${PS[1]} tar=${PS[2]} entries $(wc -l < /tmp/prod/b11-tar-list.txt)" | tee -a $MAN; tail -5 /tmp/logs/b11-age-list.err /tmp/logs/b11-zstd-list.err /tmp/logs/b11-tar-list.err | tee -a $MAN
+          [ "${PS[0]}" -eq 0 ] && [ "${PS[1]}" -eq 0 ] && [ "${PS[2]}" -eq 0 ] || { echo "PROD FAIL b11 list pass" | tee -a $MAN; exit 1; }
+          TARBYTES=$(awk '{s+=$3} END{printf "%.0f",s}' /tmp/prod/b11-tar-list.txt); FREEKB=$(df --output=avail / | tail -1 | tr -d ' ')
+          echo "b11_tar_uncompressed_bytes $TARBYTES disk_avail_kib $FREEKB" | tee -a $MAN
+          python3 -c "import sys; need=int('$TARBYTES')+4*1024**3; free=int('$FREEKB')*1024; print(f'b11_disk_guard need_bytes {need} free_bytes {free} ok {free>need}'); sys.exit(0 if free>need else 1)" | tee -a $MAN || { echo "PROD FAIL b11 disk guard free<=tar+4GiB" | tee -a $MAN; exit 1; }
+          age -d -i /tmp/prod/age.key /tmp/prod/b11dl/chunk2.age 2>/tmp/logs/b11-age-meta.err | zstd -d -q 2>/tmp/logs/b11-zstd-meta.err | tar --preserve-permissions -xf - -C /tmp/prod/b11-meta tmp/prod/PROD-LEDGER.json tmp/prod/PROD-UNION-LEDGER.json tmp/prod/REMAINING-TARGETS.txt tmp/prod/PROD-MANIFEST.txt 2>/tmp/logs/b11-tar-meta.err
+          PS=("${PIPESTATUS[@]}"); echo "b11_meta_pipestatus age=${PS[0]} zstd=${PS[1]} tar=${PS[2]}" | tee -a $MAN; tail -5 /tmp/logs/b11-age-meta.err /tmp/logs/b11-zstd-meta.err /tmp/logs/b11-tar-meta.err | tee -a $MAN
+          [ "${PS[0]}" -eq 0 ] && [ "${PS[1]}" -eq 0 ] && [ "${PS[2]}" -eq 0 ] || { echo "PROD FAIL b11 meta extract" | tee -a $MAN; exit 1; }
+          python3 - <<'PYEOF' | tee -a $MAN
+          import json,sys
+          led=json.load(open('/tmp/prod/b11-meta/tmp/prod/PROD-LEDGER.json'))
+          union=json.load(open('/tmp/prod/b11-meta/tmp/prod/PROD-UNION-LEDGER.json'))
+          rem=open('/tmp/prod/b11-meta/tmp/prod/REMAINING-TARGETS.txt').read().splitlines()
+          c1=json.load(open('/tmp/prod/chunk1-ledger.json'))
+          overlap=[p for p in led if p in c1 and not led[p].get('supersedes_chunk1')]
+          supersede=[p for p in led if p in c1 and led[p].get('supersedes_chunk1')]
+          print(f"b11_ledger_entries {len(led)} b11_union_entries {len(union)} b11_remaining {len(rem)} disjoint_overlap_unflagged {len(overlap)} supersedes_chunk1 {len(supersede)} union_covers_chunk1 {set(c1)<=set(union)}")
+          sys.exit(0 if len(union)==51192 and len(rem)==157 and not overlap and set(c1)<=set(union) else 1)
+          PYEOF
+          [ $? -eq 0 ] || { echo "PROD FAIL b11 disjoint manifest check" | tee -a $MAN; exit 1; }
+          # pass2: direct extract into workspace (out/ merges, tmp/prod meta duplicate harmless), no b11-restore tree, no cp -a
+          age -d -i /tmp/prod/age.key /tmp/prod/b11dl/chunk2.age 2>/tmp/logs/b11-age.err | zstd -d -q 2>/tmp/logs/b11-zstd.err | tar --preserve-permissions -xf - -C "$PWD" 2>/tmp/logs/b11-tar.err
+          PS=("${PIPESTATUS[@]}"); rm -f /tmp/prod/age.key; unset CHECKPOINT_AGE_KEY
+          echo "b11_extract_pipestatus age=${PS[0]} zstd=${PS[1]} tar=${PS[2]}" | tee -a $MAN; tail -5 /tmp/logs/b11-age.err /tmp/logs/b11-zstd.err /tmp/logs/b11-tar.err | tee -a $MAN
+          [ "${PS[0]}" -eq 0 ] && [ "${PS[1]}" -eq 0 ] && [ "${PS[2]}" -eq 0 ] || { echo "PROD FAIL b11 direct decrypt/extract age=${PS[0]} zstd=${PS[1]} tar=${PS[2]}" | tee -a $MAN; exit 1; }
+          rm -rf "$PWD/tmp"
           python3 - <<'PYEOF' | tee -a $MAN
           import hashlib,os,json,sys
-          led=json.load(open('/tmp/prod/b11-restore/tmp/prod/PROD-LEDGER.json'))
-          union=json.load(open('/tmp/prod/b11-restore/tmp/prod/PROD-UNION-LEDGER.json'))
-          rem=open('/tmp/prod/b11-restore/tmp/prod/REMAINING-TARGETS.txt').read().splitlines()
-          print(f"b11_ledger_entries {len(led)} b11_union_entries {len(union)} b11_remaining {len(rem)}")
+          led=json.load(open('/tmp/prod/b11-meta/tmp/prod/PROD-LEDGER.json'))
           bad=miss=0
           for path,e in led.items():
-              rp='/tmp/prod/b11-restore/'+path
               if e.get('type')=='link':
-                  if not os.path.islink(rp): miss+=1
-                  elif os.readlink(rp)!=e.get('target'): bad+=1
-              elif not os.path.isfile(rp): miss+=1
-              elif hashlib.sha256(open(rp,'rb').read()).hexdigest()!=e.get('sha256'): bad+=1
-          print(f"b11_restore_verify missing {miss} hash_mismatch {bad}")
-          sys.exit(0 if len(union)==51192 and len(rem)==157 and miss==0 and bad==0 else 1)
+                  if not os.path.islink(path): miss+=1
+                  elif os.readlink(path)!=e.get('target'): bad+=1
+              elif not os.path.isfile(path): miss+=1
+              elif hashlib.sha256(open(path,'rb').read()).hexdigest()!=e.get('sha256'): bad+=1
+          print(f"b11_direct_restore_verify missing {miss} hash_mismatch {bad}")
+          sys.exit(0 if miss==0 and bad==0 else 1)
           PYEOF
-          [ $? -eq 0 ] || { echo "PROD FAIL b11 ledger verify" | tee -a $MAN; exit 1; }
-          cp -a /tmp/prod/b11-restore/out/. out/ || { echo "PROD FAIL b11 copy into out" | tee -a $MAN; exit 1; }
+          [ $? -eq 0 ] || { echo "PROD FAIL b11 ledger verify in place" | tee -a $MAN; exit 1; }
+          rm -rf /tmp/prod/b11dl
+          FREE=$(df -BG --output=avail / | tail -1 | tr -dc '0-9'); echo "b11_age_deleted_after_extract_verify disk_free_gb $FREE" | tee -a $MAN
           python3 - <<'PYEOF' | tee -a $MAN
           import json,os,time
-          union=json.load(open('/tmp/prod/b11-restore/tmp/prod/PROD-UNION-LEDGER.json'))
+          union=json.load(open('/tmp/prod/b11-meta/tmp/prod/PROD-UNION-LEDGER.json'))
           now=time.time(); n=0
           for path in union:
               try: os.utime(path,(now,now),follow_symlinks=False); n+=1
@@ -1744,7 +1771,7 @@ jobs:
           echo "chunk1_targets $(wc -l < /tmp/prod/chunk1-targets-orig.txt) chunk2_targets_present $(wc -l < /tmp/prod/chunk1-targets.txt) disjoint_overlap $(wc -l < /tmp/prod/overlap-targets.txt)" | tee -a $MAN
           [ ! -s /tmp/prod/overlap-targets.txt ] || { echo "PROD FAIL chunk2 slice overlaps chunk1 targets" | tee -a $MAN; cat /tmp/prod/overlap-targets.txt | tee -a $MAN; exit 1; }
           timeout 900 $NINJA_BIN -n -f out/combined-lineage_spinel.ninja $(tr '\n' ' ' < /tmp/prod/chunk1-targets-orig.txt) > /tmp/prod/dry-chunk1.log 2>&1; echo "dry_run_chunk1_exit $? actions $(grep -c '^\[' /tmp/prod/dry-chunk1.log)" | tee -a $MAN; tail -3 /tmp/prod/dry-chunk1.log | tee -a $MAN
-          cp /tmp/prod/b11-restore/tmp/prod/REMAINING-TARGETS.txt /tmp/prod/remaining.txt; BATCH=11; EC=0; BUILD_START=$(date +%s)
+          cp /tmp/prod/b11-meta/tmp/prod/REMAINING-TARGETS.txt /tmp/prod/remaining.txt; BATCH=11; EC=0; BUILD_START=$(date +%s)
           while [ -s /tmp/prod/remaining.txt ]; do
             BATCH=$((BATCH+1)); N=25
             while :; do
@@ -1770,7 +1797,7 @@ jobs:
           for p in open('/tmp/prod/new.txt').read().splitlines():
               if os.path.islink(p): led[p]={'type':'link','target':os.readlink(p)}
               elif os.path.isfile(p): led[p]={'type':'file','size':os.path.getsize(p),'sha256':hashlib.sha256(open(p,'rb').read()).hexdigest()}
-          led1=json.load(open('/tmp/prod/b11-restore/tmp/prod/PROD-UNION-LEDGER.json')); changed=[]
+          led1=json.load(open('/tmp/prod/b11-meta/tmp/prod/PROD-UNION-LEDGER.json')); changed=[]
           for path,e in led1.items():
               if e.get('type')=='link':
                   if not os.path.islink(path) or os.readlink(path)!=e.get('target'): changed.append(path)
@@ -1811,7 +1838,7 @@ jobs:
           for p in open('/tmp/prod/new.txt').read().splitlines():
               if os.path.islink(p): led[p]={'type':'link','target':os.readlink(p)}
               elif os.path.isfile(p): led[p]={'type':'file','size':os.path.getsize(p),'sha256':hashlib.sha256(open(p,'rb').read()).hexdigest()}
-          led1=json.load(open('/tmp/prod/b11-restore/tmp/prod/PROD-UNION-LEDGER.json'))
+          led1=json.load(open('/tmp/prod/b11-meta/tmp/prod/PROD-UNION-LEDGER.json'))
           changed=[]
           for path,e in led1.items():
               if e.get('type')=='link':
