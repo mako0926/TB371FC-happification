@@ -1,3 +1,4 @@
+# v136 resume b13 (run211 v135 probe PASS, b12/b13 checkpoint PASS union52331 remaining155, batch14 single-target dry7650>5000 guard reject): restore chunk1+b11 then b13 cumulative delta pin208285971 sha52c45acc, verify union52331/remaining155, BATCH=13. Single-target exception dry<=10000 named in manifest, checkpoint immediately after, disk>6G + elapsed<7200s pre-guards, build timeout7200 exception only, split900M parts unchanged. Consults Grok PASS exception, Enzo FIX named exception checkpoint/time/disk, Juno PASS/FIX. No permissive/flashing/key print.
 # v135 extractfix run210 (probe PASS, b11 extract exit2 stderr uncaptured; ROOT CAUSE found: unset CHECKPOINT_AGE_KEY after chunk1 then b11 key empty): keep key env, per-stage stderr+PIPESTATUS capture, disk guard vs tar size sum, delete verified duplicates chunk1-restore/dl after verify+cp, b11 age after extract verify, direct extract b11 into workspace after meta-first disjoint manifest check union51192/remaining157 vs chunk1 ledger (supersedes only). Consults Grok/Enzo/Juno FIX. Base v134 resume chunk2 from b11 (run206 b12 checkpoint 2169128648B >2GiB asset limit upload fail): restore chunk1+b11 verify sha/ledger51192/remaining157, split checkpoint age into 900MB parts, upload retry3 + verify asset list. Consults Grok/Enzo/Juno FIX embedded.
 # v133 chunk2 batches: Grok FIX slice1500 checkpoint guard>5000 reject, Enzo FIX dry closure<=8000 checkpoint disk>4G, Juno FIX half slice. Adaptive batches from first200: dry-run closure, halve batch until <=1500 (single >5000 reject), build, checkpoint encrypted shard draft each batch, disk>4G guard, cumulative ledger. Run203 v132 half cancelled early sync stage.
 # v132 chunk2-half (run202 v131: probe/restore/disjoint PASS, dry chunk2 43718 actions, build timeout10800s at 41340/43718=94.6%, disk 18G after restore ->2.6G; 400-target slice too big for one job): slice = FIRST 200 of frozen 400 sorted apex targets (sha256 b7500dddbe9876f951d3de1cd7054f4967fe0767b302e1b5b7b8bb285c1aa98b), remaining 200 = chunk3 later (sha256 39640c2d8018aabf2fb03a9728057c7e55766a2c2827003c27ab27edd458aee1, frozen400 sha256 b49f08cbcc2a0a4b6c8bf6b0c625e49218c6dd46fc2f4630e46803b3a753fba7), disjoint vs chunk1 gate unchanged, restore chunk1 shard pin/ledger7237/PP1366/dry/disk guards unchanged + hard gate slice present200 missing0, build timeout 9000s leaving shard time in 300m step, + tiny 60s chunk2-telemetry.txt external asset (disk/mem/pressure/ninja rss/build action tail, cap200, never fails build) to evidence-<run>. No in-tree deletion/permissive/flashing/secrets print.
@@ -1522,7 +1523,7 @@ jobs:
           [ $? -eq 0 ] || { echo "PROD FAIL b11 disjoint manifest check" | tee -a $MAN; exit 1; }
           # pass2: direct extract into workspace (out/ merges, tmp/prod meta duplicate harmless), no b11-restore tree, no cp -a
           age -d -i /tmp/prod/age.key /tmp/prod/b11dl/chunk2.age 2>/tmp/logs/b11-age.err | zstd -d -q 2>/tmp/logs/b11-zstd.err | tar --preserve-permissions -xf - -C "$PWD" 2>/tmp/logs/b11-tar.err
-          PS=("${PIPESTATUS[@]}"); rm -f /tmp/prod/age.key; unset CHECKPOINT_AGE_KEY
+          PS=("${PIPESTATUS[@]}"); rm -f /tmp/prod/age.key
           echo "b11_extract_pipestatus age=${PS[0]} zstd=${PS[1]} tar=${PS[2]}" | tee -a $MAN; tail -5 /tmp/logs/b11-age.err /tmp/logs/b11-zstd.err /tmp/logs/b11-tar.err | tee -a $MAN
           [ "${PS[0]}" -eq 0 ] && [ "${PS[1]}" -eq 0 ] && [ "${PS[2]}" -eq 0 ] || { echo "PROD FAIL b11 direct decrypt/extract age=${PS[0]} zstd=${PS[1]} tar=${PS[2]}" | tee -a $MAN; exit 1; }
           rm -rf "$PWD/tmp"
@@ -1552,6 +1553,63 @@ jobs:
           print(f"b11_union_mtime_refreshed_for_ninja {n}")
           PYEOF
           echo "b11_restored PASS resume_remaining_157" | tee -a $MAN
+
+          # --- restore b13 cumulative delta since b11 (run211) ---
+          mkdir -p /tmp/prod/b13dl /tmp/prod/b13-meta
+          gh release download --repo mako0926/TB371FC-happification split-prod-chunk2ckpt-53127221754-b13 --pattern 'chunk2.age.part00' --dir /tmp/prod/b13dl --clobber 2>/tmp/logs/b13-download.err || { echo "PROD FAIL b13 download" | tee -a $MAN; tail -5 /tmp/logs/b13-download.err | tee -a $MAN; exit 1; }
+          SZ13=$(stat -c%s /tmp/prod/b13dl/chunk2.age.part00); SHA13=$(sha256sum /tmp/prod/b13dl/chunk2.age.part00 | cut -d' ' -f1)
+          echo "b13_shard_bytes $SZ13 b13_shard_sha256 $SHA13" | tee -a $MAN
+          [ "$SZ13" = "208285971" ] && [ "$SHA13" = "52c45acc12ea96a0d5bd092edf72d57ffcd26f18f6fd40f835b31d2c08424631" ] || { echo "PROD FAIL b13 shard pin" | tee -a $MAN; exit 1; }
+          [ -n "$CHECKPOINT_AGE_KEY" ] || { echo "PROD FAIL age key env empty before b13" | tee -a $MAN; exit 1; }
+          printf '%s' "$CHECKPOINT_AGE_KEY" > /tmp/prod/age.key; chmod 600 /tmp/prod/age.key
+          age -d -i /tmp/prod/age.key /tmp/prod/b13dl/chunk2.age.part00 2>/tmp/logs/b13-age-meta.err | zstd -d -q 2>/tmp/logs/b13-zstd-meta.err | tar --preserve-permissions -xf - -C /tmp/prod/b13-meta tmp/prod/PROD-LEDGER.json tmp/prod/PROD-UNION-LEDGER.json tmp/prod/REMAINING-TARGETS.txt tmp/prod/PROD-MANIFEST.txt 2>/tmp/logs/b13-tar-meta.err
+          PS=("${PIPESTATUS[@]}"); echo "b13_meta_pipestatus age=${PS[0]} zstd=${PS[1]} tar=${PS[2]}" | tee -a $MAN; tail -5 /tmp/logs/b13-age-meta.err /tmp/logs/b13-zstd-meta.err /tmp/logs/b13-tar-meta.err | tee -a $MAN
+          [ "${PS[0]}" -eq 0 ] && [ "${PS[1]}" -eq 0 ] && [ "${PS[2]}" -eq 0 ] || { echo "PROD FAIL b13 meta extract" | tee -a $MAN; exit 1; }
+          python3 - <<'PYEOF' | tee -a $MAN
+          import json,sys
+          led=json.load(open('/tmp/prod/b13-meta/tmp/prod/PROD-LEDGER.json'))
+          union=json.load(open('/tmp/prod/b13-meta/tmp/prod/PROD-UNION-LEDGER.json'))
+          rem=open('/tmp/prod/b13-meta/tmp/prod/REMAINING-TARGETS.txt').read().splitlines()
+          c1=json.load(open('/tmp/prod/chunk1-ledger.json'))
+          b11u=json.load(open('/tmp/prod/b11-meta/tmp/prod/PROD-UNION-LEDGER.json'))
+          overlap=[p for p in led if p in c1 and not led[p].get('supersedes_chunk1')]
+          print(f"b13_delta_entries {len(led)} b13_union_entries {len(union)} b13_remaining {len(rem)} disjoint_overlap_unflagged {len(overlap)} union_covers_chunk1 {set(c1)<=set(union)} union_covers_b11 {set(b11u)<=set(union)}")
+          sys.exit(0 if len(union)==52331 and len(rem)==155 and not overlap and set(c1)<=set(union) and set(b11u)<=set(union) else 1)
+          PYEOF
+          [ $? -eq 0 ] || { echo "PROD FAIL b13 disjoint manifest check" | tee -a $MAN; exit 1; }
+          age -d -i /tmp/prod/age.key /tmp/prod/b13dl/chunk2.age.part00 2>/tmp/logs/b13-age.err | zstd -d -q 2>/tmp/logs/b13-zstd.err | tar --preserve-permissions -xf - -C "$PWD" 2>/tmp/logs/b13-tar.err
+          PS=("${PIPESTATUS[@]}"); rm -f /tmp/prod/age.key; unset CHECKPOINT_AGE_KEY
+          echo "b13_extract_pipestatus age=${PS[0]} zstd=${PS[1]} tar=${PS[2]}" | tee -a $MAN; tail -5 /tmp/logs/b13-age.err /tmp/logs/b13-zstd.err /tmp/logs/b13-tar.err | tee -a $MAN
+          [ "${PS[0]}" -eq 0 ] && [ "${PS[1]}" -eq 0 ] && [ "${PS[2]}" -eq 0 ] || { echo "PROD FAIL b13 direct decrypt/extract age=${PS[0]} zstd=${PS[1]} tar=${PS[2]}" | tee -a $MAN; exit 1; }
+          rm -rf "$PWD/tmp"
+          python3 - <<'PYEOF' | tee -a $MAN
+          import hashlib,os,json,sys
+          led=json.load(open('/tmp/prod/b13-meta/tmp/prod/PROD-LEDGER.json'))
+          bad=miss=0
+          for path,e in led.items():
+              if e.get('type')=='link':
+                  if not os.path.islink(path): miss+=1
+                  elif os.readlink(path)!=e.get('target'): bad+=1
+              elif not os.path.isfile(path): miss+=1
+              elif hashlib.sha256(open(path,'rb').read()).hexdigest()!=e.get('sha256'): bad+=1
+          print(f"b13_direct_restore_verify missing {miss} hash_mismatch {bad}")
+          sys.exit(0 if miss==0 and bad==0 else 1)
+          PYEOF
+          [ $? -eq 0 ] || { echo "PROD FAIL b13 ledger verify in place" | tee -a $MAN; exit 1; }
+          rm -rf /tmp/prod/b13dl
+          cp /tmp/prod/b13-meta/tmp/prod/PROD-LEDGER.json /tmp/prod/b11-meta/tmp/prod/PROD-LEDGER.json
+          cp /tmp/prod/b13-meta/tmp/prod/PROD-UNION-LEDGER.json /tmp/prod/b11-meta/tmp/prod/PROD-UNION-LEDGER.json
+          cp /tmp/prod/b13-meta/tmp/prod/REMAINING-TARGETS.txt /tmp/prod/b11-meta/tmp/prod/REMAINING-TARGETS.txt
+          python3 - <<'PYEOF' | tee -a $MAN
+          import json,os,time
+          union=json.load(open('/tmp/prod/b11-meta/tmp/prod/PROD-UNION-LEDGER.json'))
+          now=time.time(); n=0
+          for path in union:
+              try: os.utime(path,(now,now),follow_symlinks=False); n+=1
+              except Exception: pass
+          print(f"b13_union_mtime_refreshed_for_ninja {n}")
+          PYEOF
+          FREE=$(df -BG --output=avail / | tail -1 | tr -dc '0-9'); echo "b13_restored PASS resume_remaining_155 disk_free_gb $FREE" | tee -a $MAN
           FREE=$(df -BG --output=avail / | tail -1 | tr -dc '0-9'); echo "disk_after_restore_free_gb $FREE" | tee -a $MAN
           [ "$FREE" -ge 6 ] || { echo "PROD FAIL disk after restore <12GB" | tee -a $MAN; exit 1; }
           find out -type f -o -type l | sort > /tmp/prod/before.txt; wc -l /tmp/prod/before.txt | tee -a $MAN
@@ -1771,20 +1829,27 @@ jobs:
           echo "chunk1_targets $(wc -l < /tmp/prod/chunk1-targets-orig.txt) chunk2_targets_present $(wc -l < /tmp/prod/chunk1-targets.txt) disjoint_overlap $(wc -l < /tmp/prod/overlap-targets.txt)" | tee -a $MAN
           [ ! -s /tmp/prod/overlap-targets.txt ] || { echo "PROD FAIL chunk2 slice overlaps chunk1 targets" | tee -a $MAN; cat /tmp/prod/overlap-targets.txt | tee -a $MAN; exit 1; }
           timeout 900 $NINJA_BIN -n -f out/combined-lineage_spinel.ninja $(tr '\n' ' ' < /tmp/prod/chunk1-targets-orig.txt) > /tmp/prod/dry-chunk1.log 2>&1; echo "dry_run_chunk1_exit $? actions $(grep -c '^\[' /tmp/prod/dry-chunk1.log)" | tee -a $MAN; tail -3 /tmp/prod/dry-chunk1.log | tee -a $MAN
-          cp /tmp/prod/b11-meta/tmp/prod/REMAINING-TARGETS.txt /tmp/prod/remaining.txt; BATCH=11; EC=0; BUILD_START=$(date +%s)
+          cp /tmp/prod/b11-meta/tmp/prod/REMAINING-TARGETS.txt /tmp/prod/remaining.txt; BATCH=13; EC=0; BUILD_START=$(date +%s)
           while [ -s /tmp/prod/remaining.txt ]; do
             BATCH=$((BATCH+1)); N=25
             while :; do
               head -n $N /tmp/prod/remaining.txt > /tmp/prod/batch.txt
               timeout 900 $NINJA_BIN -n -f out/combined-lineage_spinel.ninja $(tr '\n' ' ' < /tmp/prod/batch.txt) > /tmp/prod/dry-batch.log 2>&1
               DRY=$(grep -c '^\[' /tmp/prod/dry-batch.log); echo "batch $BATCH targets $N dry_closure $DRY" | tee -a $MAN
-              if [ "$DRY" -gt 5000 ] && [ "$N" -eq 1 ]; then echo "PROD FAIL guard single target dry>5000 reject" | tee -a $MAN; EC=1; break 2; fi
+              if [ "$DRY" -gt 10000 ] && [ "$N" -eq 1 ]; then echo "PROD FAIL guard single target dry>10000 reject" | tee -a $MAN; EC=1; break 2; fi
+              if [ "$DRY" -gt 5000 ] && [ "$N" -eq 1 ]; then echo "SINGLE_TARGET_EXCEPTION batch $BATCH target $(head -1 /tmp/prod/batch.txt) dry_closure $DRY limit 10000 checkpoint_immediately_after" | tee -a $MAN; fi
               if [ "$DRY" -le 1500 ] || [ "$N" -eq 1 ]; then break; fi
               N=$(( (N+1)/2 ))
             done
             FREE=$(df -BG --output=avail / | tail -1 | tr -dc '0-9'); echo "batch $BATCH disk_free_gb $FREE elapsed_s $(( $(date +%s)-BUILD_START ))" | tee -a $MAN
             [ "$FREE" -gt 4 ] || { echo "PROD FAIL disk guard <=4G checkpoint preserved" | tee -a $MAN; EC=1; break; }
-            SECONDS=0; NINJA_HIGHMEM_NUM_JOBS=1 nice -n 10 timeout -k 60s 3600s $NINJA_BIN -j2 -k 0 -f out/combined-lineage_spinel.ninja $(tr '\n' ' ' < /tmp/prod/batch.txt) > /tmp/logs/prod-batch-$BATCH.log 2>&1; EC=$?
+            BTIMEOUT=3600
+            if [ "$N" -eq 1 ] && [ "$DRY" -gt 5000 ]; then
+              [ "$FREE" -gt 6 ] || { echo "PROD FAIL single-target exception disk guard <=6G checkpoint preserved" | tee -a $MAN; EC=1; break; }
+              [ $(( $(date +%s)-BUILD_START )) -lt 7200 ] || { echo "PROD PARTIAL single-target exception time guard elapsed>=7200 checkpoint preserved" | tee -a $MAN; EC=1; break; }
+              BTIMEOUT=7200; echo "single_target_exception_guards PASS disk_free_gb $FREE elapsed_s $(( $(date +%s)-BUILD_START )) build_timeout_s $BTIMEOUT" | tee -a $MAN
+            fi
+            SECONDS=0; NINJA_HIGHMEM_NUM_JOBS=1 nice -n 10 timeout -k 60s ${BTIMEOUT}s $NINJA_BIN -j2 -k 0 -f out/combined-lineage_spinel.ninja $(tr '\n' ' ' < /tmp/prod/batch.txt) > /tmp/logs/prod-batch-$BATCH.log 2>&1; EC=$?
             cat /tmp/logs/prod-batch-$BATCH.log >> /tmp/logs/prod-chunk1-build.log
             echo "batch $BATCH build_exit $EC seconds $SECONDS" | tee -a $MAN; tail -5 /tmp/logs/prod-batch-$BATCH.log | tee -a $MAN
             [ $EC -eq 0 ] || break
@@ -1863,7 +1928,7 @@ jobs:
           rm -f /tmp/prod/chunk2.age.part*; split -b 900M -d -a 2 /tmp/prod/chunk2.age /tmp/prod/chunk2.age.part
           PARTS=$(ls /tmp/prod/chunk2.age.part*); export PARTS; NPARTS=$(echo "$PARTS" | wc -l)
           TAG="split-prod-chunk2-${GITHUB_RUN_ID}"
-          UPOK=0; for TRY in 1 2 3; do gh release create --repo mako0926/TB371FC-happification "$TAG" --draft --title "$TAG" --notes "chunk2 resume-b11 serial sha256=$SHA bytes=$SZ parts=$NPARTS head=${GITHUB_SHA}" $PARTS > /tmp/prod/up.log 2>&1 && { UPOK=1; break; }; echo "final upload retry $TRY: $(tail -2 /tmp/prod/up.log)" | tee -a $MAN; gh release delete --repo mako0926/TB371FC-happification "$TAG" --yes >/dev/null 2>&1; sleep 20; done
+          UPOK=0; for TRY in 1 2 3; do gh release create --repo mako0926/TB371FC-happification "$TAG" --draft --title "$TAG" --notes "chunk2 resume-b13 serial sha256=$SHA bytes=$SZ parts=$NPARTS head=${GITHUB_SHA}" $PARTS > /tmp/prod/up.log 2>&1 && { UPOK=1; break; }; echo "final upload retry $TRY: $(tail -2 /tmp/prod/up.log)" | tee -a $MAN; gh release delete --repo mako0926/TB371FC-happification "$TAG" --yes >/dev/null 2>&1; sleep 20; done
           [ $UPOK -eq 1 ] || { echo "PROD FAIL draft release after retries" | tee -a $MAN; cat /tmp/prod/up.log | tee -a $MAN; exit 1; }
           gh release view --repo mako0926/TB371FC-happification "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size)"' > /tmp/prod/assets.txt 2>/dev/null
           python3 -c "import os,sys; exp={os.path.basename(p):os.path.getsize(p) for p in os.environ['PARTS'].split()}; got={l.split()[0]:int(l.split()[1]) for l in open('/tmp/prod/assets.txt') if l.split()}; print(f'final_assets_verify ok {exp==got}'); sys.exit(0 if exp==got else 1)" | tee -a $MAN || { echo "PROD FAIL final asset verify" | tee -a $MAN; exit 1; }
