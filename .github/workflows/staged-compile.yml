@@ -1,3 +1,4 @@
+# v133 chunk2 batches: Grok FIX slice1500 checkpoint guard>5000 reject, Enzo FIX dry closure<=8000 checkpoint disk>4G, Juno FIX half slice. Adaptive batches from first200: dry-run closure, halve batch until <=1500 (single >5000 reject), build, checkpoint encrypted shard draft each batch, disk>4G guard, cumulative ledger. Run203 v132 half cancelled early sync stage.
 # v132 chunk2-half (run202 v131: probe/restore/disjoint PASS, dry chunk2 43718 actions, build timeout10800s at 41340/43718=94.6%, disk 18G after restore ->2.6G; 400-target slice too big for one job): slice = FIRST 200 of frozen 400 sorted apex targets (sha256 b7500dddbe9876f951d3de1cd7054f4967fe0767b302e1b5b7b8bb285c1aa98b), remaining 200 = chunk3 later (sha256 39640c2d8018aabf2fb03a9728057c7e55766a2c2827003c27ab27edd458aee1, frozen400 sha256 b49f08cbcc2a0a4b6c8bf6b0c625e49218c6dd46fc2f4630e46803b3a753fba7), disjoint vs chunk1 gate unchanged, restore chunk1 shard pin/ledger7237/PP1366/dry/disk guards unchanged + hard gate slice present200 missing0, build timeout 9000s leaving shard time in 300m step, + tiny 60s chunk2-telemetry.txt external asset (disk/mem/pressure/ninja rss/build action tail, cap200, never fails build) to evidence-<run>. No in-tree deletion/permissive/flashing/secrets print.
 # v131 probe-telemetry (run201 v130 runner lost in probe step18, evidence uploads stopped 00:18Z ~5min after probe-started 00:13Z despite existing 30s heartbeat/5s sampler/30s tar-age evidence/3000s probe timeout; Enzo/Juno FIX): smallest add = tiny unencrypted 60s probe-telemetry.txt asset upload (heap_live/pressure/disk/memavail/swap/rss, no tar/age, self-cap 60 samples, never fails build) to discriminate runner-dead vs evidence-uploader bottleneck + probe step timeout-minutes 90->60 (run200 successful probe step 33m39s, m timeout 3000s unchanged). Chunk2 guards unchanged: restore chunk1 shard sha pinned, ledger7237, disjoint, dry expensive, disk. No in-tree deletion/permissive/flashing/secrets print.
 # v130 chunk2 slice1 (400 frozen apex staging targets, closure b636f78a) + restore chunk1 draft split-prod-chunk1-53048311363 sha256 c032f1ae1b518bd29a1bf36165819e204f383f2e5e50de0203c20bce7230d49c bytes720227312 ledger7237 hash-verify, mtimes preserved extract/cp-a then refreshed for ninja freshness, disjoint vs chunk1 targets gate, PP1366 exactly-once hard gate, dry-run chunk1+chunk2 action counts, disk preflight15/after-restore12, union ledger + changed-chunk1 supersede, ninja log/deps captured, chunk2 draft shard. No in-tree deletion/permissive/flashing.
@@ -1703,9 +1704,56 @@ jobs:
           echo "chunk1_targets $(wc -l < /tmp/prod/chunk1-targets-orig.txt) chunk2_targets_present $(wc -l < /tmp/prod/chunk1-targets.txt) disjoint_overlap $(wc -l < /tmp/prod/overlap-targets.txt)" | tee -a $MAN
           [ ! -s /tmp/prod/overlap-targets.txt ] || { echo "PROD FAIL chunk2 slice overlaps chunk1 targets" | tee -a $MAN; cat /tmp/prod/overlap-targets.txt | tee -a $MAN; exit 1; }
           timeout 900 $NINJA_BIN -n -f out/combined-lineage_spinel.ninja $(tr '\n' ' ' < /tmp/prod/chunk1-targets-orig.txt) > /tmp/prod/dry-chunk1.log 2>&1; echo "dry_run_chunk1_exit $? actions $(grep -c '^\[' /tmp/prod/dry-chunk1.log)" | tee -a $MAN; tail -3 /tmp/prod/dry-chunk1.log | tee -a $MAN
-          timeout 900 $NINJA_BIN -n -f out/combined-lineage_spinel.ninja $(tr '\n' ' ' < /tmp/prod/chunk1-targets.txt) > /tmp/prod/dry-chunk2.log 2>&1; echo "dry_run_chunk2_exit $? actions $(grep -c '^\[' /tmp/prod/dry-chunk2.log)" | tee -a $MAN; tail -3 /tmp/prod/dry-chunk2.log | tee -a $MAN
-          SECONDS=0; NINJA_HIGHMEM_NUM_JOBS=1 nice -n 10 timeout -k 60s 9000s $NINJA_BIN -j2 -k 0 -f out/combined-lineage_spinel.ninja $(tr '\n' ' ' < /tmp/prod/chunk1-targets.txt) > /tmp/logs/prod-chunk1-build.log 2>&1; EC=$?
-          echo "chunk2_build_exit $EC seconds $SECONDS" | tee -a $MAN; tail -20 /tmp/logs/prod-chunk1-build.log | tee -a $MAN
+          cp /tmp/prod/chunk1-targets.txt /tmp/prod/remaining.txt; BATCH=0; EC=0; BUILD_START=$(date +%s)
+          while [ -s /tmp/prod/remaining.txt ]; do
+            BATCH=$((BATCH+1)); N=25
+            while :; do
+              head -n $N /tmp/prod/remaining.txt > /tmp/prod/batch.txt
+              timeout 900 $NINJA_BIN -n -f out/combined-lineage_spinel.ninja $(tr '\n' ' ' < /tmp/prod/batch.txt) > /tmp/prod/dry-batch.log 2>&1
+              DRY=$(grep -c '^\[' /tmp/prod/dry-batch.log); echo "batch $BATCH targets $N dry_closure $DRY" | tee -a $MAN
+              if [ "$DRY" -gt 5000 ] && [ "$N" -eq 1 ]; then echo "PROD FAIL guard single target dry>5000 reject" | tee -a $MAN; EC=1; break 2; fi
+              if [ "$DRY" -le 1500 ] || [ "$N" -eq 1 ]; then break; fi
+              N=$(( (N+1)/2 ))
+            done
+            FREE=$(df -BG --output=avail / | tail -1 | tr -dc '0-9'); echo "batch $BATCH disk_free_gb $FREE elapsed_s $(( $(date +%s)-BUILD_START ))" | tee -a $MAN
+            [ "$FREE" -gt 4 ] || { echo "PROD FAIL disk guard <=4G checkpoint preserved" | tee -a $MAN; EC=1; break; }
+            SECONDS=0; NINJA_HIGHMEM_NUM_JOBS=1 nice -n 10 timeout -k 60s 3600s $NINJA_BIN -j2 -k 0 -f out/combined-lineage_spinel.ninja $(tr '\n' ' ' < /tmp/prod/batch.txt) > /tmp/logs/prod-batch-$BATCH.log 2>&1; EC=$?
+            cat /tmp/logs/prod-batch-$BATCH.log >> /tmp/logs/prod-chunk1-build.log
+            echo "batch $BATCH build_exit $EC seconds $SECONDS" | tee -a $MAN; tail -5 /tmp/logs/prod-batch-$BATCH.log | tee -a $MAN
+            [ $EC -eq 0 ] || break
+            tail -n +$((N+1)) /tmp/prod/remaining.txt > /tmp/prod/remaining2.txt; mv /tmp/prod/remaining2.txt /tmp/prod/remaining.txt
+            echo "batch $BATCH remaining_targets $(wc -l < /tmp/prod/remaining.txt)" | tee -a $MAN
+            find out -type f -o -type l | sort > /tmp/prod/after.txt; comm -13 /tmp/prod/before.txt /tmp/prod/after.txt > /tmp/prod/new.txt
+            python3 - <<'PYEOF' | tee -a $MAN
+          import hashlib,os,json
+          led={}
+          for p in open('/tmp/prod/new.txt').read().splitlines():
+              if os.path.islink(p): led[p]={'type':'link','target':os.readlink(p)}
+              elif os.path.isfile(p): led[p]={'type':'file','size':os.path.getsize(p),'sha256':hashlib.sha256(open(p,'rb').read()).hexdigest()}
+          led1=json.load(open('/tmp/prod/chunk1-restore/tmp/prod/PROD-LEDGER.json')); changed=[]
+          for path,e in led1.items():
+              if e.get('type')=='link':
+                  if not os.path.islink(path) or os.readlink(path)!=e.get('target'): changed.append(path)
+              elif not os.path.isfile(path) or hashlib.sha256(open(path,'rb').read()).hexdigest()!=e.get('sha256'): changed.append(path)
+          for path in changed:
+              if os.path.islink(path): led[path]={'type':'link','target':os.readlink(path),'supersedes_chunk1':True}
+              elif os.path.isfile(path): led[path]={'type':'file','size':os.path.getsize(path),'sha256':hashlib.sha256(open(path,'rb').read()).hexdigest(),'supersedes_chunk1':True}
+          union=dict(led1); union.update(led)
+          print(f"checkpoint_ledger {len(led)} changed {len(changed)} union {len(union)}")
+          json.dump(led,open('/tmp/prod/ledger.json','w'),sort_keys=True); json.dump(union,open('/tmp/prod/union-ledger.json','w'),sort_keys=True)
+          extra=[p for p in ('out/.ninja_log','out/.ninja_deps') if os.path.isfile(p)]
+          open('/tmp/prod/files.txt','w').write('\n'.join(sorted(led)+extra)+'\n')
+          PYEOF
+            cp $MAN /tmp/prod/PROD-MANIFEST.txt; cp /tmp/prod/ledger.json /tmp/prod/PROD-LEDGER.json; cp /tmp/prod/union-ledger.json /tmp/prod/PROD-UNION-LEDGER.json; cp /tmp/prod/remaining.txt /tmp/prod/REMAINING-TARGETS.txt
+            tar --preserve-permissions -cf - -T /tmp/prod/files.txt /tmp/prod/PROD-MANIFEST.txt /tmp/prod/PROD-LEDGER.json /tmp/prod/PROD-UNION-LEDGER.json /tmp/prod/REMAINING-TARGETS.txt 2>/dev/null | zstd -q -3 | age -r age1k9jxdlt58nzs3jpcpgjwkxtlgpva0nf0j39vpnyaypt588xydssq38zdhr -o /tmp/prod/chunk2.age
+            [ $? -eq 0 ] || { echo "PROD FAIL checkpoint encrypt batch $BATCH" | tee -a $MAN; EC=1; break; }
+            SZ=$(stat -c%s /tmp/prod/chunk2.age); SHA=$(sha256sum /tmp/prod/chunk2.age | cut -d' ' -f1)
+            TAG="split-prod-chunk2ckpt-${GITHUB_RUN_ID}-b${BATCH}"
+            gh release create --repo mako0926/TB371FC-happification "$TAG" --draft --title "$TAG" --notes "chunk2 checkpoint batch $BATCH sha256=$SHA bytes=$SZ head=${GITHUB_SHA}" /tmp/prod/chunk2.age || { echo "PROD FAIL checkpoint draft batch $BATCH" | tee -a $MAN; EC=1; break; }
+            echo "checkpoint batch $BATCH PASS draft=$TAG bytes=$SZ sha256=$SHA" | tee -a $MAN
+            [ $(( $(date +%s)-BUILD_START )) -lt 12600 ] || { echo "PROD PARTIAL time guard checkpoint preserved remaining $(wc -l < /tmp/prod/remaining.txt)" | tee -a $MAN; EC=1; break; }
+          done
+          echo "chunk2_batches_done $BATCH remaining $(wc -l < /tmp/prod/remaining.txt) build_exit $EC" | tee -a $MAN
           df -h / | tail -1 | tee -a $MAN
           kill $CHUNK2_TELEMETRY_PID 2>/dev/null || true
           timeout -k 5s 30s gh release upload --repo mako0926/TB371FC-happification "evidence-${GITHUB_RUN_ID:-local}" /tmp/logs/chunk2-telemetry.txt /tmp/logs/chunk2-telemetry-history.txt --clobber >/dev/null 2>&1 && echo "chunk2_telemetry final upload ok" | tee -a $MAN || echo "chunk2_telemetry final upload FAILED" | tee -a $MAN
