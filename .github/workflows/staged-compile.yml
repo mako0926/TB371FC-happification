@@ -1,4 +1,4 @@
-# v136 resume b13 (run211 v135 probe PASS, b12/b13 checkpoint PASS union52331 remaining155, batch14 single-target dry7650>5000 guard reject): restore chunk1+b11 then b13 cumulative delta pin208285971 sha52c45acc, verify union52331/remaining155, BATCH=13. Single-target exception dry<=10000 named in manifest, checkpoint immediately after, disk>6G + elapsed<7200s pre-guards, build timeout7200 exception only, split900M parts unchanged. Consults Grok PASS exception, Enzo FIX named exception checkpoint/time/disk, Juno PASS/FIX. No permissive/flashing/key print.
+# v137 probe mitigation (run212/213 runner lost probe x2 evidence stopped seq6 ~5min, run214 GUARD HDD; Grok/Enzo BLOCK unchanged Juno FIX/BLOCK): supervisor restarts dead sampler/heartbeat/evidence/telemetry, telemetry 30s cap120 root-stratum+guard fields, early-abort memavail<0.75GiB+pressure>=45 x2, root stratification recorded GUARD+probe-started, b13 preserved union52331 remaining155. Base v136 resume b13 (run211 v135 probe PASS, b12/b13 checkpoint PASS union52331 remaining155, batch14 single-target dry7650>5000 guard reject): restore chunk1+b11 then b13 cumulative delta pin208285971 sha52c45acc, verify union52331/remaining155, BATCH=13. Single-target exception dry<=10000 named in manifest, checkpoint immediately after, disk>6G + elapsed<7200s pre-guards, build timeout7200 exception only, split900M parts unchanged. Consults Grok PASS exception, Enzo FIX named exception checkpoint/time/disk, Juno PASS/FIX. No permissive/flashing/key print.
 # v135 extractfix run210 (probe PASS, b11 extract exit2 stderr uncaptured; ROOT CAUSE found: unset CHECKPOINT_AGE_KEY after chunk1 then b11 key empty): keep key env, per-stage stderr+PIPESTATUS capture, disk guard vs tar size sum, delete verified duplicates chunk1-restore/dl after verify+cp, b11 age after extract verify, direct extract b11 into workspace after meta-first disjoint manifest check union51192/remaining157 vs chunk1 ledger (supersedes only). Consults Grok/Enzo/Juno FIX. Base v134 resume chunk2 from b11 (run206 b12 checkpoint 2169128648B >2GiB asset limit upload fail): restore chunk1+b11 verify sha/ledger51192/remaining157, split checkpoint age into 900MB parts, upload retry3 + verify asset list. Consults Grok/Enzo/Juno FIX embedded.
 # v133 chunk2 batches: Grok FIX slice1500 checkpoint guard>5000 reject, Enzo FIX dry closure<=8000 checkpoint disk>4G, Juno FIX half slice. Adaptive batches from first200: dry-run closure, halve batch until <=1500 (single >5000 reject), build, checkpoint encrypted shard draft each batch, disk>4G guard, cumulative ledger. Run203 v132 half cancelled early sync stage.
 # v132 chunk2-half (run202 v131: probe/restore/disjoint PASS, dry chunk2 43718 actions, build timeout10800s at 41340/43718=94.6%, disk 18G after restore ->2.6G; 400-target slice too big for one job): slice = FIRST 200 of frozen 400 sorted apex targets (sha256 b7500dddbe9876f951d3de1cd7054f4967fe0767b302e1b5b7b8bb285c1aa98b), remaining 200 = chunk3 later (sha256 39640c2d8018aabf2fb03a9728057c7e55766a2c2827003c27ab27edd458aee1, frozen400 sha256 b49f08cbcc2a0a4b6c8bf6b0c625e49218c6dd46fc2f4630e46803b3a753fba7), disjoint vs chunk1 gate unchanged, restore chunk1 shard pin/ledger7237/PP1366/dry/disk guards unchanged + hard gate slice present200 missing0, build timeout 9000s leaving shard time in 300m step, + tiny 60s chunk2-telemetry.txt external asset (disk/mem/pressure/ninja rss/build action tail, cap200, never fails build) to evidence-<run>. No in-tree deletion/permissive/flashing/secrets print.
@@ -83,6 +83,7 @@ jobs:
           ROTA_RAW=$(lsblk -dno ROTA "$ROOTDEV" 2>/dev/null || true)
           ROTA=$(printf '%s\n' "$ROTA_RAW" | sed 's/[[:space:]]//g' | grep -v '^$' || true)
           echo "root dev $ROOTDEV rota values $(printf '%s' "$ROTA" | tr '\n' ',')" | tee -a /tmp/logs/root-capture.txt
+          echo "root_stratum dev=$ROOTDEV rota=$(printf '%s' "$ROTA"|tr '\n' ',') model=$(lsblk -dno MODEL "$ROOTDEV" 2>/dev/null|tr ' ' '_') size=$(lsblk -dno SIZE "$ROOTDEV" 2>/dev/null) nproc=$(nproc) memtotal_kib=$(awk '/^MemTotal:/{print $2}' /proc/meminfo) swaptotal_kib=$(awk '/^SwapTotal:/{print $2}' /proc/meminfo)" | tee -a /tmp/logs/root-capture.txt; cp /tmp/logs/root-capture.txt /tmp/root-stratum.txt
           if [ -z "$ROTA" ] || printf '%s\n' "$ROTA" | grep -qv '^0$'; then echo "GUARD root not unanimously ROTA0 NVMe-scored, abort before secret/compile"; exit 1; fi
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -558,7 +559,7 @@ jobs:
           export BUILD_HOSTNAME=htch-runtime
           mkdir -p /tmp/logs
           # v111 PROBE_STARTED: first action of probe step, before sampler/prescan/heavy work.
-          printf 'PROBE_STARTED run_id=%s step=probe utc=%s\n' "${GITHUB_RUN_ID:-local}" "$(date -u +%FT%TZ)" > /tmp/logs/probe-started.txt
+          printf 'PROBE_STARTED run_id=%s step=probe utc=%s stratum=[%s]\n' "${GITHUB_RUN_ID:-local}" "$(date -u +%FT%TZ)" "$(grep root_stratum /tmp/logs/root-capture.txt 2>/dev/null|tail -1)" > /tmp/logs/probe-started.txt
           cat /tmp/logs/probe-started.txt
           MARKER_TAG="evidence-${GITHUB_RUN_ID:-local}"
           timeout -k 5s 30s gh release view --repo mako0926/TB371FC-happification "$MARKER_TAG" >/dev/null 2>&1 || timeout -k 5s 45s gh release create --repo mako0926/TB371FC-happification "$MARKER_TAG" --prerelease --title "TB371FC evidence run ${GITHUB_RUN_ID:-}" --notes "Age-encrypted periodic evidence snapshots. Delete after scoring." >/dev/null 2>&1 || true
@@ -572,7 +573,7 @@ jobs:
           echo "sampler pid $SPID oom_score_adj $(cat /proc/$SPID/oom_score_adj 2>/dev/null || echo unknown)"
           trap 'exit 0' TERM INT
           exec > >(tee -a /tmp/sampler.log) 2>&1
-          LOWMEM_STREAK=0; PRESSURE_STREAK=0; DISK_STREAK=0; COMBINED_STREAK=0; V112_COMBINED_STREAK=0; V112_PRESSURE_STREAK=0; SAMPLER_TICK=0; PREV_MEMAVAIL_KIB=""
+          LOWMEM_STREAK=0; PRESSURE_STREAK=0; DISK_STREAK=0; COMBINED_STREAK=0; V112_COMBINED_STREAK=0; V112_PRESSURE_STREAK=0; V137_EARLY_STREAK=0; SAMPLER_TICK=0; PREV_MEMAVAIL_KIB=""
           while true; do
             echo "=== sampler $(date -u +%FT%TZ) ==="
             free -m || true
@@ -604,6 +605,7 @@ jobs:
             if [ -n "$AVAIL_KB" ] && [ "$AVAIL_KB" -lt 8388608 ]; then DISK_STREAK=$((DISK_STREAK+1)); else DISK_STREAK=0; fi
             if [ -n "$MEMAVAIL_KB" ] && [ "$MEMAVAIL_KB" -lt 629146 ] && [ -n "$PRESSURE_FULL10" ] && awk "BEGIN{exit !($PRESSURE_FULL10 >= 55)}"; then V112_COMBINED_STREAK=$((V112_COMBINED_STREAK+1)); else V112_COMBINED_STREAK=0; fi
             if [ -n "$PRESSURE_FULL10" ] && awk "BEGIN{exit !($PRESSURE_FULL10 >= 70)}"; then V112_PRESSURE_STREAK=$((V112_PRESSURE_STREAK+1)); else V112_PRESSURE_STREAK=0; fi
+            if [ -n "$MEMAVAIL_KB" ] && [ "$MEMAVAIL_KB" -lt 786432 ] && [ -n "$PRESSURE_FULL10" ] && awk "BEGIN{exit !($PRESSURE_FULL10 >= 45)}"; then V137_EARLY_STREAK=$((V137_EARLY_STREAK+1)); else V137_EARLY_STREAK=0; fi
             GUARD_REASON=""
             if [ -n "$SWAPFREE_KB" ] && [ "$SWAPFREE_KB" -lt 4194304 ]; then GUARD_REASON="SwapFree under 4GiB"; fi
             if [ "$LOWMEM_STREAK" -ge 3 ]; then GUARD_REASON="MemAvailable under 768MiB x3 sampler5s"; fi
@@ -612,6 +614,7 @@ jobs:
             if [ "$DISK_STREAK" -ge 2 ]; then GUARD_REASON="disk avail under 8GiB twice sampler5s"; fi
             if [ "$V112_COMBINED_STREAK" -ge 2 ]; then GUARD_REASON="v112 MemAvailable under 0.6GiB and pressure full avg10 at least 55 x2 sampler5s"; fi
             if [ "$V112_PRESSURE_STREAK" -ge 2 ]; then GUARD_REASON="v112 pressure full avg10 at least 70 x2 sampler5s"; fi
+            if [ "$V137_EARLY_STREAK" -ge 2 ]; then GUARD_REASON="v137 early memavail under 0.75GiB and pressure at least 45 x2 sampler5s"; fi
             MEMAVAIL_MIB=""; [ -n "$MEMAVAIL_KB" ] && MEMAVAIL_MIB=$((MEMAVAIL_KB/1024)); SWAPFREE_MIB=""; [ -n "$SWAPFREE_KB" ] && SWAPFREE_MIB=$((SWAPFREE_KB/1024)); MEMAVAIL_DROP_KIB_5S=0; [ -n "$PREV_MEMAVAIL_KIB" ] && [ -n "$MEMAVAIL_KB" ] && MEMAVAIL_DROP_KIB_5S=$((PREV_MEMAVAIL_KIB-MEMAVAIL_KB)); PREV_MEMAVAIL_KIB=$MEMAVAIL_KB
             RSS_KIB=""; VMSWAP_KIB=""; if [ -n "$PID" ] && [ -r "/proc/$PID/status" ]; then RSS_KIB=$(awk '/^VmRSS:/{print $2}' "/proc/$PID/status" 2>/dev/null); VMSWAP_KIB=$(awk '/^VmSwap:/{print $2}' "/proc/$PID/status" 2>/dev/null); fi
             EV_SEQ=$(sed -n 's/.*seq=\([0-9]*\).*/\1/p' /tmp/logs/evidence-status.txt 2>/dev/null | head -1); EV_LAST_OK_EPOCH=$(sed -n 's/.*last_ok_epoch=\([0-9]*\).*/\1/p' /tmp/logs/evidence-status.txt 2>/dev/null | head -1); EV_AGE_S=-1; [ -n "$EV_LAST_OK_EPOCH" ] && [ "$EV_LAST_OK_EPOCH" -gt 0 ] && EV_AGE_S=$(( $(date +%s) - EV_LAST_OK_EPOCH ))
@@ -765,7 +768,7 @@ jobs:
           LASTCPU=$(($(nproc 2>/dev/null || echo 4)-1)); [ "$LASTCPU" -lt 0 ] && LASTCPU=0
           sudo taskset -pc "$LASTCPU" "$$" >/dev/null 2>&1 || true; sudo renice -n -10 -p "$$" >/dev/null 2>&1 || true
           PT_START=$(date +%s); PT_SEQ=0
-          while [ "$PT_SEQ" -lt 60 ]; do
+          while [ "$PT_SEQ" -lt 120 ]; do
             PT_SEQ=$((PT_SEQ+1)); PT_NOW=$(date +%s)
             PT_PID=$(pgrep -x soong_build 2>/dev/null | head -1)
             PT_RSS=""; PT_VMSWAP=""
@@ -773,13 +776,28 @@ jobs:
             printf 'probe_telemetry seq=%s utc=%s elapsed_s=%s heap_live=%s pressure_full_avg10=%s disk_avail_kib=%s memavail_kib=%s swapfree_kib=%s soong_pid=%s rss_kib=%s vmswap_kib=%s probe_log_bytes=%s evidence_age_s=%s\n' "$PT_SEQ" "$(date -u +%FT%TZ)" "$((PT_NOW-PT_START))" "$(grep -aoE 'live=[0-9]+' /tmp/memstats.log 2>/dev/null | tail -1 | cut -d= -f2)" "$(awk '/^full/{for(i=1;i<=NF;i++) if($i ~ /^avg10=/){sub("avg10=","",$i); print $i}}' /proc/pressure/memory 2>/dev/null)" "$(df --output=avail / 2>/dev/null | tail -1 | tr -d ' ')" "$(awk '/^MemAvailable:/{print $2}' /proc/meminfo 2>/dev/null)" "$(awk '/^SwapFree:/{print $2}' /proc/meminfo 2>/dev/null)" "$PT_PID" "$PT_RSS" "$PT_VMSWAP" "$(stat -c%s /tmp/probe.log 2>/dev/null || echo 0)" "$(sed -n 's/.*last_ok_age_s=\([0-9-]*\).*/\1/p' /tmp/logs/evidence-status.txt 2>/dev/null | head -1)" > /tmp/logs/probe-telemetry.txt
             cat /tmp/logs/probe-telemetry.txt >> /tmp/logs/probe-telemetry-history.txt
             timeout -k 5s 30s gh release upload --repo mako0926/TB371FC-happification "evidence-${GITHUB_RUN_ID:-local}" /tmp/logs/probe-telemetry.txt --clobber >/dev/null 2>&1 || echo "probe_telemetry upload FAILED seq=$PT_SEQ"
-            sleep 60
+            sleep 30
           done
           PTEOF
           chmod +x /tmp/probe-telemetry.sh
           /tmp/probe-telemetry.sh >> /tmp/logs/probe-telemetry-uploader.log 2>&1 &
           TELEMETRY_PID=$!
-          echo "probe telemetry pid $TELEMETRY_PID interval_s=60 max_samples=60 asset probe-telemetry.txt tag evidence-$GITHUB_RUN_ID"
+          echo "probe telemetry pid $TELEMETRY_PID interval_s=30 max_samples=120 asset probe-telemetry.txt tag evidence-$GITHUB_RUN_ID"
+          cat > /tmp/supervisor.sh <<'SUPEOF'
+          #!/bin/bash
+          set +e; trap 'exit 0' TERM INT
+          echo -1000 | sudo tee "/proc/$$/oom_score_adj" >/dev/null 2>&1 || true
+          while true; do
+            for pair in "SAMPLER_PID:/tmp/sampler.sh:/tmp/sampler.log" "HEARTBEAT_PID:/tmp/heartbeat.sh:/tmp/logs/heartbeat-sup.log" "EVIDENCE_PID:/tmp/evidence-uploader.sh:/tmp/logs/evidence-uploader.log" "TELEMETRY_PID:/tmp/probe-telemetry.sh:/tmp/logs/probe-telemetry-uploader.log"; do
+              VAR=${pair%%:*}; rest=${pair#*:}; SCRIPT=${rest%%:*}; LOG=${rest#*:}; PID=$(cat /tmp/${VAR}.pid 2>/dev/null)
+              if [ -z "$PID" ] || ! kill -0 "$PID" 2>/dev/null; then echo "supervisor restart $VAR dead_pid=$PID utc=$(date -u +%FT%TZ)" >> /tmp/logs/supervisor.log; "$SCRIPT" >> "$LOG" 2>&1 & echo $! > /tmp/${VAR}.pid; fi
+            done; sleep 15
+          done
+          SUPEOF
+          chmod +x /tmp/supervisor.sh
+          echo $SAMPLER_PID > /tmp/SAMPLER_PID.pid; echo $HEARTBEAT_PID > /tmp/HEARTBEAT_PID.pid; echo $EVIDENCE_PID > /tmp/EVIDENCE_PID.pid; echo $TELEMETRY_PID > /tmp/TELEMETRY_PID.pid
+          /tmp/supervisor.sh >> /tmp/logs/supervisor.log 2>&1 & SUPERVISOR_PID=$!
+          echo "supervisor pid $SUPERVISOR_PID restart_dead_s=15"
           # v99 dummy starvation preflight: prove uploader can upload under CPU+memory load before prescan/probe.
           DUMMY_SECONDS=${DUMMY_SECONDS:-90}; DUMMY_MB=${DUMMY_MB:-8192}
           UPLOAD_OK_BEFORE=$(grep -c 'evidence upload ok' /tmp/logs/evidence-uploader.log 2>/dev/null || true)
